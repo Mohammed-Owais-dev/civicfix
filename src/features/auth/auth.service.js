@@ -1,0 +1,86 @@
+import { getSupabaseClient } from "../../services/supabase.client.js";
+import { isInternalRole } from "../../utils/permissions.js";
+import { ROLES } from "../../config/constants.js";
+
+// Password login (useful for internal Staff, Dept Heads, and Admins)
+export async function signInWithPassword(email, password) {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password,
+  });
+  if (error) throw error;
+  return await fetchCurrentProfile(data.user.id);
+}
+
+// Continue with Google (Citizens)
+export async function signInWithGoogle() {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: window.location.origin,
+    },
+  });
+  if (error) throw error;
+}
+
+// Step 1: Send 6-digit OTP to email (auto-creates citizen account if new)
+export async function sendEmailOtp({ email, fullName = "", preferredLang = "en" }) {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim(),
+    options: {
+      shouldCreateUser: true,
+      data: {
+        full_name: fullName.trim() || "Citizen",
+        preferred_lang: preferredLang,
+      },
+    },
+  });
+  if (error) throw error;
+}
+
+// Step 2: Verify the 6-digit OTP
+export async function verifyEmailOtp(email, token) {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: email.trim(),
+    token: token.trim(),
+    type: "email",
+  });
+  if (error) throw error;
+  return await fetchCurrentProfile(data.user.id);
+}
+
+export async function signOutUser() {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}
+
+export async function fetchCurrentProfile(userId = null) {
+  const supabase = getSupabaseClient();
+  let uid = userId;
+
+  if (!uid) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+    uid = user.id;
+  }
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", uid)
+    .single();
+
+  if (error || !data) {
+    return { id: uid, role: ROLES.CITIZEN };
+  }
+  return data;
+}
+
+export function getHomeRouteForRole(role) {
+  return isInternalRole(role) ? "/dashboard" : "/";
+}

@@ -1,0 +1,210 @@
+import { t, getLang } from "../../services/i18n.service.js";
+import { CATEGORIES, ISSUE_STATUS } from "../../config/constants.js";
+import { getState, setState } from "../../app/store.js";
+import { fetchIssues, toggleUpvote, fetchComments, addComment } from "./issues.api.js";
+import { renderMapPanel } from "../map/map.view.js";
+import { plotIssuesOnMap } from "../map/map.service.js";
+import { openModal } from "../../components/modal/modal.js";
+import { showToast } from "../../components/toast/toast.js";
+import { icon } from "../../components/icons/icons.js";
+import { escapeHtml } from "../../utils/validators.js";
+import { formatDate } from "../../utils/formatters.js";
+import { isInternalRole } from "../../utils/permissions.js";
+
+export async function renderIssuesFeedView(container) {
+  const { filters } = getState();
+
+  container.innerHTML = `
+    <section class="animate-fade-up">
+      <div class="glass-panel" style="padding:20px; margin-bottom:18px;">
+        <h1 style="font-size:1.55rem; margin-bottom:4px;">${t("app_name")}</h1>
+        <p style="color:var(--text-muted);">${t("tagline")}</p>
+      </div>
+
+      <div id="civicfix-map" class="map-frame" style="margin-bottom:18px;"></div>
+
+      <div class="glass-panel filter-bar">
+        <input class="glass-input" id="filter-search" type="search" placeholder="Search issues..." value="${escapeHtml(filters.search)}" />
+        <select class="glass-input" id="filter-category">
+          <option value="all">${t("all_categories")}</option>
+          ${CATEGORIES.map((c) => `<option value="${c.id}" ${filters.category === c.id ? "selected" : ""}>${t("cat_" + c.id)}</option>`).join("")}
+        </select>
+        <select class="glass-input" id="filter-status">
+          <option value="all">${t("all_statuses")}</option>
+          ${Object.values(ISSUE_STATUS).map((s) => `<option value="${s}" ${filters.status === s ? "selected" : ""}>${t("status_" + s)}</option>`).join("")}
+        </select>
+      </div>
+
+      <div id="issues-grid" class="grid-3"></div>
+    </section>
+  `;
+
+  let mapRef = null;
+
+  async function loadAndRender() {
+    const currentFilters = getState().filters;
+    try {
+      const issues = await fetchIssues(currentFilters);
+      setState({ issues });
+
+      if (!mapRef) {
+        mapRef = renderMapPanel("civicfix-map", issues, (issue) => openIssueDetail(issue, loadAndRender));
+      } else {
+        plotIssuesOnMap(mapRef.layerGroup, issues, (issue) => openIssueDetail(issue, loadAndRender));
+      }
+
+      const grid = container.querySelector("#issues-grid");
+      if (!issues.length) {
+        grid.innerHTML = `<div class="glass-panel" style="grid-column:1/-1; padding:32px; text-align:center; color:var(--text-muted);">No issues found for this filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = issues.map((issue) => renderIssueCardHtml(issue)).join("");
+      grid.querySelectorAll("[data-issue-id]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const found = issues.find((i) => i.id === card.dataset.issueId);
+          if (found) openIssueDetail(found, loadAndRender);
+        });
+      });
+    } catch (err) {
+      showToast(err.message || "Could not load issues", "error");
+    }
+  }
+
+  const updateFilter = (patch) => {
+    setState({ filters: { ...getState().filters, ...patch } });
+    loadAndRender();
+  };
+
+  container.querySelector("#filter-search")?.addEventListener("input", (e) => updateFilter({ search: e.target.value }));
+  container.querySelector("#filter-category")?.addEventListener("change", (e) => updateFilter({ category: e.target.value }));
+  container.querySelector("#filter-status")?.addEventListener("change", (e) => updateFilter({ status: e.target.value }));
+
+  const grid = container.querySelector("#issues-grid");
+  grid.innerHTML = Array(3)
+    .fill('<div class="glass-card" style="height:260px; opacity:0.55;"></div>')
+    .join("");
+    
+  await loadAndRender();
+}
+
+export function renderIssueCardHtml(issue) {
+  const cat = CATEGORIES.find((c) => c.id === issue.category) || CATEGORIES[0];
+  return `
+    <article class="glass-card issue-card" data-issue-id="${issue.id}">
+      <div class="issue-card-header">
+        <span class="issue-cat-pill">${icon(cat.icon, 15)}<span>${t("cat_" + cat.id)}</span></span>
+        <span class="badge badge-${issue.status}">${t("status_" + issue.status)}</span>
+      </div>
+      ${issue.before_photo_url ? `<img class="issue-thumb" src="${escapeHtml(issue.before_photo_url)}" alt="${escapeHtml(issue.title)}" loading="lazy" />` : ""}
+      <h3 style="font-size:1.02rem;">${escapeHtml(issue.title)}</h3>
+      <p style="font-size:0.88rem; color:var(--text-muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+        ${escapeHtml(issue.description)}
+      </p>
+      <div class="issue-meta">
+        <span>${formatDate(issue.created_at, getLang())}</span>
+        <span style="display:inline-flex; align-items:center; gap:5px; font-weight:700; color:var(--text-main);">
+          ${icon("thumbsUp", 15)} ${issue.upvotes_count || 0}
+        </span>
+      </div>
+    </article>
+  `;
+}
+
+export async function openIssueDetail(issue, onRefresh) {
+  const { user } = getState();
+  const cat = CATEGORIES.find((c) => c.id === issue.category) || CATEGORIES[0];
+
+  openModal({
+    title: escapeHtml(issue.title),
+    contentHtml: `
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="issue-cat-pill">${icon(cat.icon, 15)} ${t("cat_" + cat.id)}</span>
+          <span class="badge badge-${issue.status}">${t("status_" + issue.status)}</span>
+        </div>
+
+        ${issue.before_photo_url ? `<img class="issue-thumb" style="height:220px;" src="${escapeHtml(issue.before_photo_url)}" alt="${escapeHtml(issue.title)}" />` : ""}
+        ${issue.after_photo_url ? `<div><p style="font-size:0.82rem; font-weight:700; margin-bottom:4px;">Proof of Resolution</p><img class="issue-thumb" style="height:180px;" src="${escapeHtml(issue.after_photo_url)}" alt="Resolved proof" /></div>` : ""}
+
+        <p style="font-size:0.95rem; line-height:1.55;">${escapeHtml(issue.description)}</p>
+        ${issue.resolution_note ? `<div class="auth-notice">${icon("check", 16)}<span><strong>Official Update:</strong> ${escapeHtml(issue.resolution_note)}</span></div>` : ""}
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.82rem; color:var(--text-muted);">${formatDate(issue.created_at, getLang())}</span>
+          <button class="btn btn-glass" id="detail-upvote-btn" style="padding:7px 14px;">
+            ${icon("thumbsUp", 16)} <span>${t("btn_upvote")} (${issue.upvotes_count || 0})</span>
+          </button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--glass-border-subtle);" />
+        <div>
+          <h4 style="margin-bottom:10px;">Comments</h4>
+          <div id="comments-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
+          ${
+            user
+              ? `
+            <form id="comment-form" style="display:flex; gap:8px;">
+              <input class="glass-input" id="comment-input" required placeholder="Add an update..." />
+              <button class="btn btn-primary" type="submit" style="padding:0 18px;">Send</button>
+            </form>
+          `
+              : `<p style="font-size:0.84rem; color:var(--text-muted);">Sign in to upvote or comment.</p>`
+          }
+        </div>
+      </div>
+    `,
+    async onMount(root) {
+      root.querySelector("#detail-upvote-btn")?.addEventListener("click", async () => {
+        if (!user) return showToast("Please sign in to upvote", "info");
+        try {
+          const res = await toggleUpvote(issue.id, user.id);
+          showToast(res.upvoted ? "Upvoted!" : "Upvote removed", "success");
+          if (onRefresh) await onRefresh();
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+
+      const listEl = root.querySelector("#comments-list");
+      const loadComments = async () => {
+        try {
+          const comments = await fetchComments(issue.id);
+          listEl.innerHTML = comments.length
+            ? comments.map((c) => `
+                <div class="glass-card" style="padding:10px 12px; font-size:0.88rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted); margin-bottom:3px;">
+                    <strong>${escapeHtml(c.profiles?.full_name || "Resident")} ${c.is_official ? "(Official)" : ""}</strong>
+                    <span>${formatDate(c.created_at, getLang())}</span>
+                  </div>
+                  <p>${escapeHtml(c.body)}</p>
+                </div>
+              `).join("")
+            : `<p style="font-size:0.84rem; color:var(--text-muted);">No comments yet.</p>`;
+        } catch {
+          listEl.innerHTML = "";
+        }
+      };
+
+      await loadComments();
+
+      root.querySelector("#comment-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = root.querySelector("#comment-input");
+        if (!input.value.trim()) return;
+        try {
+          await addComment({
+            issueId: issue.id,
+            authorId: user.id,
+            body: input.value,
+            isOfficial: isInternalRole(user.role),
+          });
+          input.value = "";
+          await loadComments();
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+    },
+  });
+}

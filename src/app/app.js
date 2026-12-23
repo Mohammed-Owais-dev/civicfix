@@ -1,0 +1,170 @@
+import { loadLocale } from "../services/i18n.service.js";
+import { getState, setState } from "./store.js";
+import { registerRoute, initRouter, navigate } from "./router.js";
+import { ROLES } from "../config/constants.js";
+import { renderNavbar } from "../components/navbar/navbar.js";
+import { showToast } from "../components/toast/toast.js";
+import { fetchCurrentProfile, signOutUser } from "../features/auth/auth.service.js";
+import { renderAuthView } from "../features/auth/auth.view.js";
+import { renderIssuesFeedView } from "../features/issues/issues.view.js";
+import { renderReportFormView } from "../features/issues/report-form.view.js";
+import { renderMyReportsView } from "../features/citizen-portal/my-reports.view.js";
+import { renderStaffQueueView } from "../features/admin-portal/staff/assigned.view.js";
+import { renderDeptQueueView } from "../features/admin-portal/department-head/dept-queue.view.js";
+import { renderAnalyticsView } from "../features/admin-portal/super-admin/analytics.view.js";
+import { renderUsersView } from "../features/admin-portal/super-admin/users.view.js";
+
+const mainEl = () => document.getElementById("main-content");
+
+async function handleLangChange(lang) {
+  await loadLocale(lang);
+  setState({ lang });
+  refreshChrome();
+  navigate(getState().route, false);
+}
+
+async function handleLogout() {
+  try {
+    await signOutUser();
+  } catch {
+    // ignore if offline/demo
+  }
+  setState({ user: null });
+  refreshChrome();
+  showToast("Signed out", "info");
+  navigate("/");
+}
+
+function refreshChrome() {
+  renderNavbar({ onLangChange: handleLangChange, onLogout: handleLogout });
+}
+
+async function renderDashboard() {
+  const { user } = getState();
+  const root = mainEl();
+
+  if (user.role === ROLES.STAFF) {
+    await renderStaffQueueView(root);
+    return;
+  }
+
+  if (user.role === ROLES.DEPT_HEAD) {
+    await renderDeptQueueView(root);
+    return;
+  }
+
+  // Super Admin workspace with tabs
+  root.innerHTML = `
+    <section class="animate-fade-up">
+      <div class="dash-tabs">
+        <button class="dash-tab active" data-tab="overview">Analytics & Queue</button>
+        <button class="dash-tab" data-tab="users">Team & Invites</button>
+      </div>
+      <div id="admin-tab-content"></div>
+    </section>
+  `;
+
+  const slot = root.querySelector("#admin-tab-content");
+  const drawTab = async (tab) => {
+    root.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    if (tab === "overview") {
+      slot.innerHTML = `<div id="kpi-slot"></div><div id="queue-slot"></div>`;
+      await renderAnalyticsView(slot.querySelector("#kpi-slot"));
+      await renderDeptQueueView(slot.querySelector("#queue-slot"));
+    } else {
+      await renderUsersView(slot);
+    }
+  };
+
+  root.querySelectorAll("[data-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => drawTab(btn.dataset.tab));
+  });
+  await drawTab("overview");
+}
+
+function refreshChrome() {
+  const navEl = document.querySelector("#navbar") || document.querySelector("header.glass-nav")?.parentElement;
+  const state = getState();
+
+  if (navEl && typeof navEl.querySelector === "function") {
+    renderNavbar(navEl, {
+      user: state.user || null,
+      lang: state.lang || "en",
+      theme: state.theme || "light",
+      onLangChange: handleLangChange,
+      onThemeToggle: handleThemeToggle,
+      onLogout: handleLogout,
+    });
+  }
+}
+
+async function bootstrap() {
+  // Apply saved theme & language
+  const theme = getState().theme;
+  document.documentElement.setAttribute("data-theme", theme);
+  await loadLocale(getState().lang);
+
+  // Try restoring Supabase session
+  try {
+    const profile = await fetchCurrentProfile();
+    if (profile) setState({ user: profile });
+  } catch {
+    // Unconfigured keys or guest session
+  }
+
+  registerRoute("/", () => {
+    refreshChrome();
+    renderIssuesFeedView(mainEl());
+  });
+
+  registerRoute("/report", () => {
+    refreshChrome();
+    renderReportFormView(mainEl());
+  });
+
+  registerRoute("/login", () => {
+    refreshChrome();
+    renderAuthView(mainEl(), (profile) => {
+      setState({ user: profile });
+      refreshChrome();
+    });
+  });
+
+  registerRoute(
+    "/my-reports",
+    () => {
+      refreshChrome();
+      renderMyReportsView(mainEl());
+    },
+    [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]
+  );
+
+  registerRoute(
+    "/dashboard",
+    () => {
+      refreshChrome();
+      renderDashboard();
+    },
+    [ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]
+  );
+
+  registerRoute("/profile", () => {
+    refreshChrome();
+    mainEl().innerHTML = `<section class="glass-card" style="padding:20px;"><h2>Profile</h2><p>Name, email, and role details.</p></section>`;
+  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
+
+  registerRoute("/security", () => {
+    refreshChrome();
+    mainEl().innerHTML = `<section class="glass-card" style="padding:20px;"><h2>Security & Privacy</h2><p>Session status, password/OTP login, and data controls.</p></section>`;
+  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
+
+  registerRoute("/settings", () => {
+    refreshChrome();
+    mainEl().innerHTML = `<section class="glass-card" style="padding:20px;"><h2>Settings</h2><p>Language, theme, and notification preferences.</p></section>`;
+  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
+
+  refreshChrome();
+  initRouter();
+}
+
+bootstrap();

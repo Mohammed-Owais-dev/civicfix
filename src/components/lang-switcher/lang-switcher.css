@@ -1,0 +1,11 @@
+.lang-select {
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg-elevated);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+}

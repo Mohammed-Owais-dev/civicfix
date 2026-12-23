@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CivicFix — Community Issue Reporter</title>
+  <meta name="description" content="Report local civic issues, track resolutions on a live map, and collaborate in English, Telugu, or Hindi." />
+  <link rel="manifest" href="./public/manifest.json" />
+
+  <!-- Leaflet OpenStreetMap CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'><circle cx='12' cy='12' r='10'/></svg>" />
+
+  <!-- Design System -->
+  <link rel="stylesheet" href="./src/styles/tokens.css" />
+  <link rel="stylesheet" href="./src/styles/typography.css" />
+  <link rel="stylesheet" href="./src/styles/base.css" />
+  <link rel="stylesheet" href="./src/styles/themes.css" />
+  <link rel="stylesheet" href="./src/styles/layout.css" />
+
+  <!-- Components & Features CSS -->
+  <link rel="stylesheet" href="./src/components/navbar/navbar.css" />
+  <link rel="stylesheet" href="./src/components/modal/modal.css" />
+  <link rel="stylesheet" href="./src/components/toast/toast.css" />
+  <link rel="stylesheet" href="./src/components/lang-switcher/lang-switcher.css" />
+  <link rel="stylesheet" href="./src/features/auth/auth.css" />
+  <link rel="stylesheet" href="./src/features/map/map.css" />
+  <link rel="stylesheet" href="./src/features/issues/issues.css" />
+  <link rel="stylesheet" href="./src/features/citizen-portal/citizen.css" />
+  <link rel="stylesheet" href="./src/features/admin-portal/dashboard.css" />
+</head>
+<body>
+  <!-- Ambient macOS Wallpaper Orbs (Visible through frosted glass) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app" class="app-shell">
+    <header id="navbar-root"></header>
+    <main id="main-content" class="main-content"></main>
+    <nav id="mobile-dock-root" class="mobile-dock-root" aria-label="Mobile Navigation"></nav>
+  </div>
+
+  <!-- Global Overlays -->
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-container" aria-live="polite"></div>
+
+  <!-- Leaflet OpenStreetMap JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- App Entry Module -->
+  <script type="module" src="./src/app/app.js"></script>
+</body>
+</html>
