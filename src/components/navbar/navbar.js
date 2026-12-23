@@ -1,23 +1,15 @@
-import { t } from "../../services/i18n.service.js";
-import { getState, setState } from "../../app/store.js";
-import { navigate } from "../../app/router.js";
-import { isInternalRole } from "../../utils/permissions.js";
-import { renderLangSwitcher, bindLangSwitcher } from "../lang-switcher/lang-switcher.js";
-import { icon } from "../icons/icons.js";
-
 let cleanupDocListeners = null;
-if (!container || typeof container.querySelector !== "function") return;
 
 export function renderNavbar(
   container,
   { user = null, lang = "en", theme = "light", onLangChange, onThemeToggle, onLogout } = {}
 ) {
-  if (!container) return;
+  if (!container || typeof container.querySelector !== "function") return;
 
   // Remove previous document listeners before re-rendering
   if (cleanupDocListeners) {
     cleanupDocListeners();
-    cleanupDocListeners = null;
+    cleanupDocListeners = null; 
   }
 
   const initial = (user?.full_name || user?.email || "U").trim().charAt(0).toUpperCase();
@@ -44,8 +36,9 @@ export function renderNavbar(
         </select>
 
         <button id="nav-theme" class="icon-btn" type="button" aria-label="Toggle theme">
-          ${theme === "dark"
-      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          ${
+            theme === "dark"
+              ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                    <circle cx="12" cy="12" r="5"/>
                    <line x1="12" y1="1" x2="12" y2="3"/>
                    <line x1="12" y1="21" x2="12" y2="23"/>
@@ -56,14 +49,15 @@ export function renderNavbar(
                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                  </svg>`
-      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                  </svg>`
-    }
+          }
         </button>
 
-        ${user
-      ? `
+        ${
+          user
+            ? `
           <div class="profile-menu-wrap">
             <button
               id="profile-trigger"
@@ -98,14 +92,15 @@ export function renderNavbar(
                 <span>My Reports</span>
               </a>
 
-              ${isStaffOrAdmin
-        ? `
+              ${
+                isStaffOrAdmin
+                  ? `
                 <a href="/dashboard" class="profile-dd-item" role="menuitem" data-link>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
                   <span>Workspace</span>
                 </a>`
-        : ""
-      }
+                  : ""
+              }
 
               <a href="/security" class="profile-dd-item" role="menuitem" data-link>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -126,8 +121,8 @@ export function renderNavbar(
             </div>
           </div>
           `
-      : `<a href="/login" class="nav-signin-btn" data-link>Sign In</a>`
-    }
+            : `<a href="/login" class="nav-signin-btn" data-link>Sign In</a>`
+        }
       </div>
     </header>
   `;
