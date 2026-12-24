@@ -140,7 +140,7 @@ export function renderAuthView(container, onAuthSuccess) {
     container.querySelector("#otp-request-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = container.querySelector("#otp-email").value;
-      const fullName = container.querySelector("#otp-name").value;
+      const fullName = container.querySelector("#otp-name")?.value || "";
       try {
         await sendEmailOtp({ email, fullName, preferredLang: getLang(), shouldCreateUser: mode === "signup" });
         pendingEmail = email.trim();
