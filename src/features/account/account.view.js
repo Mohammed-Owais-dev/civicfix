@@ -26,9 +26,10 @@ function accountShell(active, title, description, body) {
         <div><span class="account-eyebrow">ACCOUNT</span><h1>${title}</h1><p>${description}</p></div>
         <span class="account-role-chip">${accountRoles[user?.role] || "Member"}</span>
       </header>
-      <nav class="account-simple-nav" aria-label="Account pages">
+      <div class="account-layout">
+        <nav class="account-simple-nav" aria-label="Account pages">
           ${links.map(([key, href, label]) => `
-            <a href="${href}" data-link class="account-simple-link ${active === key ? "active" : ""}" ${active === key ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
+            <a href="${href}" data-link class="account-simple-link ${active === key ? "active" : ""}" ${active === key ? 'aria-current="page"' : ""}>${label}<span aria-hidden="true">›</span></a>`).join("")}
         </nav>
         <div class="account-main">${body}</div>
       </div>
