@@ -50,7 +50,8 @@ export async function verifyEmailOtp(email, token) {
     type: "email",
   });
   if (error) throw error;
-  return await fetchCurrentProfile(data.user.id);
+  const uid = data?.user?.id || data?.session?.user?.id;
+  return await fetchCurrentProfile(uid);
 }
 
 export async function signOutUser() {
@@ -61,13 +62,10 @@ export async function signOutUser() {
 
 export async function fetchCurrentProfile(userId = null) {
   const supabase = getSupabaseClient();
-  let uid = userId;
+  const { data: { user } } = await supabase.auth.getUser();
+  const uid = userId || user?.id;
 
-  if (!uid) {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return null;
-    uid = user.id;
-  }
+  if (!uid) return null;
 
   const { data, error } = await supabase
     .from("profiles")
@@ -76,7 +74,12 @@ export async function fetchCurrentProfile(userId = null) {
     .single();
 
   if (error || !data) {
-    return { id: uid, role: ROLES.CITIZEN };
+    return {
+      id: uid,
+      email: user?.email || "",
+      full_name: user?.user_metadata?.full_name || "",
+      role: ROLES.CITIZEN,
+    };
   }
   return data;
 }

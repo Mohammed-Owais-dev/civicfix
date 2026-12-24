@@ -68,21 +68,22 @@ export function renderAuthView(container, onAuthSuccess) {
           `
         : otpStep
           ? `
-            <form id="otp-verify-form">
-              <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
-                Enter the 6-digit code sent to <strong>${pendingEmail}</strong>
-              </p>
-              <div class="auth-field">
-                <label for="otp-code">Verification Code</label>
-                <input class="glass-input" id="otp-code" type="text" inputmode="numeric" maxlength="6" required placeholder="123456" style="letter-spacing:0.25em; text-align:center; font-weight:800;" />
-              </div>
-              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
-                Verify & Continue
-              </button>
-              <button type="button" class="btn btn-glass" id="otp-back-btn" style="width:100%; margin-top:8px;">
-                Change Email
-              </button>
-            </form>
+            <!-- Step 2: Shown after signUpWithEmailOtp() succeeds -->
+<form id="otp-verify-form" class="auth-form" hidden>
+  <p>Enter the 6-digit code sent to <strong id="otp-email-label"></strong></p>
+  <input
+    id="otp-code-input"
+    type="text"
+    inputmode="numeric"
+    pattern="[0-9]{6}"
+    maxlength="6"
+    placeholder="123456"
+    autocomplete="one-time-code"
+    required
+    style="letter-spacing: 8px; text-align: center; font-size: 22px;"
+  />
+  <button type="submit" class="btn-primary">Verify &amp; Create Account</button>
+</form>
           `
           : `
             <form id="otp-request-form">

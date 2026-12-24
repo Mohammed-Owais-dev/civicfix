@@ -23,6 +23,13 @@ async function handleLangChange(lang) {
   navigate(getState().route, false);
 }
 
+function handleThemeToggle() {
+  const next = getState().theme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  setState({ theme: next });
+  refreshChrome();
+}
+
 async function handleLogout() {
   try {
     await signOutUser();
@@ -36,7 +43,22 @@ async function handleLogout() {
 }
 
 function refreshChrome() {
-  renderNavbar({ onLangChange: handleLangChange, onLogout: handleLogout });
+  const navEl =
+    document.querySelector("#navbar-root") ||
+    document.querySelector("#navbar") ||
+    document.querySelector("header.glass-nav")?.parentElement;
+  const state = getState();
+
+  if (navEl && typeof navEl.querySelector === "function") {
+    renderNavbar(navEl, {
+      user: state.user || null,
+      lang: state.lang || "en",
+      theme: state.theme || "light",
+      onLangChange: handleLangChange,
+      onThemeToggle: handleThemeToggle,
+      onLogout: handleLogout,
+    });
+  }
 }
 
 async function renderDashboard() {
@@ -82,35 +104,11 @@ async function renderDashboard() {
   await drawTab("overview");
 }
 
-function refreshChrome() {
-  const navEl = document.querySelector("#navbar") || document.querySelector("header.glass-nav")?.parentElement;
-  const state = getState();
-
-  if (navEl && typeof navEl.querySelector === "function") {
-    renderNavbar(navEl, {
-      user: state.user || null,
-      lang: state.lang || "en",
-      theme: state.theme || "light",
-      onLangChange: handleLangChange,
-      onThemeToggle: handleThemeToggle,
-      onLogout: handleLogout,
-    });
-  }
-}
-
 async function bootstrap() {
-  // Apply saved theme & language
+  // 1. Apply saved theme & language and render shell immediately
   const theme = getState().theme;
   document.documentElement.setAttribute("data-theme", theme);
   await loadLocale(getState().lang);
-
-  // Try restoring Supabase session
-  try {
-    const profile = await fetchCurrentProfile();
-    if (profile) setState({ user: profile });
-  } catch {
-    // Unconfigured keys or guest session
-  }
 
   registerRoute("/", () => {
     refreshChrome();
@@ -165,6 +163,16 @@ async function bootstrap() {
 
   refreshChrome();
   initRouter();
+
+  // 2. Restore Supabase session in the background without blocking first paint
+  fetchCurrentProfile()
+    .then((profile) => {
+      if (profile) {
+        setState({ user: profile });
+        refreshChrome();
+      }
+    })
+    .catch(() => { });
 }
 
 bootstrap();
