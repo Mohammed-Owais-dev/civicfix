@@ -239,3 +239,51 @@ button {
     background: rgba(100, 116, 139, 0.35);
     border-radius: var(--radius-pill);
 }
+
+/* CivicFix global frosted-glass surface system */
+.glass-panel,
+.glass-card {
+    position: relative;
+    background: var(--glass-bg) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(185%);
+    backdrop-filter: blur(30px) saturate(185%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+    transition:
+        background 220ms ease,
+        border-color 220ms ease,
+        box-shadow 220ms ease,
+        transform 260ms var(--ease-spring);
+}
+
+.glass-card {
+    background: var(--glass-bg-elevated) !important;
+}
+
+.glass-panel:hover,
+.glass-card:hover {
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-highlight), var(--glass-shadow-lg);
+}
+
+.glass-input,
+.btn-glass {
+    background: var(--glass-bg-input);
+    -webkit-backdrop-filter: blur(22px) saturate(175%);
+    backdrop-filter: blur(22px) saturate(175%);
+    border-color: var(--glass-border);
+    transition:
+        background 200ms ease,
+        border-color 200ms ease,
+        box-shadow 200ms ease,
+        transform 200ms var(--ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .glass-panel,
+    .glass-card,
+    .glass-input,
+    .btn-glass {
+        transition: none !important;
+    }
+}
