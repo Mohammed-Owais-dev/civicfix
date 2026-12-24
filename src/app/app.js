@@ -1,4 +1,5 @@
 import { loadLocale } from "../services/i18n.service.js";
+import { initCustomDropdowns } from "../components/dropdown/dropdown.js";
 import { getState, setState } from "./store.js";
 import { registerRoute, initRouter, navigate } from "./router.js";
 import { ROLES } from "../config/constants.js";
@@ -102,6 +103,7 @@ async function renderDashboard() {
 }
 
 async function bootstrap() {
+  initCustomDropdowns(document);
   // 1. Apply saved theme & language and render shell immediately
   const theme = getState().theme;
   document.documentElement.setAttribute("data-theme", theme);
