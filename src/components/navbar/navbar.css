@@ -595,3 +595,65 @@
     font-size: 15px;
   }
 }
+
+/* Responsive navigation refinements */
+.nav-links {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+}
+
+.nav-link {
+    white-space: nowrap;
+}
+
+.dock-btn svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dock-btn span {
+    display: block;
+    line-height: 1.2;
+}
+
+@media (min-width: 769px) {
+    .nav-links {
+        display: flex;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-links {
+        display: none;
+    }
+
+    .dock-btn {
+        flex: 1;
+        min-width: 0;
+        padding: 7px 4px;
+        gap: 4px;
+    }
+
+    .dock-btn span {
+        font-size: 0.68rem;
+        white-space: nowrap;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 980px) {
+    .nav-link {
+        padding: 8px 9px;
+        font-size: 0.82rem;
+    }
+
+    .nav-actions {
+        gap: 6px;
+    }
+}
