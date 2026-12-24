@@ -19,10 +19,11 @@ const GOOGLE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden=
 </svg>`;
 
 export function renderAuthView(container, onAuthSuccess) {
-  let mode = "signup"; // "login" | "signup"
+  let mode = "signup";
   let otpStep = false;
+  let passwordStep = false;
   let pendingEmail = "";
-  let pendingSignupPassword = "";
+  let pendingFullName = "";
 
   function draw() {
     container.innerHTML = `
@@ -37,43 +38,42 @@ export function renderAuthView(container, onAuthSuccess) {
           </div>
 
           <div class="auth-tabs" role="tablist">
-            <button type="button" class="auth-tab ${mode === "login" ? "active" : ""}" id="tab-login">${t("auth_login")}</button>
-            <button type="button" class="auth-tab ${mode === "signup" ? "active" : ""}" id="tab-signup">${t("auth_signup")}</button>
+            <button type="button" class="auth-tab ${mode === "login" ? "active" : ""}" id="tab-login" ${otpStep || passwordStep ? "disabled" : ""}>${t("auth_login")}</button>
+            <button type="button" class="auth-tab ${mode === "signup" ? "active" : ""}" id="tab-signup" ${otpStep || passwordStep ? "disabled" : ""}>${t("auth_signup")}</button>
           </div>
 
-          <button type="button" class="btn btn-glass" id="google-auth-btn" style="width:100%; margin-bottom:14px;">
-            ${GOOGLE_SVG}
-            <span>Continue with Google</span>
-          </button>
+          ${!otpStep && !passwordStep ? `
+            <button type="button" class="btn btn-glass" id="google-auth-btn" style="width:100%; margin-bottom:14px;">
+              ${GOOGLE_SVG}
+              <span>Continue with Google</span>
+            </button>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px; color:var(--text-muted); font-size:0.8rem;">
+              <span style="flex:1; height:1px; background:var(--glass-border);"></span><span>OR</span>
+              <span style="flex:1; height:1px; background:var(--glass-border);"></span>
+            </div>
+          ` : ""}
 
-          <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px; color:var(--text-muted); font-size:0.8rem;">
-            <span style="flex:1; height:1px; background:var(--glass-border);"></span>
-            <span>OR</span>
-            <span style="flex:1; height:1px; background:var(--glass-border);"></span>
-          </div>
-
-          ${otpStep
-        ? `
+          ${otpStep ? `
             <form id="otp-verify-form" class="auth-form">
-              <p>Enter the 6-digit code sent to <strong id="otp-email-label">${pendingEmail}</strong></p>
-              <input
-                id="otp-code-input"
-                class="glass-input"
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]{6}"
-                maxlength="6"
-                placeholder="123456"
-                autocomplete="one-time-code"
-                required
-                style="letter-spacing: 8px; text-align: center; font-size: 22px;"
-              />
-              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:12px;">Verify OTP</button>
-              <button type="button" class="btn btn-glass" id="otp-back-btn" style="width:100%; margin-top:8px;">Back</button>
+              <p>Enter the 6-digit code sent to <strong>${pendingEmail}</strong></p>
+              <input id="otp-code-input" class="glass-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" autocomplete="one-time-code" required style="letter-spacing:8px;text-align:center;font-size:22px;" />
+              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;">Verify OTP</button>
+              <button type="button" class="btn btn-glass" id="otp-back-btn" style="width:100%;margin-top:8px;">Back</button>
             </form>
-          `
-        : mode === "login"
-          ? `
+          ` : passwordStep ? `
+            <form id="password-create-form" class="auth-form">
+              <p>Email verified. Now create a password for your account.</p>
+              <div class="auth-field">
+                <label for="signup-password">Create password</label>
+                <input class="glass-input" id="signup-password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-password-confirm">Confirm password</label>
+                <input class="glass-input" id="signup-password-confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Enter the same password again" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Create account</button>
+            </form>
+          ` : mode === "login" ? `
             <form id="login-form" class="auth-form">
               <div class="auth-field">
                 <label for="login-email">${t("auth_email")}</label>
@@ -83,53 +83,35 @@ export function renderAuthView(container, onAuthSuccess) {
                 <label for="login-password">Password</label>
                 <input class="glass-input" id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your password" />
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Sign in</button>
+              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Sign in</button>
             </form>
-          `
-          : `
-            <form id="otp-request-form">
+          ` : `
+            <form id="otp-request-form" class="auth-form">
               <div class="auth-field">
                 <label for="otp-name">${t("auth_full_name")}</label>
-                <input class="glass-input" id="otp-name" type="text" required placeholder="Ananya Rao" />
+                <input class="glass-input" id="otp-name" type="text" required autocomplete="name" placeholder="Ananya Rao" />
               </div>
               <div class="auth-field">
                 <label for="otp-email">${t("auth_email")}</label>
                 <input class="glass-input" id="otp-email" type="email" required autocomplete="email" placeholder="name@example.com" />
               </div>
-              <div class="auth-field">
-                <label for="signup-password">Create password</label>
-                <input class="glass-input" id="signup-password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
-              </div>
-              <div class="auth-field">
-                <label for="signup-password-confirm">Confirm password</label>
-                <input class="glass-input" id="signup-password-confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Enter the same password again" />
-              </div>
-              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Create account</button>
+              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Continue</button>
             </form>
-          `
-      }
-
+          `}
         </div>
       </section>
     `;
 
     container.querySelector("#tab-login")?.addEventListener("click", () => {
-      mode = "login";
-      otpStep = false;
-      draw();
+      mode = "login"; otpStep = false; passwordStep = false; draw();
     });
-
     container.querySelector("#tab-signup")?.addEventListener("click", () => {
-      mode = "signup";
-      draw();
+      mode = "signup"; otpStep = false; passwordStep = false; draw();
     });
 
     container.querySelector("#google-auth-btn")?.addEventListener("click", async () => {
-      try {
-        await signInWithGoogle();
-      } catch (err) {
-        showToast(err.message || "Google sign-in failed", "error");
-      }
+      try { await signInWithGoogle(); }
+      catch (err) { showToast(err.message || "Google sign-in failed", "error"); }
     });
 
     container.querySelector("#login-form")?.addEventListener("submit", async (e) => {
@@ -142,17 +124,39 @@ export function renderAuthView(container, onAuthSuccess) {
         onAuthSuccess(profile);
         showToast("Signed in", "success");
         navigate(getHomeRouteForRole(profile.role));
-      } catch (err) {
-        showToast(err.message || "Login failed", "error");
-      }
+      } catch (err) { showToast(err.message || "Login failed", "error"); }
     });
 
     container.querySelector("#otp-request-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = container.querySelector("#otp-email").value;
-      const fullName = container.querySelector("#otp-name")?.value || "";
-      const password = container.querySelector("#signup-password")?.value || "";
-      const confirmPassword = container.querySelector("#signup-password-confirm")?.value || "";
+      const email = container.querySelector("#otp-email").value.trim();
+      const fullName = container.querySelector("#otp-name").value.trim();
+      try {
+        await sendEmailOtp({ email, fullName, preferredLang: getLang(), shouldCreateUser: true });
+        pendingEmail = email;
+        pendingFullName = fullName;
+        otpStep = true;
+        showToast("6-digit OTP sent to your email", "success");
+        draw();
+      } catch (err) { showToast(err.message || "Could not send OTP", "error"); }
+    });
+
+    container.querySelector("#otp-verify-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = container.querySelector("#otp-code-input").value;
+      try {
+        await verifyEmailOtp(pendingEmail, code);
+        otpStep = false;
+        passwordStep = true;
+        showToast("Email verified. Create your password.", "success");
+        draw();
+      } catch (err) { showToast(err.message || "Invalid or expired OTP", "error"); }
+    });
+
+    container.querySelector("#password-create-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = container.querySelector("#signup-password").value;
+      const confirmPassword = container.querySelector("#signup-password-confirm").value;
       if (password.length < 8) {
         showToast("Please use a password with at least 8 characters.", "error");
         return;
@@ -161,33 +165,19 @@ export function renderAuthView(container, onAuthSuccess) {
         showToast("The passwords do not match.", "error");
         return;
       }
-      pendingSignupPassword = password;
       try {
-        await sendEmailOtp({ email, fullName, preferredLang: getLang(), shouldCreateUser: true });
-        pendingEmail = email.trim();
-        otpStep = true;
-        showToast("6-digit OTP sent to your email", "success");
-        draw();
-      } catch (err) {
-        showToast(err.message || "Could not send OTP", "error");
-      }
-    });
-
-    container.querySelector("#otp-verify-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const code = container.querySelector("#otp-code-input").value;
-      try {
-        const profile = await verifyEmailOtp(pendingEmail, code);
-        if (pendingSignupPassword) {
-          await setAccountPassword(pendingSignupPassword);
-          pendingSignupPassword = "";
+        await setAccountPassword(password);
+        const { fetchCurrentProfile } = await import("./auth.service.js");
+        const profile = await fetchCurrentProfile();
+        if (profile && pendingFullName && (!profile.full_name || profile.full_name === "Citizen")) {
+          // The signup metadata already carries the name; this fallback avoids blocking account creation.
+          profile.full_name = pendingFullName;
         }
+        passwordStep = false;
         onAuthSuccess(profile);
-        showToast("Your email is verified and your account is ready.", "success");
+        showToast("Your account has been created successfully.", "success");
         navigate(getHomeRouteForRole(profile.role));
-      } catch (err) {
-        showToast(err.message || "Invalid or expired OTP", "error");
-      }
+      } catch (err) { showToast(err.message || "Could not create password", "error"); }
     });
 
     container.querySelector("#otp-back-btn")?.addEventListener("click", () => {
