@@ -24,6 +24,7 @@ export function renderAuthView(container, onAuthSuccess) {
   let passwordStep = false;
   let pendingEmail = "";
   let pendingFullName = "";
+  let pendingProfile = null;
 
   function draw() {
     container.innerHTML = `
@@ -145,7 +146,7 @@ export function renderAuthView(container, onAuthSuccess) {
       e.preventDefault();
       const code = container.querySelector("#otp-code-input").value;
       try {
-        await verifyEmailOtp(pendingEmail, code);
+        pendingProfile = await verifyEmailOtp(pendingEmail, code);
         otpStep = false;
         passwordStep = true;
         showToast("Email verified. Create your password.", "success");
@@ -167,10 +168,8 @@ export function renderAuthView(container, onAuthSuccess) {
       }
       try {
         await setAccountPassword(password);
-        const { fetchCurrentProfile } = await import("./auth.service.js");
-        const profile = await fetchCurrentProfile();
+        const profile = pendingProfile;
         if (profile && pendingFullName && (!profile.full_name || profile.full_name === "Citizen")) {
-          // The signup metadata already carries the name; this fallback avoids blocking account creation.
           profile.full_name = pendingFullName;
         }
         passwordStep = false;
