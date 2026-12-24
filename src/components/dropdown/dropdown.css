@@ -197,3 +197,28 @@
 [data-theme="light"] .cf-select-menu {
   background: rgba(255, 255, 255, .78);
 }
+
+
+/* Final shared glass material: menus must remain genuinely translucent. */
+.cf-select-trigger {
+  background: var(--glass-bg-input) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+}
+.cf-select-menu {
+  background: var(--glass-bg-elevated) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(190%) brightness(1.04) !important;
+  backdrop-filter: blur(36px) saturate(190%) brightness(1.04) !important;
+  border-color: var(--glass-border) !important;
+  box-shadow: var(--glass-highlight), var(--glass-shadow-lg) !important;
+}
+[data-theme="light"] .cf-select-menu {
+  background: rgba(239, 246, 255, .38) !important;
+}
+[data-theme="dark"] .cf-select-menu {
+  background: rgba(10, 18, 34, .38) !important;
+}
+.cf-select-option:hover,
+.cf-select-option:focus-visible {
+  background: var(--color-primary-soft);
+}
