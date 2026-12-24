@@ -287,3 +287,40 @@ button {
         transition: none !important;
     }
 }
+
+
+/* Shared translucent treatment for common interactive and content surfaces.
+   Avoid applying this to map tiles, images, tables, or opaque status colors. */
+.glass-panel,
+.glass-card,
+.auth-card,
+.filter-bar,
+.issue-card,
+.kpi-card,
+.dash-table-wrap,
+.portal-header {
+  -webkit-backdrop-filter: blur(30px) saturate(185%);
+  backdrop-filter: blur(30px) saturate(185%);
+}
+.glass-input,
+.btn-glass,
+.lang-select {
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+.glass-input,
+.btn-glass,
+.lang-select,
+.cf-select-trigger {
+  border-color: var(--glass-border);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-select-menu,
+  .modal-backdrop,
+  .modal-window,
+  .toast,
+  .auth-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
