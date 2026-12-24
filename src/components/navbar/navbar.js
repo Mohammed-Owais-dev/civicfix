@@ -1,80 +1,4 @@
 let cleanupDocListeners = null;
-<<<<<<< HEAD
-
-function renderMobileDock(user) {
-  const dockEl = document.querySelector("#mobile-dock-root");
-  if (!dockEl) return;
-
-  const currentPath = window.location.pathname || "/";
-  const isStaffOrAdmin = ["staff", "dept_head", "admin"].includes(user?.role);
-
-  dockEl.innerHTML = `
-    <a href="/" class="dock-btn ${currentPath === "/" ? "active" : ""}" data-link>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
-      </svg>
-      <span>Feed</span>
-    </a>
-
-    <a href="/report" class="dock-btn ${currentPath === "/report" ? "active" : ""}" data-link>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="12" cy="12" r="9"/>
-        <line x1="12" y1="8" x2="12" y2="16"/>
-        <line x1="8" y1="12" x2="16" y2="12"/>
-      </svg>
-      <span>Report</span>
-    </a>
-
-    ${
-      user
-        ? `
-          <a href="/my-reports" class="dock-btn ${currentPath === "/my-reports" ? "active" : ""}" data-link>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <path d="M14 2v6h6M8 13h8M8 17h6"/>
-            </svg>
-            <span>Reports</span>
-          </a>
-
-          ${
-            isStaffOrAdmin
-              ? `
-                <a href="/dashboard" class="dock-btn ${currentPath === "/dashboard" ? "active" : ""}" data-link>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <rect x="3" y="3" width="7" height="7"/>
-                    <rect x="14" y="3" width="7" height="7"/>
-                    <rect x="3" y="14" width="7" height="7"/>
-                    <rect x="14" y="14" width="7" height="7"/>
-                  </svg>
-                  <span>Work</span>
-                </a>
-              `
-              : `
-                <a href="/profile" class="dock-btn ${currentPath === "/profile" ? "active" : ""}" data-link>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4"/>
-                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-                  </svg>
-                  <span>Profile</span>
-                </a>
-              `
-          }
-        `
-        : `
-          <a href="/login" class="dock-btn ${currentPath === "/login" ? "active" : ""}" data-link>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-              <polyline points="10 17 15 12 10 7"/>
-              <line x1="15" y1="12" x2="3" y2="12"/>
-            </svg>
-            <span>Sign In</span>
-          </a>
-        `
-    }
-  `;
-}
-=======
->>>>>>> origin/main
 
 export function renderNavbar(
   container,
@@ -248,7 +172,7 @@ export function renderNavbar(
     };
   }
 
- git add src / components / navbar / navbar.js container.querySelector("#dd-logout-btn")?.addEventListener("click", () => {
+  container.querySelector("#dd-logout-btn")?.addEventListener("click", () => {
     onLogout?.();
   });
 }
