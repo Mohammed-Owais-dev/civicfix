@@ -11,15 +11,15 @@ function renderMobileDock(user = null) {
   const currentPath = window.location.pathname || "/";
   const isStaffOrAdmin = ["staff", "dept_head", "admin"].includes(user?.role);
   const links = [
-    { path: "/", label: "Home" },
-    { path: "/report", label: "Report" },
-    ...(user ? [{ path: "/my-reports", label: "My Reports" }] : []),
-    ...(isStaffOrAdmin ? [{ path: "/dashboard", label: "Workspace" }] : []),
+    { path: "/", label: "Home", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>' },
+    { path: "/report", label: "Report", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8m-4-4h8"/></svg>' },
+    ...(user ? [{ path: "/my-reports", label: "My Reports", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>' }] : []),
+    ...(isStaffOrAdmin ? [{ path: "/dashboard", label: "Workspace", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>' }] : []),
   ];
 
-  dock.innerHTML = links.map(({ path, label }) => {
+  dock.innerHTML = links.map(({ path, label, icon }) => {
     const active = currentPath === path;
-    return `<a class="dock-btn${active ? " active" : ""}" href="${path}" data-link${active ? ' aria-current="page"' : ""}>${label}</a>`;
+    return `<a class="dock-btn${active ? " active" : ""}" href="${path}" data-link${active ? ' aria-current="page"' : ""}>${icon}<span>${label}</span></a>`;
   }).join("");
 }
 
@@ -37,6 +37,13 @@ export function renderNavbar(
   const initial = (user?.full_name || user?.email || "U").trim().charAt(0).toUpperCase();
   const roleLabel = user?.role ? user.role.replace("_", " ") : "Citizen";
   const isStaffOrAdmin = ["staff", "dept_head", "admin"].includes(user?.role);
+  const currentPath = window.location.pathname || "/";
+  const desktopLinks = [
+    { path: "/", label: "Home" },
+    { path: "/report", label: "Report an Issue" },
+    ...(user ? [{ path: "/my-reports", label: "My Reports" }] : []),
+    ...(isStaffOrAdmin ? [{ path: "/dashboard", label: "Workspace" }] : []),
+  ];
 
   container.innerHTML = `
     <header class="glass-nav top-navbar">
@@ -49,6 +56,13 @@ export function renderNavbar(
         </span>
         <span class="brand-text">CivicFix</span>
       </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        ${desktopLinks.map(({ path, label }) => {
+          const active = currentPath === path;
+          return `<a href="${path}" class="nav-link${active ? " active" : ""}" data-link${active ? ' aria-current="page"' : ""}>${label}</a>`;
+        }).join("")}
+      </nav>
 
       <div class="nav-actions">
         <select id="nav-lang" class="nav-lang-select" aria-label="Language">
