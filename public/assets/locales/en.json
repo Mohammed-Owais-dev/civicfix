@@ -28,5 +28,11 @@
     "btn_use_gps": "Use My Location",
     "btn_invite_user": "Invite Team Member",
     "all_statuses": "All Statuses",
-    "all_categories": "All Categories"
+    "all_categories": "All Categories",
+    "cat_electricity": "Electricity & Power",
+    "cat_sewage": "Sewage & Blocked Drains",
+    "cat_public_toilets": "Public Toilets",
+    "cat_encroachment": "Illegal Encroachment",
+    "cat_stray_animals": "Stray Animals",
+    "cat_pollution": "Air & Noise Pollution"
 }
