@@ -16,34 +16,21 @@ const initials = (name = "CivicFix User") =>
 function accountShell(active, title, description, body) {
   const { user } = getState();
   const links = [
-    ["profile", "/profile", "My details", "Name, email and language"],
-    ["security", "/security", "Password & safety", "Keep your account safe"],
-    ["settings", "/settings", "App settings", "Language, colours and alerts"],
+    ["profile", "/profile", "My details"],
+    ["security", "/security", "Password"],
+    ["settings", "/settings", "Settings"],
   ];
   return `
     <section class="account-page animate-fade-up">
       <header class="account-heading">
-        <div><span class="account-eyebrow">YOUR ACCOUNT</span><h1>${title}</h1><p>${description}</p></div>
+        <div><span class="account-eyebrow">ACCOUNT</span><h1>${title}</h1><p>${description}</p></div>
         <span class="account-role-chip">${accountRoles[user?.role] || "Member"}</span>
       </header>
-      <div class="account-layout">
-        <aside class="account-sidebar glass-card">
-          <div class="account-side-user">
-            <div class="account-avatar">${initials(user?.full_name || user?.email)}</div>
-            <div class="account-side-meta"><strong>${escapeHtml(user?.full_name || "CivicFix User")}</strong><span>${escapeHtml(user?.email || "")}</span></div>
-          </div>
-          <nav class="account-side-nav" aria-label="Account pages">
-            ${links.map(([key, href, label, hint]) => `
-              <a href="${href}" data-link class="account-side-link ${active === key ? "active" : ""}" ${active === key ? 'aria-current="page"' : ""}>
-                <span class="account-side-link-copy"><strong>${label}</strong><small>${hint}</small></span>
-                <span aria-hidden="true">›</span>
-              </a>`).join("")}
-          </nav>
-          <div class="account-sidebar-foot"><span class="account-secure-dot"></span> Need help? Ask someone you trust.</div>
-        </aside>
-        <div class="account-main">
-          ${body}
-        </div>
+      <nav class="account-simple-nav" aria-label="Account pages">
+          ${links.map(([key, href, label]) => `
+            <a href="${href}" data-link class="account-simple-link ${active === key ? "active" : ""}" ${active === key ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
+        </nav>
+        <div class="account-main">${body}</div>
       </div>
     </section>`;
 }
@@ -71,22 +58,18 @@ export function renderProfilePage(root) {
     <section class="account-card glass-card">
       <div class="account-card-heading"><div><h2>Your details</h2><p>Make sure your name is correct. This helps us identify your reports.</p></div><span class="account-section-icon">01</span></div>
       <form id="account-profile-form">
-        <div class="account-profile-banner">
-          <div class="account-avatar account-avatar-large">${initials(user.full_name || user.email)}</div>
-          <div><strong>${escapeHtml(user.full_name || "CivicFix User")}</strong><span>Your CivicFix account</span></div>
-          <span class="account-verified-label">Account active</span>
-        </div>
+        
         <div class="account-form-grid">
           ${field("Your name", "account-full-name", user.full_name, { placeholder: "Type your name" })}
           ${field("Email address", "account-email", user.email, { type: "email", readonly: true, hint: "This email cannot be changed here." })}
           ${field("Account type", "account-role", accountRoles[user.role] || "Member", { readonly: true })}
           <label class="account-field" for="account-language"><span>App language</span><select id="account-language" class="glass-input"><option value="en">English</option><option value="te">తెలుగు (Telugu)</option><option value="hi">हिन्दी (Hindi)</option></select><small>Choose the language you want to read.</small></label>
         </div>
-        <div class="account-form-footer"><span class="account-form-note">Press Save when you finish.</span><button class="btn btn-primary" type="submit">Save my details</button></div>
+        <div class="account-form-footer"><span class="account-form-note">Save your changes when finished.</span><button class="btn btn-primary" type="submit">Save my details</button></div>
       </form>
     </section>
     <section class="account-card glass-card account-info-card"><div><h3>Need help?</h3><p>If any information is incorrect or you need help using CivicFix, ask someone you trust or contact the CivicFix support team.</p></div></section>`;
-  root.innerHTML = accountShell("profile", "Your profile", "Check and update the details connected to your account.", body);
+  root.innerHTML = accountShell("profile", "Your profile", "Update your name and language.", body);
   const language = root.querySelector("#account-language");
   language.value = user.preferred_lang || getState().lang || "en";
 
@@ -150,7 +133,7 @@ export function renderSecurityPage(root) {
       <div class="account-form-footer"><span class="account-form-note">Use this only if you want to sign out on every device.</span><button id="signout-all" class="btn btn-glass" type="button">Sign out everywhere</button></div>
     </section>
     <section class="account-card account-warning-card"><div><h3>Keep your account safe</h3><p>Never tell anyone your password or the 6-digit code sent to your email. CivicFix staff will never ask for these codes.</p></div></section>`;
-  root.innerHTML = accountShell("security", "Security & privacy", "Manage your password and sign-in safely.", body);
+  root.innerHTML = accountShell("security", "Security & privacy", "Change your password or sign out.", body);
 
   root.querySelector("#account-password-form").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -216,7 +199,7 @@ export function renderSettingsPage(root) {
       <div class="account-divider"></div>
       <div class="preference-row"><div><strong>Need help?</strong><small>Ask for help with your account details.</small></div><a class="account-text-link" href="mailto:support@civicfix.in?subject=CivicFix%20account%20data%20request">Contact support ↗</a></div>
     </section>`;
-  root.innerHTML = accountShell("settings", "Preferences", "Choose how CivicFix looks and which updates you receive.", body);
+  root.innerHTML = accountShell("settings", "Preferences", "Choose your screen, language and alerts.", body);
   const language = root.querySelector("#settings-language");
   language.value = lang || "en";
   const savedPrefs = JSON.parse(localStorage.getItem("civicfix_preferences") || "{}");
