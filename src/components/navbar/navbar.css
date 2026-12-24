@@ -1069,3 +1069,25 @@
     text-overflow: clip;
   }
 }
+
+
+/* Keep the native language menu wide enough for every full language name. */
+@media (min-width: 769px) {
+  .top-navbar .nav-actions select#nav-lang.nav-lang-select {
+    display: block;
+    box-sizing: border-box;
+    flex: 0 0 190px;
+    width: 190px !important;
+    min-width: 190px !important;
+    max-width: 190px !important;
+    height: 40px;
+    padding: 0 34px 0 14px;
+    white-space: nowrap;
+    text-overflow: clip;
+    font-size: 13px;
+  }
+
+  .top-navbar .nav-actions select#nav-lang.nav-lang-select option {
+    white-space: nowrap;
+  }
+}
