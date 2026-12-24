@@ -121,3 +121,22 @@
     position: relative;
     z-index: 1;
 }
+
+
+/* Issue browsing surfaces use the same translucent material as the navbar. */
+.filter-bar,
+.issue-card {
+    background: var(--glass-bg) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(185%);
+    backdrop-filter: blur(30px) saturate(185%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+    transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 240ms var(--ease-spring);
+}
+
+.issue-card:hover {
+    background: var(--glass-bg-elevated) !important;
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-highlight), var(--glass-shadow-lg);
+    transform: translateY(-2px);
+}
