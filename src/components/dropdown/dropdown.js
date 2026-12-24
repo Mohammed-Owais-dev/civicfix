@@ -24,6 +24,30 @@ function closeAll(except = null) {
   });
 }
 
+/* The menu is portaled to body for a real backdrop blur. Recalculate its
+   viewport coordinates whenever the page or a nested scroller moves. */
+function positionDropdown(wrap) {
+  const trigger = wrap?.querySelector(".cf-select-trigger");
+  const menu = wrap?._cfMenu || wrap?.querySelector(".cf-select-menu");
+  if (!trigger || !menu || menu.parentElement !== document.body) return;
+
+  const rect = trigger.getBoundingClientRect();
+  const gap = 8;
+  const viewportPadding = 12;
+  const width = rect.width;
+  const left = Math.max(
+    viewportPadding,
+    Math.min(rect.left, window.innerWidth - width - viewportPadding)
+  );
+
+  menu.style.position = "fixed";
+  menu.style.top = `${rect.bottom + gap}px`;
+  menu.style.left = `${left}px`;
+  menu.style.right = "auto";
+  menu.style.width = `${width}px`;
+  menu.style.zIndex = "10001";
+}
+
 function buildMenu(select, wrap, menu, trigger) {
   menu.replaceChildren();
 
@@ -114,15 +138,10 @@ function enhanceSelect(select) {
       return;
     }
     buildMenu(select, wrap, menu, trigger);
-    const rect = trigger.getBoundingClientRect();
-    menu.style.position = "fixed";
-    menu.style.top = `${rect.bottom + 8}px`;
-    menu.style.left = `${rect.left}px`;
-    menu.style.width = `${rect.width}px`;
-    menu.style.zIndex = "10001";
     document.body.append(menu);
     wrap.classList.add("is-open");
     menu.hidden = false;
+    positionDropdown(wrap);
     trigger.setAttribute("aria-expanded", "true");
   });
 
@@ -170,6 +189,12 @@ export function initCustomDropdowns(root = document) {
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeAll();
     });
+
+    const repositionOpenDropdowns = () => {
+      document.querySelectorAll(".cf-select-wrap.is-open").forEach(positionDropdown);
+    };
+    document.addEventListener("scroll", repositionOpenDropdowns, true);
+    window.addEventListener("resize", repositionOpenDropdowns);
 
     const observer = new MutationObserver((records) => {
       records.forEach((record) => {
