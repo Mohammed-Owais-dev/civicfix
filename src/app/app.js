@@ -14,6 +14,7 @@ import { renderStaffQueueView } from "../features/admin-portal/staff/assigned.vi
 import { renderDeptQueueView } from "../features/admin-portal/department-head/dept-queue.view.js";
 import { renderAnalyticsView } from "../features/admin-portal/super-admin/analytics.view.js";
 import { renderUsersView } from "../features/admin-portal/super-admin/users.view.js";
+import { renderProfilePage, renderSecurityPage, renderSettingsPage } from "../features/account/account.view.js";
 
 const mainEl = () => document.getElementById("main-content");
 
