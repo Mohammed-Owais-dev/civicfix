@@ -9,9 +9,13 @@ function closeDropdown(wrap) {
   if (!wrap) return;
   wrap.classList.remove("is-open");
   const trigger = wrap.querySelector(".cf-select-trigger");
-  const menu = wrap.querySelector(".cf-select-menu");
+  const menu = wrap._cfMenu || wrap.querySelector(".cf-select-menu");
   trigger?.setAttribute("aria-expanded", "false");
   menu?.setAttribute("hidden", "");
+  if (menu && menu.parentElement === document.body) {
+    menu.removeAttribute("style");
+    wrap.append(menu);
+  }
 }
 
 function closeAll(except = null) {
@@ -57,7 +61,7 @@ function syncDropdown(select) {
   trigger.querySelector(".cf-select-value").textContent = selectedLabel(select);
   trigger.disabled = select.disabled;
   trigger.setAttribute("aria-label", select.getAttribute("aria-label") || select.labels?.[0]?.textContent?.trim() || "Choose an option");
-  const menu = wrap.querySelector(".cf-select-menu");
+  const menu = wrap._cfMenu || wrap.querySelector(".cf-select-menu");
   if (menu) {
     menu.querySelectorAll(".cf-select-option").forEach((item, index) => {
       const option = select.options[index];
@@ -98,6 +102,7 @@ function enhanceSelect(select) {
   trigger.setAttribute("aria-controls", menu.id);
 
   wrap.append(trigger, menu);
+  wrap._cfMenu = menu;
   buildMenu(select, wrap, menu, trigger);
   syncDropdown(select);
 
@@ -109,6 +114,13 @@ function enhanceSelect(select) {
       return;
     }
     buildMenu(select, wrap, menu, trigger);
+    const rect = trigger.getBoundingClientRect();
+    menu.style.position = "fixed";
+    menu.style.top = `${rect.bottom + 8}px`;
+    menu.style.left = `${rect.left}px`;
+    menu.style.width = `${rect.width}px`;
+    menu.style.zIndex = "10001";
+    document.body.append(menu);
     wrap.classList.add("is-open");
     menu.hidden = false;
     trigger.setAttribute("aria-expanded", "true");
