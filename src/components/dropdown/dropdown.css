@@ -13,6 +13,11 @@
   width: 100%;
 }
 
+/* Lift the complete control above later content while its menu is open. */
+.cf-select-wrap.is-open {
+  z-index: 2500;
+}
+
 .cf-select-wrap.cf-select-compact {
   min-width: 76px;
 }
@@ -87,9 +92,9 @@
   transform: rotate(180deg);
 }
 
-.cf-select-menu {
+ .cf-select-menu {
   position: absolute;
-  z-index: 1800;
+  z-index: 2600;
   top: calc(100% + 8px);
   left: 0;
   right: 0;
