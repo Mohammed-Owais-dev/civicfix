@@ -16,14 +16,14 @@ const initials = (name = "CivicFix User") =>
 function accountShell(active, title, description, body) {
   const { user } = getState();
   const links = [
-    ["profile", "/profile", "Profile", "Manage your personal information"],
-    ["security", "/security", "Security & Privacy", "Protect your account"],
-    ["settings", "/settings", "Preferences", "Personalize CivicFix"],
+    ["profile", "/profile", "My details", "Name, email and language"],
+    ["security", "/security", "Password & safety", "Keep your account safe"],
+    ["settings", "/settings", "App settings", "Language, colours and alerts"],
   ];
   return `
     <section class="account-page animate-fade-up">
       <header class="account-heading">
-        <div><span class="account-eyebrow">ACCOUNT CENTER</span><h1>${title}</h1><p>${description}</p></div>
+        <div><span class="account-eyebrow">YOUR ACCOUNT</span><h1>${title}</h1><p>${description}</p></div>
         <span class="account-role-chip">${accountRoles[user?.role] || "Member"}</span>
       </header>
       <div class="account-layout">
@@ -39,7 +39,7 @@ function accountShell(active, title, description, body) {
                 <span aria-hidden="true">›</span>
               </a>`).join("")}
           </nav>
-          <div class="account-sidebar-foot"><span class="account-secure-dot"></span> Your account is protected by CivicFix</div>
+          <div class="account-sidebar-foot"><span class="account-secure-dot"></span> Need help? Ask someone you trust.</div>
         </aside>
         <div class="account-main">
           ${body}
@@ -69,23 +69,23 @@ export function renderProfilePage(root) {
   if (!root || !user) return;
   const body = `
     <section class="account-card glass-card">
-      <div class="account-card-heading"><div><h2>Personal information</h2><p>Keep your account details accurate and up to date.</p></div><span class="account-section-icon">01</span></div>
+      <div class="account-card-heading"><div><h2>Your details</h2><p>Make sure your name is correct. This helps us identify your reports.</p></div><span class="account-section-icon">01</span></div>
       <form id="account-profile-form">
         <div class="account-profile-banner">
           <div class="account-avatar account-avatar-large">${initials(user.full_name || user.email)}</div>
-          <div><strong>${escapeHtml(user.full_name || "CivicFix User")}</strong><span>Profile information</span></div>
-          <span class="account-verified-label">● Account</span>
+          <div><strong>${escapeHtml(user.full_name || "CivicFix User")}</strong><span>Your CivicFix account</span></div>
+          <span class="account-verified-label">Account active</span>
         </div>
         <div class="account-form-grid">
-          ${field("Full name", "account-full-name", user.full_name, { placeholder: "Enter your full name" })}
-          ${field("Email address", "account-email", user.email, { type: "email", readonly: true, hint: "Email is managed by your sign-in provider." })}
-          ${field("Account role", "account-role", accountRoles[user.role] || "Member", { readonly: true })}
-          <label class="account-field" for="account-language"><span>Preferred language</span><select id="account-language" class="glass-input"><option value="en">English</option><option value="te">తెలుగు (Telugu)</option><option value="hi">हिन्दी (Hindi)</option></select><small>Used for your CivicFix interface.</small></label>
+          ${field("Your name", "account-full-name", user.full_name, { placeholder: "Type your name" })}
+          ${field("Email address", "account-email", user.email, { type: "email", readonly: true, hint: "This email cannot be changed here." })}
+          ${field("Account type", "account-role", accountRoles[user.role] || "Member", { readonly: true })}
+          <label class="account-field" for="account-language"><span>App language</span><select id="account-language" class="glass-input"><option value="en">English</option><option value="te">తెలుగు (Telugu)</option><option value="hi">हिन्दी (Hindi)</option></select><small>Choose the language you want to read.</small></label>
         </div>
-        <div class="account-form-footer"><span class="account-form-note">Changes are saved to your CivicFix account.</span><button class="btn btn-primary" type="submit">Save changes</button></div>
+        <div class="account-form-footer"><span class="account-form-note">Press Save when you finish.</span><button class="btn btn-primary" type="submit">Save my details</button></div>
       </form>
     </section>
-    <section class="account-card glass-card account-info-card"><div><h3>Account identity</h3><p>Your account ID is used to associate reports and activity with your profile.</p></div><code>${escapeHtml(user.id || "Unavailable")}</code></section>`;
+    <section class="account-card glass-card account-info-card"><div><h3>About your account</h3><p>This account keeps your reports together. You do not need to change anything here.</p></div><code>${escapeHtml(user.id || "Unavailable")}</code></section>`;
   root.innerHTML = accountShell("profile", "Your profile", "Manage the information associated with your CivicFix account.", body);
   const language = root.querySelector("#account-language");
   language.value = user.preferred_lang || getState().lang || "en";
@@ -134,22 +134,22 @@ export function renderSecurityPage(root) {
   if (!root || !user) return;
   const body = `
     <section class="account-card glass-card">
-      <div class="account-card-heading"><div><h2>Sign-in security</h2><p>Manage how you access your CivicFix account.</p></div><span class="account-section-icon">01</span></div>
-      <div class="security-method-row"><span class="security-method-icon">✉</span><div><strong>Email verification</strong><small>${escapeHtml(user.email || "No email available")}</small></div><span class="security-status">Active</span></div>
+      <div class="account-card-heading"><div><h2>Your sign-in</h2><p>These options help keep your account safe.</p></div><span class="account-section-icon">01</span></div>
+      <div class="security-method-row"><span class="security-method-icon">✉</span><div><strong>Your email</strong><small>${escapeHtml(user.email || "No email available")}</small></div><span class="security-status">Active</span></div>
       <div class="account-divider"></div>
       <form id="account-password-form" class="account-password-form">
-        <h3>Change password</h3><p>Set a new password for password-based sign-in. Your provider may require additional verification.</p>
-        ${field("New password", "new-password", "", { type: "password", placeholder: "At least 8 characters" })}
-        ${field("Confirm new password", "confirm-password", "", { type: "password", placeholder: "Re-enter your new password" })}
-        <div class="account-form-footer"><span class="account-form-note">Choose a unique password you don't use elsewhere.</span><button class="btn btn-primary" type="submit">Update password</button></div>
+        <h3>Change your password</h3><p>Only do this if you sign in using a password. Use at least 8 characters.</p>
+        ${field("New password", "new-password", "", { type: "password", placeholder: "Enter a new password" })}
+        ${field("Type the new password again", "confirm-password", "", { type: "password", placeholder: "Enter it one more time" })}
+        <div class="account-form-footer"><span class="account-form-note">Do not share your password with anyone.</span><button class="btn btn-primary" type="submit">Save new password</button></div>
       </form>
     </section>
     <section class="account-card glass-card">
-      <div class="account-card-heading"><div><h2>Active session</h2><p>Review this sign-in session.</p></div><span class="account-status-pill"><i></i> Current session</span></div>
-      <div class="security-method-row"><span class="security-method-icon">⌘</span><div><strong>This device</strong><small>Current browser session · ${escapeHtml(navigator.userAgent.includes("Windows") ? "Windows" : "Web browser")}</small></div><span class="security-status">Active</span></div>
-      <div class="account-form-footer"><span class="account-form-note">Signing out everywhere will end all active CivicFix sessions.</span><button id="signout-all" class="btn btn-glass" type="button">Sign out all devices</button></div>
+      <div class="account-card-heading"><div><h2>This device</h2><p>You are signed in on this device.</p></div><span class="account-status-pill"><i></i> Signed in</span></div>
+      <div class="security-method-row"><span class="security-method-icon">⌘</span><div><strong>Current device</strong><small>Current browser session · ${escapeHtml(navigator.userAgent.includes("Windows") ? "Windows" : "Web browser")}</small></div><span class="security-status">Active</span></div>
+      <div class="account-form-footer"><span class="account-form-note">Use this only if you want to sign out on every device.</span><button id="signout-all" class="btn btn-glass" type="button">Sign out everywhere</button></div>
     </section>
-    <section class="account-card account-warning-card"><div><h3>Account protection</h3><p>Never share your one-time verification code or password. CivicFix support will never ask you to disclose them.</p></div></section>`;
+    <section class="account-card account-warning-card"><div><h3>Keep your account safe</h3><p>Never tell anyone your password or the 6-digit code sent to your email. CivicFix staff will never ask for these codes.</p></div></section>`;
   root.innerHTML = accountShell("security", "Security & privacy", "Control account access and keep your information secure.", body);
 
   root.querySelector("#account-password-form").addEventListener("submit", async (event) => {
@@ -198,23 +198,23 @@ export function renderSettingsPage(root) {
   if (!root || !user) return;
   const body = `
     <section class="account-card glass-card">
-      <div class="account-card-heading"><div><h2>Appearance</h2><p>Adjust the CivicFix interface to your preference.</p></div><span class="account-section-icon">01</span></div>
-      <div class="preference-row"><div><strong>Color theme</strong><small>Choose light or dark appearance.</small></div><div class="preference-control"><button type="button" class="preference-choice ${theme === "light" ? "selected" : ""}" data-theme-choice="light">☼ Light</button><button type="button" class="preference-choice ${theme === "dark" ? "selected" : ""}" data-theme-choice="dark">◐ Dark</button></div></div>
+      <div class="account-card-heading"><div><h2>How CivicFix looks</h2><p>Choose the screen style that is easy for you to see.</p></div><span class="account-section-icon">01</span></div>
+      <div class="preference-row"><div><strong>Screen colour</strong><small>Choose light or dark mode.</small></div><div class="preference-control"><button type="button" class="preference-choice ${theme === "light" ? "selected" : ""}" data-theme-choice="light">☼ Light screen</button><button type="button" class="preference-choice ${theme === "dark" ? "selected" : ""}" data-theme-choice="dark">◐ Dark screen</button></div></div>
       <div class="account-divider"></div>
-      <div class="preference-row"><div><strong>Interface language</strong><small>Choose the language used across CivicFix.</small></div><select id="settings-language" class="glass-input preference-language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select></div>
+      <div class="preference-row"><div><strong>App language</strong><small>Choose the language you want to read.</small></div><select id="settings-language" class="glass-input preference-language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select></div>
     </section>
     <section class="account-card glass-card">
-      <div class="account-card-heading"><div><h2>Communication preferences</h2><p>Choose how you want to receive product updates.</p></div><span class="account-section-icon">02</span></div>
-      <div class="preference-row"><div><strong>Product announcements</strong><small>Updates about new CivicFix features.</small></div><label class="account-switch"><input id="pref-announcements" type="checkbox"><span></span></label></div>
+      <div class="account-card-heading"><div><h2>Messages and alerts</h2><p>Choose which updates you want to receive.</p></div><span class="account-section-icon">02</span></div>
+      <div class="preference-row"><div><strong>New feature updates</strong><small>Hear about new things in CivicFix.</small></div><label class="account-switch"><input id="pref-announcements" type="checkbox"><span></span></label></div>
       <div class="account-divider"></div>
-      <div class="preference-row"><div><strong>Service notifications</strong><small>Important information about your account and reports.</small></div><label class="account-switch"><input id="pref-service" type="checkbox" checked disabled><span></span></label></div>
-      <p class="account-footnote">Communication controls are saved in this browser. Server-side email notification delivery must be configured separately.</p>
+      <div class="preference-row"><div><strong>Important report updates</strong><small>Messages about your account and reports.</small></div><label class="account-switch"><input id="pref-service" type="checkbox" checked disabled><span></span></label></div>
+      <p class="account-footnote">Your choice for feature updates is saved on this device. Important report messages stay on.</p>
     </section>
     <section class="account-card glass-card">
-      <div class="account-card-heading"><div><h2>Privacy controls</h2><p>Understand the information associated with your account.</p></div><span class="account-section-icon">03</span></div>
-      <div class="preference-row"><div><strong>Profile visibility</strong><small>Your email and account details are not shown on public issue cards.</small></div><span class="security-status">Private</span></div>
+      <div class="account-card-heading"><div><h2>Your privacy</h2><p>Simple information about who can see your details.</p></div><span class="account-section-icon">03</span></div>
+      <div class="preference-row"><div><strong>Your personal details</strong><small>Your email is not shown on public report cards.</small></div><span class="security-status">Private</span></div>
       <div class="account-divider"></div>
-      <div class="preference-row"><div><strong>Account data</strong><small>Request help with account information or data correction.</small></div><a class="account-text-link" href="mailto:support@civicfix.in?subject=CivicFix%20account%20data%20request">Contact support ↗</a></div>
+      <div class="preference-row"><div><strong>Need help?</strong><small>Ask for help with your account details.</small></div><a class="account-text-link" href="mailto:support@civicfix.in?subject=CivicFix%20account%20data%20request">Contact support ↗</a></div>
     </section>`;
   root.innerHTML = accountShell("settings", "Preferences", "Customize your CivicFix experience and communication preferences.", body);
   const language = root.querySelector("#settings-language");
