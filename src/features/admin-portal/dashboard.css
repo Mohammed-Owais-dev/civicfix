@@ -84,3 +84,21 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Dashboard panels and KPI tiles share the CivicFix frosted-glass surface. */
+.kpi-card,
+.dash-table-wrap {
+    background: var(--glass-bg) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+    transition: background 220ms ease, box-shadow 220ms ease, transform 240ms var(--ease-spring);
+}
+
+.kpi-card:hover {
+    background: var(--glass-bg-elevated) !important;
+    box-shadow: var(--glass-highlight), var(--glass-shadow-lg);
+    transform: translateY(-2px);
+}
