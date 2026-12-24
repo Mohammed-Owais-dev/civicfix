@@ -3,7 +3,7 @@ import { CATEGORIES, ISSUE_STATUS } from "../../config/constants.js";
 import { getState, setState } from "../../app/store.js";
 import { fetchIssues, toggleUpvote, fetchComments, addComment } from "./issues.api.js";
 import { renderMapPanel } from "../map/map.view.js";
-import { plotIssuesOnMap } from "../map/map.service.js";
+import { plotIssuesOnMap, fitMapToIssues, locateUserOnMap } from "../map/map.service.js";
 import { openModal } from "../../components/modal/modal.js";
 import { showToast } from "../../components/toast/toast.js";
 import { icon } from "../../components/icons/icons.js";
@@ -21,7 +21,22 @@ export async function renderIssuesFeedView(container) {
         <p style="color:var(--text-muted);">${t("tagline")}</p>
       </div>
 
-      <div id="civicfix-map" class="map-frame" style="margin-bottom:18px;"></div>
+      <section class="map-shell" aria-label="Community issue map">
+        <div class="map-toolbar">
+          <div class="map-toolbar-group"><span class="map-toolbar-chip">${icon("map",15)} Live issue map</span></div>
+          <div class="map-toolbar-group">
+            <button class="map-tool-btn" id="map-fit-btn" type="button" title="Show all reported issues">${icon("locate",15)} <span>Show all</span></button>
+            <button class="map-tool-btn" id="map-my-location-btn" type="button" title="Go to my location">${icon("pin",15)} <span>My location</span></button>
+          </div>
+        </div>
+        <div id="civicfix-map" class="map-frame"></div>
+        <div class="map-legend" aria-label="Map marker status legend">
+          <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#ef4444"></i>Open</span>
+          <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#3b82f6"></i>Verified</span>
+          <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#f59e0b"></i>In progress</span>
+          <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#10b981"></i>Resolved</span>
+        </div>
+      </section>
 
       <div class="glass-panel filter-bar">
         <input class="glass-input" id="filter-search" type="search" placeholder="Search issues..." value="${escapeHtml(filters.search)}" />
@@ -75,6 +90,17 @@ export async function renderIssuesFeedView(container) {
     setState({ filters: { ...getState().filters, ...patch } });
     loadAndRender();
   };
+
+  container.querySelector("#map-fit-btn")?.addEventListener("click", () => {
+    if (mapRef?.map) fitMapToIssues(mapRef.map, getState().issues || []);
+  });
+  container.querySelector("#map-my-location-btn")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try { if (mapRef?.map) await locateUserOnMap(mapRef.map); }
+    catch (error) { showToast(error.message || "Could not find your location", "info"); }
+    finally { button.disabled = false; }
+  });
 
   container.querySelector("#filter-search")?.addEventListener("input", (e) => updateFilter({ search: e.target.value }));
   container.querySelector("#filter-category")?.addEventListener("change", (e) => updateFilter({ category: e.target.value }));
