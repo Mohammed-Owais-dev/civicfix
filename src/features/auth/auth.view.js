@@ -4,6 +4,7 @@ import {
   signInWithGoogle,
   sendEmailOtp,
   verifyEmailOtp,
+  setAccountPassword,
   getHomeRouteForRole,
 } from "./auth.service.js";
 import { navigate } from "../../app/router.js";
@@ -21,6 +22,7 @@ export function renderAuthView(container, onAuthSuccess) {
   let mode = "signup"; // "login" | "signup"
   let otpStep = false;
   let pendingEmail = "";
+  let pendingSignupPassword = "";
 
   function draw() {
     container.innerHTML = `
@@ -72,12 +74,16 @@ export function renderAuthView(container, onAuthSuccess) {
           `
         : mode === "login"
           ? `
-            <form id="otp-request-form">
+            <form id="login-form" class="auth-form">
               <div class="auth-field">
-                <label for="otp-email">${t("auth_email")}</label>
-                <input class="glass-input" id="otp-email" type="email" required placeholder="name@example.com" />
+                <label for="login-email">${t("auth_email")}</label>
+                <input class="glass-input" id="login-email" type="email" required autocomplete="email" placeholder="name@example.com" />
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Send Login OTP</button>
+              <div class="auth-field">
+                <label for="login-password">Password</label>
+                <input class="glass-input" id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Sign in</button>
             </form>
           `
           : `
@@ -88,17 +94,21 @@ export function renderAuthView(container, onAuthSuccess) {
               </div>
               <div class="auth-field">
                 <label for="otp-email">${t("auth_email")}</label>
-                <input class="glass-input" id="otp-email" type="email" required placeholder="name@example.com" />
+                <input class="glass-input" id="otp-email" type="email" required autocomplete="email" placeholder="name@example.com" />
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Send Email OTP</button>
+              <div class="auth-field">
+                <label for="signup-password">Create password</label>
+                <input class="glass-input" id="signup-password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-password-confirm">Confirm password</label>
+                <input class="glass-input" id="signup-password-confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Type your password again" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Create account</button>
             </form>
           `
       }
 
-          <div class="auth-notice">
-            ${icon("info", 18)}
-            <span>${t("auth_citizen_only_note")}</span>
-          </div>
         </div>
       </section>
     `;
@@ -141,6 +151,19 @@ export function renderAuthView(container, onAuthSuccess) {
       e.preventDefault();
       const email = container.querySelector("#otp-email").value;
       const fullName = container.querySelector("#otp-name")?.value || "";
+      if (mode === "signup") {
+        const password = container.querySelector("#signup-password")?.value || "";
+        const confirmPassword = container.querySelector("#signup-password-confirm")?.value || "";
+        if (password.length < 8) {
+          showToast("Please use a password with at least 8 characters.", "error");
+          return;
+        }
+        if (password !== confirmPassword) {
+          showToast("The passwords do not match.", "error");
+          return;
+        }
+        pendingSignupPassword = password;
+      }
       try {
         await sendEmailOtp({ email, fullName, preferredLang: getLang(), shouldCreateUser: mode === "signup" });
         pendingEmail = email.trim();
@@ -157,8 +180,12 @@ export function renderAuthView(container, onAuthSuccess) {
       const code = container.querySelector("#otp-code-input").value;
       try {
         const profile = await verifyEmailOtp(pendingEmail, code);
+        if (pendingSignupPassword) {
+          await setAccountPassword(pendingSignupPassword);
+          pendingSignupPassword = "";
+        }
         onAuthSuccess(profile);
-        showToast("Email verified!", "success");
+        showToast("Your account is ready. You can now sign in with your password.", "success");
         navigate(getHomeRouteForRole(profile.role));
       } catch (err) {
         showToast(err.message || "Invalid or expired OTP", "error");
