@@ -28,5 +28,11 @@
     "btn_use_gps": "నా స్థానం తీసుకోండి",
     "btn_invite_user": "సిబ్బందిని ఆహ్వానించండి",
     "all_statuses": "అన్ని స్థితులు",
-    "all_categories": "అన్ని విభాగాలు"
+    "all_categories": "అన్ని విభాగాలు",
+    "cat_electricity": "విద్యుత్ & విద్యుత్ సరఫరా",
+    "cat_sewage": "మురుగునీరు & మూసుకుపోయిన కాలువలు",
+    "cat_public_toilets": "ప్రజా మరుగుదొడ్లు",
+    "cat_encroachment": "అక్రమ ఆక్రమణలు",
+    "cat_stray_animals": "వీధి జంతువులు",
+    "cat_pollution": "గాలి & శబ్ద కాలుష్యం"
 }
