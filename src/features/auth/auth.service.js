@@ -87,3 +87,9 @@ export async function fetchCurrentProfile(userId = null) {
 export function getHomeRouteForRole(role) {
   return isInternalRole(role) ? "/dashboard" : "/";
 }
+/** Set the new account password after the email OTP has been verified. */
+export async function setAccountPassword(password) {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
