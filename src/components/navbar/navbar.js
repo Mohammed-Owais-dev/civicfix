@@ -172,16 +172,35 @@ export function renderNavbar(
   const dropdown = container.querySelector("#profile-dropdown");
 
   if (trigger && dropdown) {
+    let closeTimer = null;
+
     const closeMenu = () => {
-      dropdown.hidden = true;
+      if (dropdown.hidden || dropdown.classList.contains("is-closing")) return;
+      dropdown.classList.remove("is-open");
+      dropdown.classList.add("is-closing");
       trigger.setAttribute("aria-expanded", "false");
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => {
+        dropdown.hidden = true;
+        dropdown.classList.remove("is-closing");
+      }, 190);
+    };
+
+    const openMenu = () => {
+      window.clearTimeout(closeTimer);
+      dropdown.hidden = false;
+      dropdown.classList.remove("is-closing");
+      dropdown.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
     };
 
     const onTriggerClick = (e) => {
       e.stopPropagation();
-      const willOpen = dropdown.hidden;
-      dropdown.hidden = !willOpen;
-      trigger.setAttribute("aria-expanded", String(willOpen));
+      if (dropdown.hidden || dropdown.classList.contains("is-closing")) {
+        openMenu();
+      } else {
+        closeMenu();
+      }
     };
 
     const onDropdownClick = (e) => {
