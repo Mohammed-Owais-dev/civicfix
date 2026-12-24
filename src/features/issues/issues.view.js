@@ -22,20 +22,29 @@ export async function renderIssuesFeedView(container) {
       </div>
 
       <section class="map-shell" aria-label="Community issue map">
-        <div class="map-toolbar">
-          <div class="map-toolbar-group"><span class="map-toolbar-chip">${icon("map",15)} Live issue map</span></div>
-          <div class="map-toolbar-group">
+        <header class="map-panel-head">
+          <div class="map-panel-title">
+            <span class="map-panel-icon">${icon("map",19)}</span>
+            <div class="map-panel-heading">
+              <h2>Community issue map</h2>
+              <p>Explore reported issues around your area.</p>
+            </div>
+          </div>
+          <span class="map-panel-live">Live map</span>
+        </header>
+        <div id="civicfix-map" class="map-frame" aria-label="Map showing reported civic issues"></div>
+        <footer class="map-panel-foot">
+          <div class="map-legend" aria-label="Map marker status legend">
+            <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#ef4444"></i>Open</span>
+            <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#3b82f6"></i>Verified</span>
+            <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#f59e0b"></i>In progress</span>
+            <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#10b981"></i>Resolved</span>
+          </div>
+          <div class="map-toolbar">
             <button class="map-tool-btn" id="map-fit-btn" type="button" title="Show all reported issues">${icon("locate",15)} <span>Show all</span></button>
             <button class="map-tool-btn" id="map-my-location-btn" type="button" title="Go to my location">${icon("pin",15)} <span>My location</span></button>
           </div>
-        </div>
-        <div id="civicfix-map" class="map-frame"></div>
-        <div class="map-legend" aria-label="Map marker status legend">
-          <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#ef4444"></i>Open</span>
-          <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#3b82f6"></i>Verified</span>
-          <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#f59e0b"></i>In progress</span>
-          <span class="map-legend-item"><i class="map-legend-dot" style="--legend-color:#10b981"></i>Resolved</span>
-        </div>
+        </footer>
       </section>
 
       <div class="glass-panel filter-bar">
