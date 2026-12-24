@@ -50,40 +50,35 @@ export function renderAuthView(container, onAuthSuccess) {
             <span style="flex:1; height:1px; background:var(--glass-border);"></span>
           </div>
 
-          ${mode === "login"
+          ${otpStep
         ? `
-            <form id="login-form">
-              <div class="auth-field">
-                <label for="login-email">${t("auth_email")}</label>
-                <input class="glass-input" id="login-email" type="email" required placeholder="name@example.com" />
-              </div>
-              <div class="auth-field">
-                <label for="login-password">${t("auth_password")}</label>
-                <input class="glass-input" id="login-password" type="password" required minlength="6" placeholder="••••••••" />
-              </div>
-              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
-                ${t("auth_login")}
-              </button>
+            <form id="otp-verify-form" class="auth-form">
+              <p>Enter the 6-digit code sent to <strong id="otp-email-label">${pendingEmail}</strong></p>
+              <input
+                id="otp-code-input"
+                class="glass-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                placeholder="123456"
+                autocomplete="one-time-code"
+                required
+                style="letter-spacing: 8px; text-align: center; font-size: 22px;"
+              />
+              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:12px;">Verify OTP</button>
+              <button type="button" class="btn btn-glass" id="otp-back-btn" style="width:100%; margin-top:8px;">Back</button>
             </form>
           `
-        : otpStep
+        : mode === "login"
           ? `
-            <!-- Step 2: Shown after signUpWithEmailOtp() succeeds -->
-<form id="otp-verify-form" class="auth-form" hidden>
-  <p>Enter the 6-digit code sent to <strong id="otp-email-label"></strong></p>
-  <input
-    id="otp-code-input"
-    type="text"
-    inputmode="numeric"
-    pattern="[0-9]{6}"
-    maxlength="6"
-    placeholder="123456"
-    autocomplete="one-time-code"
-    required
-    style="letter-spacing: 8px; text-align: center; font-size: 22px;"
-  />
-  <button type="submit" class="btn-primary">Verify &amp; Create Account</button>
-</form>
+            <form id="otp-request-form">
+              <div class="auth-field">
+                <label for="otp-email">${t("auth_email")}</label>
+                <input class="glass-input" id="otp-email" type="email" required placeholder="name@example.com" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Send Login OTP</button>
+            </form>
           `
           : `
             <form id="otp-request-form">
@@ -95,9 +90,7 @@ export function renderAuthView(container, onAuthSuccess) {
                 <label for="otp-email">${t("auth_email")}</label>
                 <input class="glass-input" id="otp-email" type="email" required placeholder="name@example.com" />
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
-                Send Email OTP
-              </button>
+              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Send Email OTP</button>
             </form>
           `
       }
@@ -149,7 +142,7 @@ export function renderAuthView(container, onAuthSuccess) {
       const email = container.querySelector("#otp-email").value;
       const fullName = container.querySelector("#otp-name").value;
       try {
-        await sendEmailOtp({ email, fullName, preferredLang: getLang() });
+        await sendEmailOtp({ email, fullName, preferredLang: getLang(), shouldCreateUser: mode === "signup" });
         pendingEmail = email.trim();
         otpStep = true;
         showToast("6-digit OTP sent to your email", "success");
@@ -161,7 +154,7 @@ export function renderAuthView(container, onAuthSuccess) {
 
     container.querySelector("#otp-verify-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const code = container.querySelector("#otp-code").value;
+      const code = container.querySelector("#otp-code-input").value;
       try {
         const profile = await verifyEmailOtp(pendingEmail, code);
         onAuthSuccess(profile);
