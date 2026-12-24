@@ -26,12 +26,12 @@ export async function signInWithGoogle() {
 }
 
 // Step 1: Send 6-digit OTP to email (auto-creates citizen account if new)
-export async function sendEmailOtp({ email, fullName = "", preferredLang = "en" }) {
+export async function sendEmailOtp({ email, fullName = "", preferredLang = "en", shouldCreateUser = true }) {
   const supabase = getSupabaseClient();
   const { error } = await supabase.auth.signInWithOtp({
     email: email.trim(),
     options: {
-      shouldCreateUser: true,
+      shouldCreateUser,
       data: {
         full_name: fullName.trim() || "Citizen",
         preferred_lang: preferredLang,
