@@ -148,19 +148,20 @@ async function bootstrap() {
 
   registerRoute("/profile", () => {
     refreshChrome();
-    mainEl().innerHTML = `<section class="glass-card" style="padding:20px;"><h2>Profile</h2><p>Name, email, and role details.</p></section>`;
+    renderProfilePage(mainEl());
   }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
 
   registerRoute("/security", () => {
     refreshChrome();
-    mainEl().innerHTML = `<section class="glass-card" style="padding:20px;"><h2>Security & Privacy</h2><p>Session status, password/OTP login, and data controls.</p></section>`;
+    renderSecurityPage(mainEl());
   }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
 
   registerRoute("/settings", () => {
     refreshChrome();
-    mainEl().innerHTML = `<section class="glass-card" style="padding:20px;"><h2>Settings</h2><p>Language, theme, and notification preferences.</p></section>`;
+    renderSettingsPage(mainEl());
   }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
 
+  document.addEventListener("civicfix:refresh-chrome", refreshChrome);
   refreshChrome();
   initRouter();
 
