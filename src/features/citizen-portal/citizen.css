@@ -8,3 +8,13 @@
     padding: 20px;
     margin-bottom: 18px;
 }
+
+/* Citizen portal header uses the same translucent glass as the global navigation. */
+.portal-header {
+    background: var(--glass-bg) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(185%);
+    backdrop-filter: blur(30px) saturate(185%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
