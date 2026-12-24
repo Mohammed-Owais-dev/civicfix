@@ -85,8 +85,8 @@ export function renderProfilePage(root) {
         <div class="account-form-footer"><span class="account-form-note">Press Save when you finish.</span><button class="btn btn-primary" type="submit">Save my details</button></div>
       </form>
     </section>
-    <section class="account-card glass-card account-info-card"><div><h3>About your account</h3><p>This account keeps your reports together. You do not need to change anything here.</p></div><code>${escapeHtml(user.id || "Unavailable")}</code></section>`;
-  root.innerHTML = accountShell("profile", "Your profile", "Manage the information associated with your CivicFix account.", body);
+    <section class="account-card glass-card account-info-card"><div><h3>Need help?</h3><p>If any information is incorrect or you need help using CivicFix, ask someone you trust or contact the CivicFix support team.</p></div></section>`;
+  root.innerHTML = accountShell("profile", "Your profile", "Check and update the details connected to your account.", body);
   const language = root.querySelector("#account-language");
   language.value = user.preferred_lang || getState().lang || "en";
 
@@ -150,7 +150,7 @@ export function renderSecurityPage(root) {
       <div class="account-form-footer"><span class="account-form-note">Use this only if you want to sign out on every device.</span><button id="signout-all" class="btn btn-glass" type="button">Sign out everywhere</button></div>
     </section>
     <section class="account-card account-warning-card"><div><h3>Keep your account safe</h3><p>Never tell anyone your password or the 6-digit code sent to your email. CivicFix staff will never ask for these codes.</p></div></section>`;
-  root.innerHTML = accountShell("security", "Security & privacy", "Control account access and keep your information secure.", body);
+  root.innerHTML = accountShell("security", "Security & privacy", "Manage your password and sign-in safely.", body);
 
   root.querySelector("#account-password-form").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -216,7 +216,7 @@ export function renderSettingsPage(root) {
       <div class="account-divider"></div>
       <div class="preference-row"><div><strong>Need help?</strong><small>Ask for help with your account details.</small></div><a class="account-text-link" href="mailto:support@civicfix.in?subject=CivicFix%20account%20data%20request">Contact support ↗</a></div>
     </section>`;
-  root.innerHTML = accountShell("settings", "Preferences", "Customize your CivicFix experience and communication preferences.", body);
+  root.innerHTML = accountShell("settings", "Preferences", "Choose how CivicFix looks and which updates you receive.", body);
   const language = root.querySelector("#settings-language");
   language.value = lang || "en";
   const savedPrefs = JSON.parse(localStorage.getItem("civicfix_preferences") || "{}");
