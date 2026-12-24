@@ -62,3 +62,18 @@
     align-items: flex-start;
     gap: 10px;
 }
+
+.auth-card {
+  background: var(--glass-bg-elevated) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
+  backdrop-filter: blur(32px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-lg);
+}
+.auth-tabs,
+.auth-tab.active,
+.auth-notice {
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+}
