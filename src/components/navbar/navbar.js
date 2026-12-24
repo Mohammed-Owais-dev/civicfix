@@ -177,6 +177,14 @@ export function renderNavbar(
     // Render the popover at the document level. This lets backdrop-filter
     // sample the actual page behind it instead of the navbar's own glass layer.
     dropdown.classList.add("profile-dropdown-portal");
+    // The portal lives under body so it is not trapped by the navbar's
+    // backdrop-filter stacking context. Mirror the active theme onto it.
+    const syncDropdownTheme = () => {
+      const themeRoot = document.querySelector("[data-theme]");
+      const activeTheme = themeRoot?.getAttribute("data-theme") || document.documentElement.getAttribute("data-theme") || "light";
+      dropdown.setAttribute("data-theme", activeTheme);
+    };
+    syncDropdownTheme();
     document.body.append(dropdown);
 
     const positionDropdown = () => {
@@ -202,6 +210,7 @@ export function renderNavbar(
 
     const openMenu = () => {
       window.clearTimeout(closeTimer);
+      syncDropdownTheme();
       positionDropdown();
       dropdown.hidden = false;
       dropdown.classList.remove("is-closing");
