@@ -64,21 +64,16 @@ export function renderProfilePage(root) {
           ${field("Your name", "account-full-name", user.full_name, { placeholder: "Type your name" })}
           ${field("Email address", "account-email", user.email, { type: "email", readonly: true, hint: "This email cannot be changed here." })}
           ${field("Account type", "account-role", accountRoles[user.role] || "Member", { readonly: true })}
-          <label class="account-field" for="account-language"><span>App language</span><select id="account-language" class="glass-input"><option value="en">English</option><option value="te">తెలుగు (Telugu)</option><option value="hi">हिन्दी (Hindi)</option></select><small>Choose the language you want to read.</small></label>
         </div>
         <div class="account-form-footer"><span class="account-form-note">Save your changes when finished.</span><button class="btn btn-primary" type="submit">Save my details</button></div>
       </form>
     </section>
     <section class="account-card glass-card account-info-card"><div><h3>Need help?</h3><p>If any information is incorrect or you need help using CivicFix, ask someone you trust or contact the CivicFix support team.</p></div></section>`;
-  root.innerHTML = accountShell("profile", "Your profile", "Update your name and language.", body);
-  const language = root.querySelector("#account-language");
-  language.value = user.preferred_lang || getState().lang || "en";
-
+  root.innerHTML = accountShell("profile", "Your profile", "Update your name and check your account details.", body);
   root.querySelector("#account-profile-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = event.currentTarget.querySelector('button[type="submit"]');
     const fullName = root.querySelector("#account-full-name").value.trim();
-    const preferredLang = language.value;
     if (fullName.length < 2) {
       showToast("Please enter a valid name.", "error");
       return;
@@ -88,17 +83,15 @@ export function renderProfilePage(root) {
     try {
       const supabase = getSupabaseClient();
       const { error: authError } = await supabase.auth.updateUser({
-        data: { full_name: fullName, preferred_lang: preferredLang },
+        data: { full_name: fullName },
       });
       if (authError) throw authError;
       const { error: profileError } = await supabase.from("profiles")
-        .update({ full_name: fullName, preferred_lang: preferredLang })
+        .update({ full_name: fullName })
         .eq("id", user.id);
       if (profileError) throw profileError;
-      const updatedUser = { ...user, full_name: fullName, preferred_lang: preferredLang };
-      setState({ user: updatedUser, lang: preferredLang });
-      localStorage.setItem("civicfix_lang", preferredLang);
-      await loadLocale(preferredLang);
+      const updatedUser = { ...user, full_name: fullName };
+      setState({ user: updatedUser });
       document.dispatchEvent(new CustomEvent("civicfix:refresh-chrome"));
       showToast("Profile updated successfully.", "success");
       renderProfilePage(root);
