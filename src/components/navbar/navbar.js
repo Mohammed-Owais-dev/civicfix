@@ -1,5 +1,28 @@
 let cleanupDocListeners = null;
 
+/**
+ * Render the fixed mobile navigation dock.
+ * The global router handles links marked with data-link.
+ */
+function renderMobileDock(user = null) {
+  const dock = document.getElementById("mobile-dock-root");
+  if (!dock) return;
+
+  const currentPath = window.location.pathname || "/";
+  const isStaffOrAdmin = ["staff", "dept_head", "admin"].includes(user?.role);
+  const links = [
+    { path: "/", label: "Home" },
+    { path: "/report", label: "Report" },
+    ...(user ? [{ path: "/my-reports", label: "My Reports" }] : []),
+    ...(isStaffOrAdmin ? [{ path: "/dashboard", label: "Workspace" }] : []),
+  ];
+
+  dock.innerHTML = links.map(({ path, label }) => {
+    const active = currentPath === path;
+    return `<a class="dock-btn${active ? " active" : ""}" href="${path}" data-link${active ? ' aria-current="page"' : ""}>${label}</a>`;
+  }).join("");
+}
+
 export function renderNavbar(
   container,
   { user = null, lang = "en", theme = "light", onLangChange, onThemeToggle, onLogout } = {}
