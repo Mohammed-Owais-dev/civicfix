@@ -174,6 +174,20 @@ export function renderNavbar(
   if (trigger && dropdown) {
     let closeTimer = null;
 
+    // Render the popover at the document level. This lets backdrop-filter
+    // sample the actual page behind it instead of the navbar's own glass layer.
+    dropdown.classList.add("profile-dropdown-portal");
+    document.body.append(dropdown);
+
+    const positionDropdown = () => {
+      const rect = trigger.getBoundingClientRect();
+      const width = Math.min(280, window.innerWidth - 24);
+      const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+      dropdown.style.left = `${left}px`;
+      dropdown.style.top = `${rect.bottom + 10}px`;
+      dropdown.style.width = `${width}px`;
+    };
+
     const closeMenu = () => {
       if (dropdown.hidden || dropdown.classList.contains("is-closing")) return;
       dropdown.classList.remove("is-open");
@@ -188,6 +202,7 @@ export function renderNavbar(
 
     const openMenu = () => {
       window.clearTimeout(closeTimer);
+      positionDropdown();
       dropdown.hidden = false;
       dropdown.classList.remove("is-closing");
       dropdown.classList.add("is-open");
@@ -208,7 +223,10 @@ export function renderNavbar(
     };
 
     const onDocClick = (e) => {
-      if (!container.querySelector(".profile-menu-wrap")?.contains(e.target)) {
+      if (
+        !container.querySelector(".profile-menu-wrap")?.contains(e.target) &&
+        !dropdown.contains(e.target)
+      ) {
         closeMenu();
       }
     };
@@ -221,10 +239,15 @@ export function renderNavbar(
     dropdown.addEventListener("click", onDropdownClick);
     document.addEventListener("click", onDocClick);
     document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", positionDropdown);
+    window.addEventListener("scroll", positionDropdown, true);
 
     cleanupDocListeners = () => {
       document.removeEventListener("click", onDocClick);
       document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", positionDropdown);
+      window.removeEventListener("scroll", positionDropdown, true);
+      dropdown.remove();
     };
   }
 
