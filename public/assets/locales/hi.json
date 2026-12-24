@@ -28,5 +28,11 @@
     "btn_use_gps": "मेरी लोकेशन लें",
     "btn_invite_user": "टीम सदस्य आमंत्रित करें",
     "all_statuses": "सभी स्थितियां",
-    "all_categories": "सभी श्रेणियां"
+    "all_categories": "सभी श्रेणियां",
+    "cat_electricity": "बिजली और विद्युत आपूर्ति",
+    "cat_sewage": "सीवेज और बंद नालियां",
+    "cat_public_toilets": "सार्वजनिक शौचालय",
+    "cat_encroachment": "अवैध अतिक्रमण",
+    "cat_stray_animals": "आवारा पशु",
+    "cat_pollution": "वायु और ध्वनि प्रदूषण"
 }
