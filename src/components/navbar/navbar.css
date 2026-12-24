@@ -900,3 +900,123 @@
         animation: none !important;
     }
 }
+
+
+/* Final profile popover glass treatment.
+   Keep backdrop-filter on the popover itself and animate only transforms:
+   animating opacity/filter on the same element can create a backdrop root
+   and prevent the page behind it from being blurred. */
+#profile-dropdown.profile-dropdown.profile-dropdown-portal {
+    position: fixed !important;
+    z-index: 10000 !important;
+    right: auto !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    width: 280px;
+    max-width: calc(100vw - 24px);
+    border-radius: 18px !important;
+    overflow: visible !important;
+    contain: none !important;
+    isolation: auto !important;
+    opacity: 1 !important;
+    transform-origin: top right;
+    background: rgba(238, 246, 255, 0.30) !important;
+    background-color: rgba(238, 246, 255, 0.30) !important;
+    -webkit-backdrop-filter: blur(36px) saturate(190%) brightness(1.08) !important;
+    backdrop-filter: blur(36px) saturate(190%) brightness(1.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.62) !important;
+    box-shadow:
+        0 24px 64px rgba(20, 35, 70, 0.18),
+        0 5px 18px rgba(20, 35, 70, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+#profile-dropdown.profile-dropdown.profile-dropdown-portal[hidden] {
+    display: none !important;
+}
+
+#profile-dropdown.profile-dropdown.profile-dropdown-portal.is-open {
+    display: block !important;
+    pointer-events: auto !important;
+    animation: profile-glass-enter 260ms cubic-bezier(.16, 1, .3, 1) both !important;
+}
+
+#profile-dropdown.profile-dropdown.profile-dropdown-portal.is-closing {
+    display: block !important;
+    pointer-events: none !important;
+    animation: profile-glass-exit 180ms cubic-bezier(.4, 0, 1, 1) both !important;
+}
+
+/* Fade the menu contents, not the glass surface, so the backdrop stays live. */
+#profile-dropdown.profile-dropdown.profile-dropdown-portal.is-open > * {
+    animation: profile-content-enter 240ms ease both;
+}
+
+#profile-dropdown.profile-dropdown.profile-dropdown-portal.is-closing > * {
+    animation: profile-content-exit 150ms ease both;
+}
+
+#profile-dropdown.profile-dropdown.profile-dropdown-portal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        linear-gradient(140deg, rgba(255,255,255,.34), transparent 54%),
+        linear-gradient(320deg, rgba(96,165,250,.10), transparent 62%);
+}
+
+#profile-dropdown.profile-dropdown.profile-dropdown-portal > * {
+    position: relative;
+    z-index: 1;
+}
+
+#profile-dropdown.profile-dropdown.profile-dropdown-portal[data-theme="dark"] {
+    background: rgba(10, 18, 34, 0.34) !important;
+    background-color: rgba(10, 18, 34, 0.34) !important;
+    -webkit-backdrop-filter: blur(36px) saturate(185%) brightness(.92) !important;
+    backdrop-filter: blur(36px) saturate(185%) brightness(.92) !important;
+    border-color: rgba(255,255,255,.22) !important;
+    box-shadow:
+        0 24px 64px rgba(0,0,0,.42),
+        0 5px 18px rgba(0,0,0,.2),
+        inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+
+#profile-dropdown.profile-dropdown.profile-dropdown-portal[data-theme="dark"]::before {
+    background:
+        linear-gradient(140deg, rgba(255,255,255,.13), transparent 54%),
+        linear-gradient(320deg, rgba(59,130,246,.10), transparent 62%);
+}
+
+@keyframes profile-glass-enter {
+    from { transform: translateY(-7px) scale(.975); }
+    to { transform: translateY(0) scale(1); }
+}
+
+@keyframes profile-glass-exit {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(-4px) scale(.985); }
+}
+
+@keyframes profile-content-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes profile-content-exit {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #profile-dropdown.profile-dropdown.profile-dropdown-portal.is-open,
+    #profile-dropdown.profile-dropdown.profile-dropdown-portal.is-closing,
+    #profile-dropdown.profile-dropdown.profile-dropdown-portal.is-open > *,
+    #profile-dropdown.profile-dropdown.profile-dropdown-portal.is-closing > * {
+        animation: none !important;
+    }
+}
