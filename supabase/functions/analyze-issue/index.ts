@@ -5,7 +5,7 @@ const corsHeaders = {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const VALID_CATEGORIES = ["roads", "streetlights", "sanitation", "water", "parks", "traffic"];
+const VALID_CATEGORIES = ["roads", "streetlights", "sanitation", "water", "parks", "traffic", "electricity", "sewage", "public_toilets", "encroachment", "stray_animals", "pollution"];
 
 serve(async (req) => {
     if (req.method === "OPTIONS") {
