@@ -1053,3 +1053,19 @@
     font-size:11px;
   }
 }
+
+
+/* Desktop language control: enough room for Telugu and Hindi labels. */
+@media (min-width: 761px) {
+  .nav-lang-select {
+    box-sizing: border-box;
+    width: 224px !important;
+    min-width: 224px !important;
+    max-width: 224px !important;
+    padding-left: 14px !important;
+    padding-right: 34px !important;
+    font-size: 13px;
+    letter-spacing: 0;
+    text-overflow: clip;
+  }
+}
