@@ -66,9 +66,9 @@ export function renderNavbar(
 
       <div class="nav-actions">
         <select id="nav-lang" class="nav-lang-select" aria-label="Language">
-          <option value="en" ${lang === "en" ? "selected" : ""}>EN</option>
-          <option value="te" ${lang === "te" ? "selected" : ""}>TE</option>
-          <option value="hi" ${lang === "hi" ? "selected" : ""}>HI</option>
+          <option value="en" ${lang === "en" ? "selected" : ""}>English</option>
+          <option value="te" ${lang === "te" ? "selected" : ""}>తెలుగు (Telugu)</option>
+          <option value="hi" ${lang === "hi" ? "selected" : ""}>हिन्दी (Hindi)</option>
         </select>
 
         <button id="nav-theme" class="icon-btn" type="button" aria-label="Toggle theme">
