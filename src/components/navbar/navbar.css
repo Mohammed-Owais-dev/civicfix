@@ -1024,20 +1024,32 @@
 
 /* Full language names in the top navigation */
 .nav-lang-select{
-  width:auto;
-  min-width:112px;
-  max-width:190px;
-  height:38px;
-  padding:0 28px 0 11px;
-  font-size:12px;
+  box-sizing:border-box;
+  width:184px;
+  min-width:184px;
+  max-width:184px;
+  height:40px;
+  padding:0 30px 0 13px;
+  border-radius:11px;
+  font-size:13px;
   line-height:1.2;
   white-space:nowrap;
+  text-overflow:ellipsis;
+}
+@media(max-width:760px){
+  .nav-lang-select{
+    width:156px;
+    min-width:156px;
+    max-width:156px;
+  }
 }
 @media(max-width:420px){
   .nav-lang-select{
-    min-width:0;
+    width:132px;
+    min-width:132px;
     max-width:132px;
-    padding:0 20px 0 8px;
+    height:38px;
+    padding:0 22px 0 9px;
     font-size:11px;
   }
 }
