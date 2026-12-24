@@ -1,4 +1,5 @@
 let cleanupDocListeners = null;
+<<<<<<< HEAD
 
 function renderMobileDock(user) {
   const dockEl = document.querySelector("#mobile-dock-root");
@@ -72,6 +73,8 @@ function renderMobileDock(user) {
     }
   `;
 }
+=======
+>>>>>>> origin/main
 
 export function renderNavbar(
   container,
@@ -81,7 +84,7 @@ export function renderNavbar(
 
   if (cleanupDocListeners) {
     cleanupDocListeners();
-    cleanupDocListeners = null;
+    cleanupDocListeners = null; 
   }
 
   const initial = (user?.full_name || user?.email || "U").trim().charAt(0).toUpperCase();
@@ -245,7 +248,7 @@ export function renderNavbar(
     };
   }
 
-  container.querySelector("#dd-logout-btn")?.addEventListener("click", () => {
+ git add src / components / navbar / navbar.js container.querySelector("#dd-logout-btn")?.addEventListener("click", () => {
     onLogout?.();
   });
 }

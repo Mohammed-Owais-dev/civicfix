@@ -44,7 +44,10 @@ async function handleLogout() {
 
 function refreshChrome() {
   const navEl =
+<<<<<<< HEAD
     document.querySelector("#navbar-root") ||
+=======
+>>>>>>> origin/main
     document.querySelector("#navbar") ||
     document.querySelector("header.glass-nav")?.parentElement;
   const state = getState();
