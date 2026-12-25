@@ -54,6 +54,24 @@ export async function verifyEmailOtp(email, token) {
   return await fetchCurrentProfile(uid);
 }
 
+/** Send Supabase password-recovery email and return the user to the login page. */
+export async function requestPasswordReset(email) {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: `${window.location.origin}/login`,
+  });
+  if (error) throw error;
+}
+
+/** Listen for the recovery session created when the user opens the email link. */
+export function listenForPasswordRecovery(callback) {
+  const supabase = getSupabaseClient();
+  const { data } = supabase.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") callback();
+  });
+  return data?.subscription;
+}
+
 export async function signOutUser() {
   const supabase = getSupabaseClient();
   const { error } = await supabase.auth.signOut();
