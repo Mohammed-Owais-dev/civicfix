@@ -21,8 +21,8 @@ const GOOGLE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden=
   <path fill="#FBBC05" d="M12 5.7c1.5 0 2.8.5 3.8 1.5l2.8-2.8C16.9 2.8 14.7 2 12 2 8 2 4.6 4.4 3 7.7l3.1 2.4C6.9 7.6 9.2 5.7 12 5.7z"/>
 </svg>`;
 
-export function renderAuthView(container, onAuthSuccess) {
-  let mode = "signup";
+export function renderAuthView(container, onAuthSuccess, initialMode = "signup") {
+  let mode = initialMode === "login" ? "login" : "signup";
   let otpStep = false;
   let passwordStep = false;
   let forgotPasswordStep = false;
@@ -112,8 +112,8 @@ export function renderAuthView(container, onAuthSuccess) {
                 <label for="login-password">Password</label>
                 <input class="glass-input" id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your password" />
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Sign in</button>
               <button type="button" class="auth-forgot-link" id="forgot-password-link">Forgot password?</button>
+              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Sign in</button>
             </form>
           ` : `
             <form id="otp-request-form" class="auth-form">
