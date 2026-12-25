@@ -6,6 +6,9 @@ import {
   verifyEmailOtp,
   setAccountPassword,
   getHomeRouteForRole,
+  requestPasswordReset,
+  listenForPasswordRecovery,
+  fetchCurrentProfile,
 } from "./auth.service.js";
 import { navigate } from "../../app/router.js";
 import { showToast } from "../../components/toast/toast.js";
