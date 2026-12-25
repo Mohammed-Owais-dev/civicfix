@@ -125,7 +125,7 @@ async function bootstrap() {
     renderAuthView(mainEl(), (profile) => {
       setState({ user: profile });
       refreshChrome();
-    });
+    }, "login");
   });
 
   registerRoute(
