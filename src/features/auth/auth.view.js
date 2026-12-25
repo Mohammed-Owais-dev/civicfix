@@ -22,6 +22,8 @@ export function renderAuthView(container, onAuthSuccess) {
   let mode = "signup";
   let otpStep = false;
   let passwordStep = false;
+  let forgotPasswordStep = false;
+  let recoveryStep = false;
   let pendingEmail = "";
   let pendingFullName = "";
   let pendingProfile = null;
@@ -39,8 +41,8 @@ export function renderAuthView(container, onAuthSuccess) {
           </div>
 
           <div class="auth-tabs" role="tablist">
-            <button type="button" class="auth-tab ${mode === "login" ? "active" : ""}" id="tab-login" ${otpStep || passwordStep ? "disabled" : ""}>${t("auth_login")}</button>
-            <button type="button" class="auth-tab ${mode === "signup" ? "active" : ""}" id="tab-signup" ${otpStep || passwordStep ? "disabled" : ""}>${t("auth_signup")}</button>
+            <button type="button" class="auth-tab ${mode === "login" ? "active" : ""}" id="tab-login" ${otpStep || passwordStep || forgotPasswordStep || recoveryStep ? "disabled" : ""}>${t("auth_login")}</button>
+            <button type="button" class="auth-tab ${mode === "signup" ? "active" : ""}" id="tab-signup" ${otpStep || passwordStep || forgotPasswordStep || recoveryStep ? "disabled" : ""}>${t("auth_signup")}</button>
           </div>
 
           ${!otpStep && !passwordStep ? `
@@ -54,7 +56,30 @@ export function renderAuthView(container, onAuthSuccess) {
             </div>
           ` : ""}
 
-          ${otpStep ? `
+          ${recoveryStep ? `
+            <form id="password-recovery-form" class="auth-form">
+              <p>Choose a new password for your CivicFix account.</p>
+              <div class="auth-field">
+                <label for="recovery-password">New password</label>
+                <input class="glass-input" id="recovery-password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
+              </div>
+              <div class="auth-field">
+                <label for="recovery-password-confirm">Confirm new password</label>
+                <input class="glass-input" id="recovery-password-confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Enter it again" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Update password</button>
+            </form>
+          ` : forgotPasswordStep ? `
+            <form id="forgot-password-form" class="auth-form">
+              <p>Enter the email address linked to your account. We will send you a password reset link.</p>
+              <div class="auth-field">
+                <label for="forgot-email">Email address</label>
+                <input class="glass-input" id="forgot-email" type="email" required autocomplete="email" placeholder="name@example.com" value="${pendingEmail}" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Send reset link</button>
+              <button type="button" class="btn btn-glass" id="forgot-back-btn" style="width:100%;margin-top:8px;">Back to login</button>
+            </form>
+          ` : otpStep ? `
             <form id="otp-verify-form" class="auth-form">
               <p>Enter the 6-digit code sent to <strong>${pendingEmail}</strong></p>
               <input id="otp-code-input" class="glass-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" autocomplete="one-time-code" required style="letter-spacing:8px;text-align:center;font-size:22px;" />
@@ -85,6 +110,7 @@ export function renderAuthView(container, onAuthSuccess) {
                 <input class="glass-input" id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your password" />
               </div>
               <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Sign in</button>
+              <button type="button" class="auth-forgot-link" id="forgot-password-link">Forgot password?</button>
             </form>
           ` : `
             <form id="otp-request-form" class="auth-form">
@@ -104,15 +130,56 @@ export function renderAuthView(container, onAuthSuccess) {
     `;
 
     container.querySelector("#tab-login")?.addEventListener("click", () => {
-      mode = "login"; otpStep = false; passwordStep = false; draw();
+      mode = "login"; otpStep = false; passwordStep = false; forgotPasswordStep = false; recoveryStep = false; draw();
     });
     container.querySelector("#tab-signup")?.addEventListener("click", () => {
-      mode = "signup"; otpStep = false; passwordStep = false; draw();
+      mode = "signup"; otpStep = false; passwordStep = false; forgotPasswordStep = false; recoveryStep = false; draw();
     });
 
     container.querySelector("#google-auth-btn")?.addEventListener("click", async () => {
       try { await signInWithGoogle(); }
       catch (err) { showToast(err.message || "Google sign-in failed", "error"); }
+    });
+
+    container.querySelector("#forgot-password-link")?.addEventListener("click", () => {
+      pendingEmail = container.querySelector("#login-email")?.value.trim() || "";
+      forgotPasswordStep = true;
+      draw();
+    });
+
+    container.querySelector("#forgot-back-btn")?.addEventListener("click", () => {
+      forgotPasswordStep = false;
+      mode = "login";
+      draw();
+    });
+
+    container.querySelector("#forgot-password-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = container.querySelector("#forgot-email").value.trim();
+      try {
+        await requestPasswordReset(email);
+        pendingEmail = email;
+        showToast("If an account exists for that email, a password reset link has been sent.", "success");
+        forgotPasswordStep = false;
+        mode = "login";
+        draw();
+      } catch (err) { showToast(err.message || "Could not send password reset email", "error"); }
+    });
+
+    container.querySelector("#password-recovery-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = container.querySelector("#recovery-password").value;
+      const confirmPassword = container.querySelector("#recovery-password-confirm").value;
+      if (password.length < 8) { showToast("Please use a password with at least 8 characters.", "error"); return; }
+      if (password !== confirmPassword) { showToast("The passwords do not match.", "error"); return; }
+      try {
+        await setAccountPassword(password);
+        const profile = await fetchCurrentProfile();
+        recoveryStep = false;
+        onAuthSuccess(profile);
+        showToast("Your password has been updated.", "success");
+        navigate(getHomeRouteForRole(profile?.role));
+      } catch (err) { showToast(err.message || "Could not update password", "error"); }
     });
 
     container.querySelector("#login-form")?.addEventListener("submit", async (e) => {
@@ -184,6 +251,15 @@ export function renderAuthView(container, onAuthSuccess) {
       draw();
     });
   }
+
+  listenForPasswordRecovery(() => {
+    recoveryStep = true;
+    forgotPasswordStep = false;
+    otpStep = false;
+    passwordStep = false;
+    mode = "login";
+    draw();
+  });
 
   draw();
 }
