@@ -151,6 +151,7 @@ export async function openIssueDetail(issue, onRefresh) {
   const cat = CATEGORIES.find((c) => c.id === issue.category) || CATEGORIES[0];
 
   openModal({
+    className: "issue-detail-modal",
     title: escapeHtml(issue.title),
     contentHtml: `
       <div style="display:flex; flex-direction:column; gap:14px;">
