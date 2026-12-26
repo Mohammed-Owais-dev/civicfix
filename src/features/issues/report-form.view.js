@@ -23,15 +23,26 @@ export function renderReportFormView(container) {
         <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:18px;">${t("tagline")}</p>
 
         <form id="report-form" style="display:flex; flex-direction:column; gap:16px;">
-          <div>
-            <label style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">Category</label>
-            <div class="cat-tile-grid" id="cat-tiles">
-              ${CATEGORIES.map((c) => `
-                <button type="button" class="cat-tile ${c.id === selectedCategory ? "selected" : ""}" data-cat="${c.id}">
-                  ${icon(c.icon, 22)}
-                  <span>${t("cat_" + c.id)}</span>
-                </button>
-              `).join("")}
+          <div class="report-category-field">
+            <label class="report-field-label">Category</label>
+            <button type="button" class="report-category-trigger" id="category-open-btn" aria-haspopup="dialog" aria-expanded="false">
+              <span class="report-category-current-icon" id="selected-category-icon">${icon(CATEGORIES[0].icon, 19)}</span>
+              <span class="report-category-current-copy"><strong id="selected-category-name">${t("cat_" + CATEGORIES[0].id)}</strong><small id="selected-category-hint">Selected category</small></span>
+              <span class="report-category-change">Change <span aria-hidden="true">⌄</span></span>
+            </button>
+            <input type="hidden" id="selected-category-value" value="${CATEGORIES[0].id}">
+            <div class="category-picker-backdrop" id="category-picker" hidden>
+              <section class="category-picker-window" role="dialog" aria-modal="true" aria-labelledby="category-picker-title">
+                <header class="category-picker-header">
+                  <div><h3 id="category-picker-title">Choose a category</h3><p>Select the category that best matches the issue.</p></div>
+                  <button type="button" class="category-picker-close" id="category-close-btn" aria-label="Close category selector"><span aria-hidden="true">×</span></button>
+                </header>
+                <input class="glass-input category-picker-search" id="category-search" type="search" placeholder="Search categories..." autocomplete="off">
+                <div class="category-picker-grid" id="category-picker-grid">
+                  ${CATEGORIES.map((c) => `<button type="button" class="category-picker-option ${c.id === selectedCategory ? "selected" : ""}" data-cat="${c.id}" aria-pressed="${c.id === selectedCategory}">${icon(c.icon, 20)}<span>${t("cat_" + c.id)}</span><span class="category-option-check">${icon("check", 15)}</span></button>`).join("")}
+                </div>
+                <p class="category-picker-empty" id="category-empty" hidden>No matching categories found.</p>
+              </section>
             </div>
           </div>
 
@@ -72,12 +83,57 @@ export function renderReportFormView(container) {
     </section>
   `;
 
-  container.querySelectorAll("[data-cat]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      selectedCategory = btn.dataset.cat;
-      container.querySelectorAll("[data-cat]").forEach((b) => b.classList.remove("selected"));
-      btn.classList.add("selected");
+  const categoryPicker = container.querySelector("#category-picker");
+  const categoryGrid = container.querySelector("#category-picker-grid");
+  const categorySearch = container.querySelector("#category-search");
+  const categoryOpenBtn = container.querySelector("#category-open-btn");
+  const onCategoryEscape = (event) => {
+    if (event.key === "Escape" && !categoryPicker.hidden) closeCategoryPicker();
+  };
+  const closeCategoryPicker = () => {
+    categoryPicker.hidden = true;
+    categoryOpenBtn.setAttribute("aria-expanded", "false");
+    document.removeEventListener("keydown", onCategoryEscape);
+    categoryOpenBtn.focus();
+  };
+  const chooseCategory = (categoryId) => {
+    const category = CATEGORIES.find((item) => item.id === categoryId);
+    if (!category) return;
+    selectedCategory = category.id;
+    container.querySelector("#selected-category-value").value = category.id;
+    container.querySelector("#selected-category-name").textContent = t("cat_" + category.id);
+    container.querySelector("#selected-category-icon").innerHTML = icon(category.icon, 19);
+    categoryGrid.querySelectorAll("[data-cat]").forEach((btn) => {
+      btn.classList.toggle("selected", btn.dataset.cat === category.id);
+      btn.setAttribute("aria-pressed", String(btn.dataset.cat === category.id));
     });
+    closeCategoryPicker();
+  };
+  categoryOpenBtn?.addEventListener("click", () => {
+    categoryPicker.hidden = false;
+    categoryOpenBtn.setAttribute("aria-expanded", "true");
+    document.addEventListener("keydown", onCategoryEscape);
+    categorySearch.value = "";
+    categoryGrid.querySelectorAll("[data-cat]").forEach((btn) => { btn.hidden = false; });
+    container.querySelector("#category-empty").hidden = true;
+    categorySearch.focus();
+  });
+  container.querySelector("#category-close-btn")?.addEventListener("click", closeCategoryPicker);
+  categoryPicker?.addEventListener("click", (event) => {
+    if (event.target === categoryPicker) closeCategoryPicker();
+  });
+  categoryGrid?.querySelectorAll("[data-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => chooseCategory(btn.dataset.cat));
+  });
+  categorySearch?.addEventListener("input", () => {
+    const query = categorySearch.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    categoryGrid.querySelectorAll("[data-cat]").forEach((btn) => {
+      const show = btn.textContent.toLocaleLowerCase().includes(query);
+      btn.hidden = !show;
+      if (show) visible++;
+    });
+    container.querySelector("#category-empty").hidden = visible > 0;
   });
 
   const { map } = createMapInstance("picker-map", [coords.lat, coords.lon], 14);
@@ -119,10 +175,7 @@ export function renderReportFormView(container) {
         container.querySelector("#rep-desc").value = ai.description;
       }
       if (ai.category) {
-        selectedCategory = ai.category;
-        container.querySelectorAll("[data-cat]").forEach((btn) => {
-          btn.classList.toggle("selected", btn.dataset.cat === ai.category);
-        });
+        chooseCategory(ai.category);
       }
 
       label.textContent = photoFile.name;
