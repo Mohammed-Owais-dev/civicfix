@@ -610,3 +610,7 @@
 .camera-page-footer{display:flex;justify-content:center;align-items:center;gap:clamp(24px,6vw,48px)}
 .camera-page-footer .camera-exit-btn{display:none!important}
 @media(max-width:600px){.camera-page-footer{display:flex;gap:clamp(24px,9vw,42px)}}
+
+/* Photo viewer zoom is gesture-based: pinch on touchscreens and wheel on desktop. */
+.report-image-viewer-stage{touch-action:none;cursor:zoom-in}
+.report-image-viewer-stage img{will-change:transform}
