@@ -34,5 +34,11 @@
     "cat_public_toilets": "सार्वजनिक शौचालय",
     "cat_encroachment": "अवैध अतिक्रमण",
     "cat_stray_animals": "आवारा पशु",
-    "cat_pollution": "वायु और ध्वनि प्रदूषण"
+    "cat_pollution": "वायु और ध्वनि प्रदूषण",
+    "cat_footpaths": "फुटपाथ और पैदल रास्ते",
+    "cat_flooding": "बाढ़ और जलभराव",
+    "cat_public_transport": "सार्वजनिक परिवहन",
+    "cat_public_property": "सार्वजनिक संपत्ति और सुविधाएं",
+    "cat_drainage": "बारिश के पानी की नालियां",
+    "cat_public_safety": "सार्वजनिक सुरक्षा संबंधी समस्याएं"
 }
