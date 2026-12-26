@@ -52,12 +52,56 @@ function field(label, id, value, options = {}) {
     </label>`;
 }
 
+async function compressAvatarImage(file) {
+  const sourceUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = sourceUrl;
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error("This image could not be opened."));
+    });
+    const size = Math.min(image.naturalWidth, image.naturalHeight);
+    const sx = Math.floor((image.naturalWidth - size) / 2);
+    const sy = Math.floor((image.naturalHeight - size) / 2);
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Image optimization is not supported in this browser.");
+    context.drawImage(image, sx, sy, size, size, 0, 0, 256, 256);
+    for (const quality of [0.82, 0.72, 0.62, 0.52]) {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+      if (blob && blob.type === "image/webp" && blob.size <= 300 * 1024) return blob;
+    }
+    throw new Error("Could not compress this photo enough. Try another image.");
+  } finally {
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
+
 export function renderProfilePage(root) {
   const { user } = getState();
   if (!root || !user) return;
   const body = `
     <section class="account-card glass-card">
       <div class="account-card-heading"><div><h2>Your details</h2><p>Make sure your name is correct. This helps us identify your reports.</p></div><span class="account-section-icon">01</span></div>
+      <div class="profile-photo-editor">
+        <div class="profile-photo-preview" id="profile-photo-preview" aria-label="Profile photo preview">
+          ${user.avatar_url ? `<img src="${escapeHtml(user.avatar_url)}" alt="Your profile photo">` : `<span>${initials(user.full_name || user.email || "CivicFix User")}</span>`}
+        </div>
+        <div class="profile-photo-controls">
+          <strong>Profile picture</strong>
+          <p>Choose a clear photo. CivicFix automatically crops it square and compresses it before upload.</p>
+          <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <div class="profile-photo-actions">
+            <button class="btn btn-glass" id="choose-profile-photo" type="button">Choose photo</button>
+            <button class="btn btn-primary" id="save-profile-photo" type="button" disabled>Save photo</button>
+            ${user.avatar_url ? `<button class="btn btn-glass profile-photo-remove" id="remove-profile-photo" type="button">Remove</button>` : ""}
+          </div>
+          <small>JPG, PNG or WebP · Up to 8 MB · Optimized to 256 × 256 px</small>
+        </div>
+      </div>
       <form id="account-profile-form">
         
         <div class="account-form-grid">
@@ -70,6 +114,90 @@ export function renderProfilePage(root) {
     </section>
     <section class="account-card glass-card account-info-card"><div><h3>Need help?</h3><p>If any information is incorrect or you need help using CivicFix, ask someone you trust or contact the CivicFix support team.</p></div></section>`;
   root.innerHTML = accountShell("profile", "Your profile", "Update your name and check your account details.", body);
+  const photoInput = root.querySelector("#profile-photo-input");
+  const photoPreview = root.querySelector("#profile-photo-preview");
+  const savePhotoButton = root.querySelector("#save-profile-photo");
+  let optimizedAvatar = null;
+  let previewObjectUrl = null;
+
+  root.querySelector("#choose-profile-photo").addEventListener("click", () => photoInput.click());
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      showToast("Choose a JPG, PNG or WebP image.", "error");
+      photoInput.value = "";
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      showToast("Choose an image smaller than 8 MB.", "error");
+      photoInput.value = "";
+      return;
+    }
+    try {
+      savePhotoButton.disabled = true;
+      savePhotoButton.textContent = "Optimizing…";
+      optimizedAvatar = await compressAvatarImage(file);
+      if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = URL.createObjectURL(optimizedAvatar);
+      photoPreview.innerHTML = `<img src="${previewObjectUrl}" alt="New profile photo preview">`;
+      savePhotoButton.disabled = false;
+      savePhotoButton.textContent = "Save photo";
+      showToast(`Photo optimized to ${Math.max(1, Math.round(optimizedAvatar.size / 1024))} KB.`, "success");
+    } catch (error) {
+      optimizedAvatar = null;
+      savePhotoButton.disabled = true;
+      savePhotoButton.textContent = "Save photo";
+      showToast(error?.message || "Could not process this image.", "error");
+    }
+  });
+
+  savePhotoButton.addEventListener("click", async () => {
+    if (!optimizedAvatar) return;
+    savePhotoButton.disabled = true;
+    savePhotoButton.textContent = "Uploading…";
+    try {
+      const supabase = getSupabaseClient();
+      const filePath = `${user.id}/avatar.webp`;
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(filePath, optimizedAvatar, {
+        contentType: "image/webp", cacheControl: "3600", upsert: true,
+      });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("avatars").getPublicUrl(filePath);
+      const avatarUrl = `${data.publicUrl}?v=${Date.now()}`;
+      const { error: profileError } = await supabase.from("profiles")
+        .update({ avatar_url: avatarUrl }).eq("id", user.id);
+      if (profileError) throw profileError;
+      setState({ user: { ...user, avatar_url: avatarUrl } });
+      optimizedAvatar = null;
+      if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+      document.dispatchEvent(new CustomEvent("civicfix:refresh-chrome"));
+      showToast("Profile picture updated.", "success");
+      renderProfilePage(root);
+    } catch (error) {
+      showToast(error?.message || "Could not save your profile picture.", "error");
+      savePhotoButton.disabled = false;
+      savePhotoButton.textContent = "Save photo";
+    }
+  });
+
+  root.querySelector("#remove-profile-photo")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const { error } = await getSupabaseClient().from("profiles")
+        .update({ avatar_url: null }).eq("id", user.id);
+      if (error) throw error;
+      setState({ user: { ...user, avatar_url: null } });
+      document.dispatchEvent(new CustomEvent("civicfix:refresh-chrome"));
+      showToast("Profile picture removed.", "success");
+      renderProfilePage(root);
+    } catch (error) {
+      button.disabled = false;
+      showToast(error?.message || "Could not remove the profile picture.", "error");
+    }
+  });
+
   root.querySelector("#account-profile-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = event.currentTarget.querySelector('button[type="submit"]');
