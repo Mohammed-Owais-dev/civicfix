@@ -35,6 +35,12 @@ export function renderNavbar(
   }
 
   const initial = (user?.full_name || user?.email || "U").trim().charAt(0).toUpperCase();
+  const avatarMarkup = user?.avatar_url
+    ? `<img class="profile-avatar-image" src="${user.avatar_url}" alt="" referrerpolicy="no-referrer">`
+    : initial;
+  const dropdownAvatarMarkup = user?.avatar_url
+    ? `<img class="profile-dd-avatar-image" src="${user.avatar_url}" alt="" referrerpolicy="no-referrer">`
+    : initial;
   const roleLabel = user?.role ? user.role.replace("_", " ") : "Citizen";
   const isStaffOrAdmin = ["staff", "dept_head", "admin"].includes(user?.role);
   const currentPath = window.location.pathname || "/";
@@ -98,12 +104,12 @@ export function renderNavbar(
               aria-expanded="false"
               aria-label="Account menu"
             >
-              ${initial}
+              ${avatarMarkup}
             </button>
 
             <div id="profile-dropdown" class="profile-dropdown glass-card" role="menu" hidden>
               <div class="profile-dd-header">
-                <div class="profile-dd-avatar">${initial}</div>
+                <div class="profile-dd-avatar">${dropdownAvatarMarkup}</div>
                 <div class="profile-dd-meta">
                   <div class="profile-dd-name">${user.full_name || "CivicFix User"}</div>
                   <div class="profile-dd-email">${user.email || ""}</div>
@@ -261,3 +267,4 @@ export function renderNavbar(
     onLogout?.();
   });
 }
+.profile-avatar-btn{overflow:hidden;padding:0}.profile-avatar-image,.profile-dd-avatar-image{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}.profile-dd-avatar{overflow:hidden}
