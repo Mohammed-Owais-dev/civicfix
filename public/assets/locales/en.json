@@ -34,5 +34,11 @@
     "cat_public_toilets": "Public Toilets",
     "cat_encroachment": "Illegal Encroachment",
     "cat_stray_animals": "Stray Animals",
-    "cat_pollution": "Air & Noise Pollution"
+    "cat_pollution": "Air & Noise Pollution",
+    "cat_footpaths": "Footpaths & Sidewalks",
+    "cat_flooding": "Flooding & Waterlogging",
+    "cat_public_transport": "Public Transport",
+    "cat_public_property": "Public Property & Facilities",
+    "cat_drainage": "Stormwater Drainage",
+    "cat_public_safety": "Public Safety Concerns"
 }
