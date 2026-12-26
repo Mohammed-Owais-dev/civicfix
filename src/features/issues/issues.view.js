@@ -168,8 +168,10 @@ export async function openIssueDetail(issue, onRefresh) {
 
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span style="font-size:0.82rem; color:var(--text-muted);">${formatDate(issue.created_at, getLang())}</span>
-          <button class="btn btn-glass" id="detail-upvote-btn" style="padding:7px 14px;">
-            ${icon("thumbsUp", 16)} <span>${t("btn_upvote")} (${issue.upvotes_count || 0})</span>
+          <button class="btn btn-glass me-too-button" id="detail-upvote-btn" type="button" aria-label="${t("btn_upvote")}" aria-pressed="false">
+            ${icon("thumbsUp", 17)}
+            <span class="me-too-label">${t("btn_upvote")}</span>
+            <span class="me-too-count" id="detail-upvote-count">${issue.upvotes_count || 0}</span>
           </button>
         </div>
 
@@ -196,8 +198,8 @@ export async function openIssueDetail(issue, onRefresh) {
         try {
           const button = root.querySelector("#detail-upvote-btn");
           const res = await toggleUpvote(issue.id, user.id);
-          const countLabel = button?.querySelector("span");
-          if (countLabel) countLabel.textContent = `${t("btn_upvote")} (${res.count})`;
+          const countLabel = button?.querySelector("#detail-upvote-count");
+          if (countLabel) countLabel.textContent = String(res.count);
           if (button) button.setAttribute("aria-pressed", String(res.upvoted));
           showToast(res.upvoted ? "Me Too added" : "Me Too removed", "success");
           if (onRefresh) await onRefresh();
