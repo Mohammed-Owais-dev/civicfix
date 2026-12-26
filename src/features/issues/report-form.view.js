@@ -270,7 +270,7 @@ export function renderReportFormView(container) {
     } else {
       cameraStatus.textContent = photoFiles.length === 1
         ? "1 photo captured. Capture one more if needed, or submit now."
-        : "At least 1 current camera photo is required.";
+        : "Capture a current photo to continue.";
     }
     submitButton.disabled = !locationReady || photoFiles.length < 1;
     cameraDoneBtn.disabled = photoFiles.length < 1;
