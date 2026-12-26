@@ -614,3 +614,96 @@
 /* Photo viewer zoom is gesture-based: pinch on touchscreens and wheel on desktop. */
 .report-image-viewer-stage{touch-action:none;cursor:zoom-in}
 .report-image-viewer-stage img{will-change:transform}
+
+
+/* Live camera follows the active CivicFix light/dark glass theme. */
+.camera-capture-page {
+    background: var(--bg-base);
+    color: var(--text-main);
+    transition: background 220ms ease, color 220ms ease;
+}
+.camera-page-header,
+.camera-page-footer {
+    background: var(--glass-bg-elevated);
+    border-color: var(--glass-border);
+    color: var(--text-main);
+    -webkit-backdrop-filter: blur(30px) saturate(185%);
+    backdrop-filter: blur(30px) saturate(185%);
+}
+.camera-page-header {
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.camera-page-header strong,
+.camera-page-footer .camera-control-btn {
+    color: var(--text-main);
+}
+.camera-page-header small,
+.camera-page-status {
+    color: var(--text-muted);
+}
+.camera-page-back,
+.camera-control-btn {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    color: var(--text-main);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.camera-page-back:hover,
+.camera-control-btn:hover:not(:disabled) {
+    background: var(--glass-bg-elevated);
+    border-color: var(--color-primary);
+}
+.camera-page-footer .camera-shutter,
+.camera-page-footer .camera-shutter:hover:not(:disabled) {
+    background: var(--color-primary);
+    border-color: transparent;
+    color: #fff;
+}
+.camera-header-counter {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+}
+.camera-header-counter small {
+    color: var(--text-muted);
+}
+.camera-start-backdrop {
+    background: rgba(15, 23, 42, .38);
+}
+.camera-start-dialog {
+    background: var(--glass-bg-elevated);
+    border-color: var(--glass-border);
+    color: var(--text-main);
+    box-shadow: var(--glass-highlight), var(--glass-shadow-lg);
+}
+.camera-start-dialog h2 { color: var(--text-main); }
+.camera-start-dialog p { color: var(--text-muted); }
+.camera-start-cancel { color: var(--text-muted); }
+.camera-start-cancel:hover { color: var(--text-main); }
+.camera-start-icon {
+    background: var(--color-primary-soft);
+    border-color: var(--glass-border);
+    color: var(--color-primary);
+}
+.camera-page-previews .report-camera-preview {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    color: var(--text-main);
+}
+.camera-page-previews .report-photo-open span { color: var(--text-main); }
+.camera-page-footer .camera-exit-btn {
+    color: var(--color-primary);
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+}
+[data-theme="light"] .camera-start-backdrop {
+    background: rgba(226, 234, 248, .48);
+}
+[data-theme="dark"] .camera-start-backdrop {
+    background: rgba(2, 6, 18, .64);
+}
+@media (prefers-reduced-motion: reduce) {
+    .camera-capture-page,
+    .camera-page-header,
+    .camera-page-footer,
+    .camera-control-btn { transition: none !important; }
+}
