@@ -140,3 +140,40 @@
     box-shadow: var(--glass-highlight), var(--glass-shadow-lg);
     transform: translateY(-2px);
 }
+
+
+/* Social-style Me Too action: keep the label and supporter count visually distinct. */
+.me-too-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 40px;
+    padding: 6px 9px 6px 13px !important;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-weight: 700;
+}
+.me-too-button .me-too-label { line-height: 1; }
+.me-too-button .me-too-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 27px;
+    height: 27px;
+    padding: 0 7px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    border: 1px solid var(--glass-border-subtle);
+    font-size: .78rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+.me-too-button[aria-pressed="true"] .me-too-count {
+    background: var(--color-primary);
+    color: white;
+    border-color: transparent;
+}
+.issue-detail-modal .modal-body #detail-upvote-btn { flex: 0 0 auto; }
