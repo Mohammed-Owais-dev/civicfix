@@ -26,6 +26,12 @@ export const ICONS = {
   userPlus: (s) => base(`<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>`, s),
   logOut: (s) => base(`<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>`, s),
   shield: (s) => base(`<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>`, s),
+  "arrow-left": (s) => base(`<path d="m15 18-6-6 6-6"/><path d="M20 12H9"/>`, s),
+  "arrow-right": (s) => base(`<path d="m9 18 6-6-6-6"/><path d="M4 12h11"/>`, s),
+  pause: (s) => base(`<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>`, s),
+  play: (s) => base(`<path d="m7 4 13 8-13 8z"/>`, s),
+  x: (s) => base(`<path d="m18 6-12 12"/><path d="m6 6 12 12"/>`, s),
+  "trash-2": (s) => base(`<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/>`, s),
 };
 
 export function icon(name, size = 18) {
