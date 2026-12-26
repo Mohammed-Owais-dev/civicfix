@@ -200,8 +200,20 @@ export async function openIssueDetail(issue, onRefresh) {
           const res = await toggleUpvote(issue.id, user.id);
           const countLabel = button?.querySelector("#detail-upvote-count");
           if (countLabel) countLabel.textContent = String(res.count);
-          if (button) button.setAttribute("aria-pressed", String(res.upvoted));
-          showToast(res.upvoted ? "Me Too added" : "Me Too removed", "success");
+          if (button) {
+            button.setAttribute("aria-pressed", String(res.upvoted));
+            button.classList.toggle("is-liked", res.upvoted);
+            button.style.background = res.upvoted ? "rgba(59, 130, 246, 0.16)" : "";
+            button.style.borderColor = res.upvoted ? "rgba(59, 130, 246, 0.55)" : "";
+            button.style.color = res.upvoted ? "#3b82f6" : "";
+            button.style.fontWeight = res.upvoted ? "700" : "";
+            const likeIcon = button.querySelector("svg");
+            if (likeIcon) {
+              likeIcon.style.fill = res.upvoted ? "currentColor" : "none";
+              likeIcon.style.strokeWidth = res.upvoted ? "2.4" : "";
+            }
+          }
+          showToast(res.upvoted ? "You supported this issue" : "Me Too removed", "success");
           if (onRefresh) await onRefresh();
         } catch (err) {
           showToast(err.message, "error");
