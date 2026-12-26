@@ -510,3 +510,37 @@
   .camera-page-main { padding-inline: 9px; }
   .camera-page-footer { padding-inline: 9px; }
 }
+
+/* Report GPS location: distinct live-address card below the interactive map. */
+.report-live-address{display:flex;align-items:center;gap:11px;margin-top:10px;padding:12px 13px;border:1px solid var(--glass-border);border-radius:var(--radius-md);background:var(--glass-bg);box-shadow:var(--glass-highlight)}
+.report-live-address-icon{display:grid;width:40px;height:40px;flex:0 0 40px;place-items:center;border:1px solid var(--glass-border-subtle);border-radius:12px;background:var(--color-primary-soft);color:var(--color-primary)}
+.report-live-address-copy{min-width:0;flex:1}
+.report-live-address-copy strong{display:block;margin-bottom:3px;color:var(--text-main);font-size:.82rem}
+.report-live-address-copy p{margin:0!important;color:var(--text-muted)!important;font-size:.78rem!important;line-height:1.45;overflow-wrap:anywhere}
+.report-live-address-status{display:inline-flex;flex:0 0 auto;align-items:center;gap:5px;padding:6px 8px;border:1px solid var(--glass-border);border-radius:999px;background:var(--glass-bg-elevated);color:var(--text-muted);font-size:.68rem;font-weight:750;white-space:nowrap}
+.report-live-address-status.is-ready{color:#0f9f72;border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.08)}
+.map-picker-frame{touch-action:pan-x pan-y}
+#picker-map .leaflet-marker-icon{pointer-events:none}
+
+/* Camera controls: unified glass buttons and a clearly emphasized shutter. */
+.camera-page-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:10px}
+.camera-control-btn{display:inline-flex;min-width:0;min-height:50px;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border:1px solid var(--glass-border);border-radius:15px;background:var(--glass-bg);color:var(--text-main);box-shadow:var(--glass-highlight);font:inherit;font-size:.82rem;font-weight:750;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease,opacity .18s ease}
+.camera-control-btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--color-primary);background:var(--glass-bg-elevated)}
+.camera-control-btn:active:not(:disabled){transform:scale(.97)}
+.camera-control-btn:disabled{opacity:.42;cursor:not-allowed}
+.camera-control-btn svg{flex:0 0 auto}
+.camera-shutter{min-height:56px;border:0;border-radius:17px;background:var(--color-primary);color:#fff;box-shadow:0 7px 20px rgba(59,130,246,.24)}
+.camera-shutter:hover:not(:disabled){background:var(--color-primary);filter:brightness(1.06)}
+.camera-done-btn{display:inline-flex;border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.09);color:#0f9f72}
+.camera-page-footer .camera-done-btn{display:inline-flex}
+@media(max-width:600px){
+.report-live-address{align-items:flex-start;gap:9px;padding:10px}
+.report-live-address-icon{width:36px;height:36px;flex-basis:36px}
+.report-live-address-status{padding:5px 7px;font-size:.62rem}
+.camera-page-footer{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:7px;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+.camera-control-btn{min-height:48px;gap:5px;padding:8px 5px;border-radius:13px;font-size:.72rem}
+.camera-shutter{min-height:54px}
+.camera-page-footer .camera-done-btn{grid-column:auto;width:auto}
+.camera-page-footer .camera-control-btn svg{width:17px;height:17px}
+}
+@media(max-width:360px){.report-live-address-status span{display:none}.camera-page-footer{gap:5px;padding-inline:7px}.camera-control-btn{font-size:.67rem}}
