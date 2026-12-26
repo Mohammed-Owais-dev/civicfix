@@ -67,8 +67,8 @@ export function renderNavbar(
       <div class="nav-actions">
         <select id="nav-lang" class="nav-lang-select" aria-label="Language">
           <option value="en" ${lang === "en" ? "selected" : ""}>English</option>
-          <option value="te" ${lang === "te" ? "selected" : ""}>తెలుగు (Telugu)</option>
-          <option value="hi" ${lang === "hi" ? "selected" : ""}>हिन्दी (Hindi)</option>
+          <option value="te" ${lang === "te" ? "selected" : ""}>తెలుగు</option>
+          <option value="hi" ${lang === "hi" ? "selected" : ""}>हिन्दी</option>
         </select>
 
         <button id="nav-theme" class="icon-btn" type="button" aria-label="Toggle theme">
@@ -260,7 +260,9 @@ export function renderNavbar(
     };
   }
 
-  container.querySelector("#dd-logout-btn")?.addEventListener("click", () => {
+  // The profile dropdown is portalled to document.body, so bind the
+  // logout action on the dropdown itself rather than querying the navbar.
+  dropdown?.querySelector("#dd-logout-btn")?.addEventListener("click", () => {
     onLogout?.();
   });
 }
