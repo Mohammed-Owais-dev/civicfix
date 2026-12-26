@@ -84,9 +84,11 @@ export function renderReportFormView(container) {
   `;
 
   const categoryPicker = container.querySelector("#category-picker");
+  const categoryGrid = categoryPicker.querySelector("#category-picker-grid");
+  const categoryCloseBtn = categoryPicker.querySelector("#category-close-btn");
+  const categoryEmpty = categoryPicker.querySelector("#category-empty");
   // Portal the dialog to body so transformed page sections cannot trap fixed positioning.
   document.body.appendChild(categoryPicker);
-  const categoryGrid = container.querySelector("#category-picker-grid");
   const previousBodyOverflow = document.body.style.overflow;
   const categorySearch = container.querySelector("#category-search");
   const categoryOpenBtn = container.querySelector("#category-open-btn");
@@ -120,10 +122,10 @@ export function renderReportFormView(container) {
     document.addEventListener("keydown", onCategoryEscape);
     categorySearch.value = "";
     categoryGrid.querySelectorAll("[data-cat]").forEach((btn) => { btn.hidden = false; });
-    container.querySelector("#category-empty").hidden = true;
+    categoryEmpty.hidden = true;
     categorySearch.focus();
   });
-  container.querySelector("#category-close-btn")?.addEventListener("click", closeCategoryPicker);
+  categoryCloseBtn?.addEventListener("click", closeCategoryPicker);
   categoryPicker?.addEventListener("click", (event) => {
     if (event.target === categoryPicker) closeCategoryPicker();
   });
@@ -138,7 +140,7 @@ export function renderReportFormView(container) {
       btn.hidden = !show;
       if (show) visible++;
     });
-    container.querySelector("#category-empty").hidden = visible > 0;
+    categoryEmpty.hidden = visible > 0;
   });
 
   const { map } = createMapInstance("picker-map", [coords.lat, coords.lon], 14);
