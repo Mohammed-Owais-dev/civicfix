@@ -161,6 +161,7 @@ export async function openIssueDetail(issue, onRefresh) {
         </div>
 
         ${issue.before_photo_url ? `<img class="issue-thumb" style="height:220px;" src="${escapeHtml(issue.before_photo_url)}" alt="${escapeHtml(issue.title)}" />` : ""}
+        ${issue.additional_photo_url ? `<img class="issue-thumb" style="height:220px;" src="${escapeHtml(issue.additional_photo_url)}" alt="Additional issue photo" />` : ""}
         ${issue.after_photo_url ? `<div><p style="font-size:0.82rem; font-weight:700; margin-bottom:4px;">Proof of Resolution</p><img class="issue-thumb" style="height:180px;" src="${escapeHtml(issue.after_photo_url)}" alt="Resolved proof" /></div>` : ""}
 
         <p style="font-size:0.95rem; line-height:1.55;">${escapeHtml(issue.description)}</p>
