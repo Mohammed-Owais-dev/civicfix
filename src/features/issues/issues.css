@@ -231,6 +231,19 @@
 .category-picker-empty{padding:18px 4px;color:var(--text-muted);font-size:.84rem;text-align:center}
 @media(max-width:520px){.category-picker-backdrop{padding:10px}.category-picker-window{padding:16px;border-radius:16px;max-height:calc(100dvh - 20px)}.category-picker-grid{grid-template-columns:1fr;gap:8px}.category-picker-option{min-height:54px}}
 
+/* Blur the complete page behind the category dialog; keep the navbar above this layer. */
+.category-picker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(10, 16, 28, .34);
+    -webkit-backdrop-filter: blur(15px) saturate(145%);
+    backdrop-filter: blur(15px) saturate(145%);
+}
+[data-theme="light"] .category-picker-backdrop {
+    background: rgba(225, 233, 248, .34);
+}
+
 /* Category picker: compact dialog with a separately scrollable results area.
    The navbar stays above the backdrop; only the page content behind the dialog is blurred. */
 .category-picker-backdrop {
