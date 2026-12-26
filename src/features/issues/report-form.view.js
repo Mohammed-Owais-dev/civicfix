@@ -84,7 +84,10 @@ export function renderReportFormView(container) {
   `;
 
   const categoryPicker = container.querySelector("#category-picker");
+  // Portal the dialog to body so transformed page sections cannot trap fixed positioning.
+  document.body.appendChild(categoryPicker);
   const categoryGrid = container.querySelector("#category-picker-grid");
+  const previousBodyOverflow = document.body.style.overflow;
   const categorySearch = container.querySelector("#category-search");
   const categoryOpenBtn = container.querySelector("#category-open-btn");
   const onCategoryEscape = (event) => {
@@ -92,6 +95,7 @@ export function renderReportFormView(container) {
   };
   const closeCategoryPicker = () => {
     categoryPicker.hidden = true;
+    document.body.style.overflow = previousBodyOverflow;
     categoryOpenBtn.setAttribute("aria-expanded", "false");
     document.removeEventListener("keydown", onCategoryEscape);
     categoryOpenBtn.focus();
@@ -111,6 +115,7 @@ export function renderReportFormView(container) {
   };
   categoryOpenBtn?.addEventListener("click", () => {
     categoryPicker.hidden = false;
+    document.body.style.overflow = "hidden";
     categoryOpenBtn.setAttribute("aria-expanded", "true");
     document.addEventListener("keydown", onCategoryEscape);
     categorySearch.value = "";
