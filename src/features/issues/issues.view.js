@@ -227,7 +227,7 @@ export async function openIssueDetail(issue, onRefresh) {
           listEl.innerHTML = comments.length
             ? comments.map((c) => {
                 const authorName = c.profiles?.full_name || "Resident";
-                const authorInitials = authorName.trim().split(/\\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase() || "R";
+                const authorInitials = authorName.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase() || "R";
                 const avatar = c.profiles?.avatar_url
                   ? `<img class="comment-avatar-image" src="${escapeHtml(c.profiles.avatar_url)}" alt="" loading="lazy">`
                   : `<span>${escapeHtml(authorInitials)}</span>`;
