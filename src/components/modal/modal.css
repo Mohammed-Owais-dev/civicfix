@@ -64,3 +64,114 @@
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
+
+
+/* Complaint details: a spacious desktop dialog and a mobile bottom-sheet layout. */
+.issue-detail-modal {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.issue-detail-modal .modal-header {
+    flex: 0 0 auto;
+    gap: 12px;
+}
+.issue-detail-modal .modal-header h3 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.issue-detail-modal .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.issue-detail-modal .modal-body .issue-thumb {
+    display: block;
+    max-width: 100%;
+    height: auto !important;
+    max-height: 320px;
+    object-fit: contain;
+}
+.issue-detail-modal #comment-form {
+    align-items: stretch;
+}
+.issue-detail-modal #comment-input {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.issue-detail-modal #comment-form button {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+    .modal-backdrop:has(.issue-detail-modal) {
+        align-items: flex-end;
+        justify-content: stretch;
+        padding: 0;
+    }
+    .issue-detail-modal {
+        width: 100%;
+        max-width: none;
+        height: min(92dvh, 820px);
+        max-height: 92dvh;
+        padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+        border-radius: 22px 22px 0 0;
+        overflow: hidden;
+        box-sizing: border-box;
+        animation: issue-sheet-in 220ms ease-out;
+    }
+    .issue-detail-modal .modal-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 2px 0 12px;
+        margin: 0 0 12px;
+        background: var(--glass-bg-elevated);
+        border-bottom: 1px solid var(--glass-border-subtle);
+    }
+    .issue-detail-modal .modal-header h3 {
+        font-size: 1.05rem;
+        line-height: 1.35;
+    }
+    .issue-detail-modal .modal-body {
+        flex: 1 1 auto;
+        width: 100%;
+        padding: 0 1px 8px;
+        box-sizing: border-box;
+        -webkit-overflow-scrolling: touch;
+    }
+    .issue-detail-modal .modal-body > div {
+        gap: 12px !important;
+    }
+    .issue-detail-modal .modal-body .issue-thumb {
+        width: 100%;
+        max-height: 240px;
+        border-radius: 12px;
+    }
+    .issue-detail-modal .modal-body #detail-upvote-btn {
+        min-height: 40px;
+        padding: 8px 11px !important;
+        white-space: nowrap;
+    }
+    .issue-detail-modal .modal-body #comment-form {
+        display: flex;
+        flex-direction: column;
+        gap: 9px !important;
+    }
+    .issue-detail-modal .modal-body #comment-input {
+        width: 100%;
+        min-height: 44px;
+        box-sizing: border-box;
+    }
+    .issue-detail-modal .modal-body #comment-form button {
+        width: 100%;
+        min-height: 42px;
+    }
+}
+@keyframes issue-sheet-in {
+    from { transform: translateY(24px); }
+    to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .issue-detail-modal { animation: none !important; }
+}
