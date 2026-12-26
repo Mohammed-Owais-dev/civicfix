@@ -544,3 +544,59 @@
 .camera-page-footer .camera-control-btn svg{width:17px;height:17px}
 }
 @media(max-width:360px){.report-live-address-status span{display:none}.camera-page-footer{gap:5px;padding-inline:7px}.camera-control-btn{font-size:.67rem}}
+
+
+/* Updated camera header and icon-only camera controls. */
+.camera-page-header{min-height:72px;box-sizing:border-box;padding:12px clamp(14px,3vw,28px);gap:14px;background:rgba(14,22,38,.76);border-bottom:1px solid var(--glass-border);box-shadow:0 8px 28px rgba(0,0,0,.12)}
+.camera-page-back{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:var(--glass-bg-elevated)}
+.camera-header-title{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.camera-header-title strong{font-size:1rem;letter-spacing:-.02em}
+.camera-header-title small{font-size:.74rem;color:var(--text-muted)}
+.camera-header-counter{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;padding:7px 10px;border:1px solid var(--glass-border);border-radius:13px;background:var(--glass-bg)}
+.camera-header-counter span{font-size:.9rem;font-weight:850;font-variant-numeric:tabular-nums;color:var(--color-primary)}
+.camera-header-counter small{font-size:.55rem;letter-spacing:.1em;color:var(--text-muted);font-weight:800}
+.camera-page-footer{grid-template-columns:64px 76px 64px;gap:clamp(16px,4vw,34px)}
+.camera-page-footer .camera-control-btn{width:58px;height:58px;min-height:58px;padding:0;border-radius:19px}
+.camera-page-footer .camera-shutter{width:72px;height:72px;min-height:72px;border:5px solid rgba(255,255,255,.28);border-radius:50%;background:var(--color-primary);box-shadow:0 0 0 5px var(--color-primary-soft),0 10px 28px rgba(59,130,246,.28)}
+.camera-page-footer .camera-exit-btn{color:#0f9f72;border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.1)}
+.camera-page-footer .camera-control-btn svg{width:23px;height:23px}
+.camera-page-viewfinder .report-camera-placeholder{display:none!important}
+.camera-page-status{min-height:1.2em}
+@media(max-width:600px){
+ .camera-page-header{min-height:66px;padding:9px 13px;gap:11px}
+ .camera-page-back{width:39px;height:39px;flex-basis:39px}
+ .camera-header-title strong{font-size:.9rem}
+ .camera-header-title small{font-size:.68rem}
+ .camera-header-counter{min-width:48px;padding:6px 8px}
+ .camera-page-footer{display:flex;grid-template-columns:none;justify-content:center;gap:clamp(18px,7vw,30px);padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
+ .camera-page-footer .camera-control-btn{width:52px;height:52px;min-height:52px}
+ .camera-page-footer .camera-shutter{width:66px;height:66px;min-height:66px}
+}
+@media(max-width:360px){.camera-page-header{padding-inline:9px}.camera-page-footer{gap:16px}}
+
+/* Address section uses the icon-free compact layout. */
+.report-live-address{padding:13px 15px}
+.report-live-address-copy{padding-inline:2px}
+
+/* Photo thumbnails are visible on the report form and camera page. */
+.report-camera-preview{position:relative;min-width:0}
+.report-camera-preview .report-photo-open{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:zoom-in}
+.report-camera-preview .report-photo-open img{display:block;width:100%;height:125px;object-fit:cover;border-radius:11px}
+.report-camera-preview .report-photo-open span{display:block;padding:7px 10px;font-size:.76rem;font-weight:750}
+.report-camera-preview .report-photo-remove{position:absolute;top:7px;right:7px;display:grid;width:30px;height:30px;place-items:center;padding:0;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(8,13,22,.78);color:#fff;cursor:pointer}
+.report-camera-preview .report-photo-remove:hover{background:#dc3545}
+.camera-page-previews .report-camera-preview .report-photo-open img{height:88px}
+
+/* Zoomable full-screen captured-photo viewer. */
+.report-image-viewer{position:fixed;inset:0;z-index:40000;display:grid;place-items:center;padding:18px;box-sizing:border-box}
+.report-image-viewer[hidden]{display:none!important}
+.report-image-viewer-backdrop{position:absolute;inset:0;background:rgba(3,7,15,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.report-image-viewer-panel{position:relative;z-index:1;display:flex;flex-direction:column;width:min(900px,100%);height:min(820px,calc(100dvh - 36px));overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:22px;background:rgba(18,26,42,.94);box-shadow:0 24px 80px rgba(0,0,0,.4)}
+.report-image-viewer-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid rgba(255,255,255,.12);color:#fff}
+.report-image-viewer-header strong{font-size:.9rem}
+.report-image-viewer-close,.report-image-viewer-tools button{display:grid;width:40px;height:40px;place-items:center;border:1px solid rgba(255,255,255,.18);border-radius:13px;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+.report-image-viewer-stage{display:grid;flex:1;min-height:0;place-items:center;overflow:auto;padding:12px}
+.report-image-viewer-stage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;transition:transform .15s ease;user-select:none}
+.report-image-viewer-tools{display:flex;justify-content:center;gap:12px;padding:12px;border-top:1px solid rgba(255,255,255,.12)}
+.report-image-viewer-tools button:hover,.report-image-viewer-close:hover{background:rgba(255,255,255,.18)}
+@media(max-width:600px){.report-image-viewer{padding:0}.report-image-viewer-panel{width:100%;height:100dvh;border-radius:0}.report-image-viewer-header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px}.report-image-viewer-stage{padding:8px}.report-image-viewer-tools{padding:12px 12px calc(14px + env(safe-area-inset-bottom))}}
