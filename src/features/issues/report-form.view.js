@@ -76,8 +76,11 @@ export function renderReportFormView(container) {
 
           <div class="report-camera-field">
             <div class="report-camera-heading">
-              <div><label class="report-field-label">Issue photos <span class="report-required">*</span></label><p class="report-camera-help">Capture 1 or 2 current photos using your live camera. Uploading old photos is not allowed.</p></div>
-              <span class="badge badge-open" id="photo-count-badge">0 / 2 captured</span>
+              <div class="report-camera-title-row">
+                <label class="report-field-label" for="camera-open-page-btn">Issue photos <span class="report-required">*</span></label>
+                <span class="badge badge-open" id="photo-count-badge">0 / 2 captured</span>
+              </div>
+              <p class="report-camera-help">Capture 1 or 2 current photos using your live camera. Uploading old photos is not allowed.</p>
             </div>
             <button type="button" class="report-camera-launch" id="camera-open-page-btn" aria-haspopup="dialog">
               <span class="report-camera-launch-icon">${icon("camera", 23)}</span>
