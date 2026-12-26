@@ -390,20 +390,15 @@
 @keyframes camera-dialog-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.camera-start-backdrop{padding:16px}.camera-start-dialog{padding:25px 20px 19px;border-radius:21px}.camera-start-icon{width:60px;height:60px;margin-bottom:14px}.camera-start-dialog h2{font-size:1.18rem}.camera-start-dialog p{font-size:.83rem}.camera-page-footer .btn{gap:6px}.camera-page-footer .btn svg{width:17px;height:17px}}
 
-/* Dedicated CivicFix camera action: visually separate from the primary submit action. */
-.report-camera-launch{position:relative;display:flex;width:100%;min-height:88px;align-items:center;gap:14px;padding:14px 16px;border:1px solid rgba(20,184,166,.34);border-radius:17px;background:linear-gradient(115deg,rgba(13,148,136,.13),rgba(6,182,212,.055) 58%,var(--glass-bg));color:var(--text-main);text-align:left;cursor:pointer;overflow:hidden;transition:transform 180ms ease,border-color 180ms ease,background 180ms ease,box-shadow 180ms ease}
-.report-camera-launch::before{position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#14b8a6,#06b6d4);content:""}
-.report-camera-launch:hover{transform:translateY(-1px);border-color:rgba(20,184,166,.68);background:linear-gradient(115deg,rgba(13,148,136,.19),rgba(6,182,212,.09) 58%,var(--glass-bg-elevated));box-shadow:0 10px 28px rgba(13,148,136,.12)}
-.report-camera-launch:focus-visible{outline:3px solid rgba(20,184,166,.32);outline-offset:3px}
-.report-camera-launch-icon{display:grid;width:50px;height:50px;flex:0 0 50px;place-items:center;border:1px solid rgba(20,184,166,.28);border-radius:15px;background:rgba(20,184,166,.13);color:#0d9488}
-[data-theme="dark"] .report-camera-launch-icon{color:#5eead4}
-.report-camera-launch-copy{display:flex;min-width:0;flex:1;flex-direction:column;align-items:flex-start;gap:3px}
-.report-camera-launch-copy strong{font-size:.94rem;font-weight:800;letter-spacing:-.015em}
-.report-camera-launch-copy small{color:var(--text-muted);font-size:.76rem;line-height:1.4}
-.report-camera-launch-copy em{margin-top:3px;color:#0d9488;font-size:.62rem;font-style:normal;font-weight:850;letter-spacing:.12em}
-[data-theme="dark"] .report-camera-launch-copy em{color:#5eead4}
-.report-camera-launch-arrow{display:grid;width:34px;height:34px;flex:0 0 34px;place-items:center;border:1px solid rgba(20,184,166,.22);border-radius:50%;background:rgba(20,184,166,.09);color:#0d9488;transition:transform 180ms ease}
-[data-theme="dark"] .report-camera-launch-arrow{color:#5eead4}
-.report-camera-launch:hover .report-camera-launch-arrow{transform:translateX(3px)}
+/* Camera action styled as part of the report form, with a subtle camera identity. */
+.report-camera-launch{display:flex;width:100%;min-height:68px;align-items:center;gap:12px;padding:10px 13px;border:1px solid var(--glass-border);border-radius:var(--radius-md);background:var(--glass-bg);color:var(--text-main);text-align:left;cursor:pointer;transition:border-color var(--t-fast),background var(--t-fast),box-shadow var(--t-fast)}
+.report-camera-launch:hover{border-color:var(--color-primary);background:var(--glass-bg-elevated);box-shadow:var(--glass-highlight)}
+.report-camera-launch:focus-visible{outline:3px solid var(--color-primary-soft);outline-offset:2px}
+.report-camera-launch-icon{display:grid;width:42px;height:42px;flex:0 0 42px;place-items:center;border:1px solid var(--glass-border-subtle);border-radius:12px;background:var(--color-primary-soft);color:var(--color-primary)}
+.report-camera-launch-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.report-camera-launch-copy strong{font-size:.88rem;font-weight:750;color:var(--text-main)}
+.report-camera-launch-copy small{color:var(--text-muted);font-size:.75rem;line-height:1.4}
+.report-camera-launch-arrow{display:grid;width:30px;height:30px;flex:0 0 30px;place-items:center;color:var(--text-muted);transition:transform var(--t-fast),color var(--t-fast)}
+.report-camera-launch:hover .report-camera-launch-arrow{transform:translateX(2px);color:var(--color-primary)}
 .report-camera-launch svg{display:block}
-@media(max-width:480px){.report-camera-launch{min-height:82px;gap:11px;padding:12px}.report-camera-launch-icon{width:45px;height:45px;flex-basis:45px;border-radius:13px}.report-camera-launch-copy strong{font-size:.88rem}.report-camera-launch-copy small{font-size:.71rem}.report-camera-launch-arrow{width:31px;height:31px;flex-basis:31px}}
+@media(max-width:480px){.report-camera-launch{min-height:64px;gap:10px;padding:9px 11px}.report-camera-launch-icon{width:39px;height:39px;flex-basis:39px}.report-camera-launch-copy strong{font-size:.84rem}.report-camera-launch-copy small{font-size:.71rem}.report-camera-launch-arrow{width:26px;height:26px;flex-basis:26px}}
