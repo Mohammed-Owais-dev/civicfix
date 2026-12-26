@@ -135,3 +135,18 @@
  .map-legend-item{font-size:.68rem}
 }
 @media(prefers-reduced-motion:reduce){.map-tool-btn,.cf-map-marker{transition:none}}
+
+
+/* Mobile home map: keep the actual map viewport perfectly square. */
+@media (max-width: 600px) {
+  .map-shell { border-radius: 18px; }
+  .map-frame {
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1 / 1;
+    flex: 0 0 auto;
+  }
+  .map-panel-head { gap: 9px; padding: 12px; }
+  .map-panel-foot { gap: 10px; }
+}
