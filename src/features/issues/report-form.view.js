@@ -326,11 +326,7 @@ export function renderReportFormView(container) {
         <button type="button" class="report-image-viewer-close" aria-label="Close image viewer">${icon("x", 21)}</button>
       </header>
       <div class="report-image-viewer-stage"><img id="report-image-viewer-image" alt="Captured issue photo"></div>
-      <footer class="report-image-viewer-tools">
-        <button type="button" data-zoom-out aria-label="Zoom out" title="Zoom out">${icon("minus", 19)}</button>
-        <button type="button" data-zoom-reset aria-label="Reset zoom" title="Reset zoom">${icon("maximize", 18)}</button>
-        <button type="button" data-zoom-in aria-label="Zoom in" title="Zoom in">${icon("plus", 19)}</button>
-      </footer>
+
     </section>`;
   document.body.appendChild(imageViewer);
   const viewerImage = imageViewer.querySelector("#report-image-viewer-image");
@@ -379,18 +375,26 @@ export function renderReportFormView(container) {
   photoPreviews?.addEventListener("click", handlePreviewAction);
   imageViewer.querySelector(".report-image-viewer-close")?.addEventListener("click", closeImageViewer);
   imageViewer.querySelector("[data-viewer-close]")?.addEventListener("click", closeImageViewer);
-  imageViewer.querySelector("[data-zoom-in]")?.addEventListener("click", () => {
-    viewerZoom = Math.min(4, viewerZoom + 0.25);
+  let pinchStartDistance = 0;
+  let pinchStartZoom = 1;
+  imageViewer.querySelector(".report-image-viewer-stage")?.addEventListener("touchstart", (event) => {
+    if (event.touches.length !== 2) return;
+    const dx = event.touches[0].clientX - event.touches[1].clientX;
+    const dy = event.touches[0].clientY - event.touches[1].clientY;
+    pinchStartDistance = Math.hypot(dx, dy);
+    pinchStartZoom = viewerZoom;
+  }, { passive: true });
+  imageViewer.querySelector(".report-image-viewer-stage")?.addEventListener("touchmove", (event) => {
+    if (event.touches.length !== 2 || !pinchStartDistance) return;
+    event.preventDefault();
+    const dx = event.touches[0].clientX - event.touches[1].clientX;
+    const dy = event.touches[0].clientY - event.touches[1].clientY;
+    viewerZoom = Math.max(1, Math.min(4, pinchStartZoom * Math.hypot(dx, dy) / pinchStartDistance));
     viewerImage.style.transform = `scale(${viewerZoom})`;
-  });
-  imageViewer.querySelector("[data-zoom-out]")?.addEventListener("click", () => {
-    viewerZoom = Math.max(1, viewerZoom - 0.25);
-    viewerImage.style.transform = `scale(${viewerZoom})`;
-  });
-  imageViewer.querySelector("[data-zoom-reset]")?.addEventListener("click", () => {
-    viewerZoom = 1;
-    viewerImage.style.transform = "scale(1)";
-  });
+  }, { passive: false });
+  imageViewer.querySelector(".report-image-viewer-stage")?.addEventListener("touchend", (event) => {
+    if (event.touches.length < 2) pinchStartDistance = 0;
+  }, { passive: true });
   imageViewer.addEventListener("wheel", (event) => {
     if (imageViewer.hidden) return;
     event.preventDefault();
