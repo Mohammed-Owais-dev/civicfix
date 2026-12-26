@@ -402,3 +402,111 @@
 .report-camera-launch:hover .report-camera-launch-arrow{transform:translateX(2px);color:var(--color-primary)}
 .report-camera-launch svg{display:block}
 @media(max-width:480px){.report-camera-launch{min-height:64px;gap:10px;padding:9px 11px}.report-camera-launch-icon{width:39px;height:39px;flex-basis:39px}.report-camera-launch-copy strong{font-size:.84rem}.report-camera-launch-copy small{font-size:.71rem}.report-camera-launch-arrow{width:26px;height:26px;flex-basis:26px}}
+
+
+/* Mobile report form and camera experience refinements */
+@media (max-width: 600px) {
+  .animate-fade-up > .glass-panel {
+    padding: 16px !important;
+    border-radius: 18px;
+  }
+  #report-form { gap: 14px !important; }
+  #report-form .auth-field label,
+  #report-form .report-field-label { font-size: .82rem; }
+  #report-form .glass-input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  #report-form textarea.glass-input {
+    min-height: 104px;
+    resize: vertical;
+  }
+  #report-form > div:nth-of-type(4) > div:first-child {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center !important;
+    gap: 8px;
+  }
+  #location-required-badge { justify-self: start; }
+  #gps-btn { grid-column: 1 / -1; justify-self: start; }
+  #picker-map { height: 210px; }
+  .report-camera-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .report-camera-help { max-width: 38ch; }
+  .report-camera-launch { min-height: 62px; }
+  .report-camera-previews { gap: 8px; }
+  .report-camera-preview img { height: 104px; }
+  #rep-submit-btn { min-height: 48px; }
+}
+
+/* Camera screen uses a bounded, scroll-safe mobile layout. */
+.camera-capture-page {
+  height: 100dvh;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.camera-page-header { flex: 0 0 auto; }
+.camera-page-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.camera-page-viewfinder video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+@media (max-width: 600px) {
+  .camera-page-header { gap: 9px; padding: 9px 12px; }
+  .camera-page-header strong { font-size: .88rem; }
+  .camera-page-header small { font-size: .68rem; }
+  .camera-page-count { padding: 6px 9px; font-size: .72rem; }
+  .camera-page-main {
+    width: 100%;
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    padding: 10px 12px;
+    gap: 9px;
+  }
+  .camera-page-viewfinder {
+    width: 100%;
+    flex: 0 0 auto;
+    aspect-ratio: 4 / 5;
+    height: auto;
+    max-height: min(50dvh, 430px);
+    border-radius: 16px;
+  }
+  .camera-page-viewfinder video { object-fit: contain; }
+  .camera-live-indicator { top: 9px; left: 9px; }
+  .camera-page-status { font-size: .76rem; }
+  .camera-page-previews { flex: 0 0 auto; }
+  .camera-page-footer {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+  }
+  .camera-page-footer .btn {
+    min-height: 44px;
+    padding: 9px 8px;
+    font-size: .78rem;
+  }
+  .camera-shutter { min-width: 0; }
+  .camera-done-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .camera-start-backdrop { padding: 14px; }
+  .camera-start-dialog {
+    width: min(100%, 360px);
+    box-sizing: border-box;
+    padding: 22px 17px 17px;
+    border-radius: 19px;
+  }
+}
+@media (max-width: 360px) {
+  .camera-page-header { gap: 7px; padding-inline: 9px; }
+  .camera-page-back { width: 36px; height: 36px; flex-basis: 36px; }
+  .camera-page-main { padding-inline: 9px; }
+  .camera-page-footer { padding-inline: 9px; }
+}
