@@ -77,7 +77,7 @@ export function renderReportFormView(container) {
             </div>
             <button type="button" class="report-camera-launch" id="camera-open-page-btn" aria-haspopup="dialog">
               <span class="report-camera-launch-icon">${icon("camera", 23)}</span>
-              <span class="report-camera-launch-copy"><strong>Open live camera</strong><small>Take a fresh photo with your device camera</small><em>LIVE CAMERA</em></span>
+              <span class="report-camera-launch-copy"><strong>Open live camera</strong><small>Take a fresh photo with your device camera</small></span>
               <span class="report-camera-launch-arrow" aria-hidden="true">${icon("arrow-right", 18)}</span>
             </button>
             <div class="report-camera-previews" id="camera-previews" aria-live="polite"></div>
