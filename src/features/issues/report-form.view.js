@@ -339,7 +339,6 @@ export function renderReportFormView(container) {
     }, "image/jpeg", 0.88);
   });
   cameraStartBtn?.addEventListener("click", startCamera);
-  cameraStartCancel?.addEventListener("click", closeCameraPage);
   cameraStopBtn?.addEventListener("click", () => {
     if (!cameraStream) return;
     if (cameraVideo.paused) {
@@ -358,6 +357,7 @@ export function renderReportFormView(container) {
     document.body.style.overflow = "";
     cameraOpenBtn.focus();
   };
+  cameraStartCancel?.addEventListener("click", closeCameraPage);
   cameraOpenBtn?.addEventListener("click", async () => {
     cameraPage.hidden = false;
     cameraStartDialog.hidden = false;
