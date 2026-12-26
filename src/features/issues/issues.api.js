@@ -20,7 +20,28 @@ export async function fetchIssues({ status = "all", category = "all", search = "
 
   const { data, error } = await query;
   if (error) throw error;
-  return data || [];
+
+  const issues = data || [];
+  if (!issues.length) return issues;
+
+  // Read the real supporter rows and calculate the count for each issue.
+  const issueIds = issues.map((issue) => issue.id);
+  const { data: supportRows, error: supportError } = await supabase
+    .from("issue_upvotes")
+    .select("issue_id")
+    .in("issue_id", issueIds);
+
+  if (supportError) throw supportError;
+
+  const supportCounts = new Map();
+  for (const row of supportRows || []) {
+    supportCounts.set(row.issue_id, (supportCounts.get(row.issue_id) || 0) + 1);
+  }
+
+  return issues.map((issue) => ({
+    ...issue,
+    upvotes_count: supportCounts.get(issue.id) || 0,
+  }));
 }
 
 export async function createIssue({ title, description, category, latitude, longitude, addressText, photoFile, reporterId }) {
@@ -52,20 +73,39 @@ export async function createIssue({ title, description, category, latitude, long
 
 export async function toggleUpvote(issueId, userId) {
   const supabase = getSupabaseClient();
-  const { data: existing } = await supabase
+  const { data: existing, error: lookupError } = await supabase
     .from("issue_upvotes")
     .select("issue_id")
     .eq("issue_id", issueId)
     .eq("user_id", userId)
     .maybeSingle();
 
+  if (lookupError) throw lookupError;
+
+  let upvoted;
   if (existing) {
-    await supabase.from("issue_upvotes").delete().eq("issue_id", issueId).eq("user_id", userId);
-    return { upvoted: false };
+    const { error } = await supabase
+      .from("issue_upvotes")
+      .delete()
+      .eq("issue_id", issueId)
+      .eq("user_id", userId);
+    if (error) throw error;
+    upvoted = false;
+  } else {
+    const { error } = await supabase
+      .from("issue_upvotes")
+      .insert({ issue_id: issueId, user_id: userId });
+    if (error) throw error;
+    upvoted = true;
   }
 
-  await supabase.from("issue_upvotes").insert({ issue_id: issueId, user_id: userId });
-  return { upvoted: true };
+  const { count, error: countError } = await supabase
+    .from("issue_upvotes")
+    .select("issue_id", { count: "exact", head: true })
+    .eq("issue_id", issueId);
+
+  if (countError) throw countError;
+  return { upvoted, count: count || 0 };
 }
 
 export async function fetchComments(issueId) {
