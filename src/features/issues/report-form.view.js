@@ -296,7 +296,12 @@ export function renderReportFormView(container) {
     try {
       cameraStream = await navigator.mediaDevices.getUserMedia({
         audio: false,
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          aspectRatio: { ideal: 16 / 9 }
+        }
       });
       cameraVideo.srcObject = cameraStream;
       await cameraVideo.play();
@@ -408,24 +413,59 @@ export function renderReportFormView(container) {
     if (event.key === "Escape" && !imageViewer.hidden) closeImageViewer();
   });
 
-  cameraCaptureBtn?.addEventListener("click", () => {
-    if (!cameraStream || photoFiles.length >= 2 || !cameraVideo.videoWidth) return;
-    const canvas = document.createElement("canvas");
-    canvas.width = cameraVideo.videoWidth;
-    canvas.height = cameraVideo.videoHeight;
-    canvas.getContext("2d").drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob((blob) => {
-      if (!blob || photoFiles.length >= 2) {
-        showToast("Could not capture the photo. Please try again.", "error");
-        return;
+  const encodeOptimizedPhoto = async (sourceCanvas) => {
+    const targetBytes = 1.5 * 1024 * 1024;
+    let canvas = sourceCanvas;
+    let quality = 0.86;
+    let blob = null;
+
+    // Preserve the camera's native resolution first; reduce JPEG quality before
+    // resizing so text and small details remain as clear as possible.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+      if (!blob) throw new Error("Image encoding failed.");
+      if (blob.size <= targetBytes) return blob;
+      if (quality > 0.72) {
+        quality = Math.max(0.72, quality - 0.05);
+        continue;
       }
+      if (Math.max(canvas.width, canvas.height) <= 1600) break;
+      const scale = Math.max(0.82, Math.sqrt(targetBytes / blob.size) * 0.94);
+      const resized = document.createElement("canvas");
+      resized.width = Math.max(1, Math.round(canvas.width * scale));
+      resized.height = Math.max(1, Math.round(canvas.height * scale));
+      resized.getContext("2d", { alpha: false }).drawImage(canvas, 0, 0, resized.width, resized.height);
+      canvas = resized;
+      quality = 0.82;
+    }
+    return blob;
+  };
+
+  cameraCaptureBtn?.addEventListener("click", async () => {
+    if (!cameraStream || photoFiles.length >= 2 || !cameraVideo.videoWidth) return;
+    cameraCaptureBtn.disabled = true;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = cameraVideo.videoWidth;
+      canvas.height = cameraVideo.videoHeight;
+      const context = canvas.getContext("2d", { alpha: false });
+      if (!context) throw new Error("Canvas is unavailable.");
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+      const blob = await encodeOptimizedPhoto(canvas);
+      if (photoFiles.length >= 2) return;
       const file = new File([blob], `civicfix-live-${Date.now()}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
       photoFiles.push(file);
       photoUrls.push(URL.createObjectURL(file));
       updatePhotoState();
-      showToast(`Photo ${photoFiles.length} captured.`, "success");
+      showToast(`Photo ${photoFiles.length} captured · ${(file.size / (1024 * 1024)).toFixed(2)} MB`, "success");
       if (photoFiles.length >= 2) stopCamera();
-    }, "image/jpeg", 0.88);
+    } catch (error) {
+      showToast("Could not optimize the photo. Please try again.", "error");
+    } finally {
+      cameraCaptureBtn.disabled = !cameraStream || photoFiles.length >= 2;
+    }
   });
   cameraStartBtn?.addEventListener("click", startCamera);
   cameraStopBtn?.addEventListener("click", () => {
