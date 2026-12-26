@@ -26,6 +26,12 @@ export const CATEGORIES = Object.freeze([
   { id: "encroachment", icon: "alert", color: "#f97316" },
   { id: "stray_animals", icon: "users", color: "#16a34a" },
   { id: "pollution", icon: "alert", color: "#64748b" },
+  { id: "footpaths", icon: "road", color: "#a16207" },
+  { id: "flooding", icon: "droplet", color: "#2563eb" },
+  { id: "public_transport", icon: "traffic", color: "#0d9488" },
+  { id: "public_property", icon: "info", color: "#7c3aed" },
+  { id: "drainage", icon: "droplet", color: "#0891b2" },
+  { id: "public_safety", icon: "alert", color: "#dc2626" },
 ]);
 
 export const SUPPORTED_LANGS = Object.freeze([
