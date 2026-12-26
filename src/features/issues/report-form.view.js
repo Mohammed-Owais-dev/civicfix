@@ -68,7 +68,7 @@ export function renderReportFormView(container) {
             </div>
             <div id="picker-map" class="map-picker-frame"></div>
             <section class="report-live-address" aria-live="polite" aria-labelledby="report-live-address-title">
-              <div class="report-live-address-icon">${icon("map-pin", 19)}</div>
+              
               <div class="report-live-address-copy"><strong id="report-live-address-title">Live device address</strong><p id="address-label" role="status">Getting your current GPS location…</p></div>
               <span class="report-live-address-status" id="report-address-status">${icon("locate", 15)} <span>Locating</span></span>
             </section>
@@ -220,23 +220,23 @@ export function renderReportFormView(container) {
   cameraPage.hidden = true;
   cameraPage.innerHTML = `
     <header class="camera-page-header">
-      <button type="button" class="camera-page-back" id="camera-page-back" aria-label="Close camera">${icon("arrow-left", 19)}</button>
-      <div><strong>Capture issue photos</strong><small>Live camera · 1–2 photos required</small></div>
-      <span class="camera-page-count" id="camera-page-count">0 / 2</span>
+      <button type="button" class="camera-page-back" id="camera-page-back" aria-label="Back to report form">${icon("arrow-left", 20)}</button>
+      <div class="camera-header-title"><strong>Issue camera</strong><small>Take up to 2 current photos</small></div>
+      <div class="camera-header-counter"><span id="camera-page-count">0 / 2</span><small>PHOTOS</small></div>
     </header>
     <main class="camera-page-main">
       <div class="camera-page-viewfinder">
         <video id="report-camera" autoplay playsinline muted></video>
-        <div class="report-camera-placeholder" id="camera-placeholder">Preparing camera…</div>
+
         <span class="camera-live-indicator"><i></i> LIVE</span>
       </div>
       <p class="camera-page-status" id="camera-status" role="status">Allow camera access to continue.</p>
       <div class="camera-page-previews" id="camera-previews"></div>
     </main>
     <footer class="camera-page-footer">
-      <button type="button" class="camera-control-btn camera-pause-btn" id="camera-stop-btn" disabled aria-label="Pause camera">${icon("pause", 18)} <span>Pause</span></button>
-      <button type="button" class="camera-control-btn camera-shutter" id="camera-capture-btn" disabled aria-label="Capture photo">${icon("camera", 21)} <span>Capture</span></button>
-      <button type="button" class="camera-control-btn camera-done-btn" id="camera-done-btn" disabled>${icon("check", 18)} <span>Use photos</span></button>
+      <button type="button" class="camera-control-btn camera-pause-btn" id="camera-stop-btn" disabled aria-label="Pause camera" title="Pause camera">${icon("pause", 21)}</button>
+      <button type="button" class="camera-control-btn camera-shutter" id="camera-capture-btn" disabled aria-label="Capture photo" title="Capture photo">${icon("camera", 24)}</button>
+      <button type="button" class="camera-control-btn camera-exit-btn" id="camera-page-exit" aria-label="Return to report form" title="Return to report form">${icon("check", 21)}</button>
     </footer>
     <div class="camera-start-backdrop" id="camera-start-dialog" role="presentation">
       <section class="camera-start-dialog" role="dialog" aria-modal="true" aria-labelledby="camera-start-title" aria-describedby="camera-start-description">
@@ -249,18 +249,18 @@ export function renderReportFormView(container) {
     </div>`;
   document.body.appendChild(cameraPage);
   const cameraVideo = cameraPage.querySelector("#report-camera");
-  const cameraPlaceholder = cameraPage.querySelector("#camera-placeholder");
   const cameraStatus = cameraPage.querySelector("#camera-status");
   const cameraCaptureBtn = cameraPage.querySelector("#camera-capture-btn");
   const cameraStartBtn = cameraPage.querySelector("#camera-start-btn");
   const cameraStopBtn = cameraPage.querySelector("#camera-stop-btn");
   const photoCountBadge = container.querySelector("#photo-count-badge");
   const cameraPageCount = cameraPage.querySelector("#camera-page-count");
-  const cameraDoneBtn = cameraPage.querySelector("#camera-done-btn");
   const cameraStartDialog = cameraPage.querySelector("#camera-start-dialog");
   const cameraStartCancel = cameraPage.querySelector("#camera-start-cancel");
   const cameraOpenBtn = container.querySelector("#camera-open-page-btn");
   const photoPreviews = cameraPage.querySelector("#camera-previews");
+  const formPhotoPreviews = container.querySelector("#camera-previews");
+  const photoUrls = [];
   const stopCamera = () => {
     if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
     cameraStream = null;
@@ -268,8 +268,6 @@ export function renderReportFormView(container) {
     cameraCaptureBtn.disabled = true;
     cameraStopBtn.disabled = true;
     cameraStartBtn.disabled = photoFiles.length >= 2;
-    cameraPlaceholder.hidden = false;
-    cameraPlaceholder.textContent = "Camera is off";
   };
   const updatePhotoState = () => {
     photoCountBadge.textContent = `${photoFiles.length} / 2 captured`;
@@ -286,8 +284,7 @@ export function renderReportFormView(container) {
         : "Capture a current photo to continue.";
     }
     submitButton.disabled = !locationReady || photoFiles.length < 1;
-    cameraDoneBtn.disabled = photoFiles.length < 1;
-    cameraDoneBtn.innerHTML = `${icon("check", 17)} <span>Use ${photoFiles.length || ""} photo${photoFiles.length === 1 ? "" : "s"}</span>`;
+    renderPhotoPreviews();
   };
   const startCamera = async () => {
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -304,10 +301,10 @@ export function renderReportFormView(container) {
       });
       cameraVideo.srcObject = cameraStream;
       await cameraVideo.play();
-      cameraPlaceholder.hidden = true;
       cameraCaptureBtn.disabled = false;
       cameraStopBtn.disabled = false;
-      cameraStopBtn.querySelector("span").textContent = "Pause";
+      cameraStopBtn.innerHTML = icon("pause", 21);
+      cameraStopBtn.setAttribute("aria-label", "Pause camera");
       cameraStartDialog.hidden = true;
       cameraStatus.textContent = "Live camera is ready. Capture a current photo.";
     } catch (error) {
@@ -319,6 +316,95 @@ export function renderReportFormView(container) {
       showToast("Camera access is required to attach a report photo.", "error");
     }
   };
+  const imageViewer = document.createElement("div");
+  imageViewer.className = "report-image-viewer";
+  imageViewer.hidden = true;
+  imageViewer.innerHTML = `
+    <div class="report-image-viewer-backdrop" data-viewer-close></div>
+    <section class="report-image-viewer-panel" role="dialog" aria-modal="true" aria-label="Captured photo viewer">
+      <header class="report-image-viewer-header">
+        <strong id="report-image-viewer-title">Captured photo</strong>
+        <button type="button" class="report-image-viewer-close" aria-label="Close image viewer">${icon("x", 21)}</button>
+      </header>
+      <div class="report-image-viewer-stage"><img id="report-image-viewer-image" alt="Captured issue photo"></div>
+      <footer class="report-image-viewer-tools">
+        <button type="button" data-zoom-out aria-label="Zoom out" title="Zoom out">${icon("minus", 19)}</button>
+        <button type="button" data-zoom-reset aria-label="Reset zoom" title="Reset zoom">${icon("maximize", 18)}</button>
+        <button type="button" data-zoom-in aria-label="Zoom in" title="Zoom in">${icon("plus", 19)}</button>
+      </footer>
+    </section>`;
+  document.body.appendChild(imageViewer);
+  const viewerImage = imageViewer.querySelector("#report-image-viewer-image");
+  let viewerZoom = 1;
+  const closeImageViewer = () => {
+    imageViewer.hidden = true;
+    viewerImage.removeAttribute("src");
+    viewerZoom = 1;
+  };
+  const openImageViewer = (index) => {
+    const file = photoFiles[index];
+    if (!file || !photoUrls[index]) return;
+    viewerZoom = 1;
+    viewerImage.src = photoUrls[index];
+    viewerImage.style.transform = "scale(1)";
+    imageViewer.querySelector("#report-image-viewer-title").textContent = `Photo ${index + 1} of ${photoFiles.length}`;
+    imageViewer.hidden = false;
+  };
+  const renderPhotoPreviews = () => {
+    [formPhotoPreviews, photoPreviews].forEach((target) => {
+      if (!target) return;
+      target.innerHTML = photoFiles.map((file, index) => `
+        <div class="report-camera-preview" data-photo-index="${index}">
+          <button type="button" class="report-photo-open" data-open-photo="${index}" aria-label="View photo ${index + 1}">
+            <img src="${photoUrls[index]}" alt="Captured report photo ${index + 1}">
+            <span>Photo ${index + 1} · View</span>
+          </button>
+          <button type="button" class="report-photo-remove" data-remove-photo="${index}" aria-label="Remove photo ${index + 1}" title="Remove photo">${icon("trash-2", 16)}</button>
+        </div>`).join("");
+    });
+  };
+  const handlePreviewAction = (event) => {
+    const openButton = event.target.closest("[data-open-photo]");
+    const removeButton = event.target.closest("[data-remove-photo]");
+    if (openButton) openImageViewer(Number(openButton.dataset.openPhoto));
+    if (removeButton) {
+      const index = Number(removeButton.dataset.removePhoto);
+      if (!Number.isInteger(index) || index < 0 || index >= photoFiles.length) return;
+      URL.revokeObjectURL(photoUrls[index]);
+      photoFiles.splice(index, 1);
+      photoUrls.splice(index, 1);
+      updatePhotoState();
+    }
+  };
+  formPhotoPreviews?.addEventListener("click", handlePreviewAction);
+  photoPreviews?.addEventListener("click", handlePreviewAction);
+  imageViewer.querySelector(".report-image-viewer-close")?.addEventListener("click", closeImageViewer);
+  imageViewer.querySelector("[data-viewer-close]")?.addEventListener("click", closeImageViewer);
+  imageViewer.querySelector("[data-zoom-in]")?.addEventListener("click", () => {
+    viewerZoom = Math.min(4, viewerZoom + 0.25);
+    viewerImage.style.transform = `scale(${viewerZoom})`;
+  });
+  imageViewer.querySelector("[data-zoom-out]")?.addEventListener("click", () => {
+    viewerZoom = Math.max(1, viewerZoom - 0.25);
+    viewerImage.style.transform = `scale(${viewerZoom})`;
+  });
+  imageViewer.querySelector("[data-zoom-reset]")?.addEventListener("click", () => {
+    viewerZoom = 1;
+    viewerImage.style.transform = "scale(1)";
+  });
+  imageViewer.addEventListener("wheel", (event) => {
+    if (imageViewer.hidden) return;
+    event.preventDefault();
+    viewerZoom = Math.max(1, Math.min(4, viewerZoom + (event.deltaY < 0 ? 0.15 : -0.15)));
+    viewerImage.style.transform = `scale(${viewerZoom})`;
+  }, { passive: false });
+  imageViewer.addEventListener("click", (event) => {
+    if (event.target === imageViewer) closeImageViewer();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !imageViewer.hidden) closeImageViewer();
+  });
+
   cameraCaptureBtn?.addEventListener("click", () => {
     if (!cameraStream || photoFiles.length >= 2 || !cameraVideo.videoWidth) return;
     const canvas = document.createElement("canvas");
@@ -332,23 +418,10 @@ export function renderReportFormView(container) {
       }
       const file = new File([blob], `civicfix-live-${Date.now()}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
       photoFiles.push(file);
-      const url = URL.createObjectURL(file);
-      const preview = document.createElement("div");
-      preview.className = "report-camera-preview";
-      preview.innerHTML = `<img src="${url}" alt="Captured report photo"><span>Photo ${photoFiles.length}</span><button type="button" aria-label="Remove captured photo">×</button>`;
-      preview.querySelector("button").addEventListener("click", () => {
-        const index = Array.from(photoPreviews.children).indexOf(preview);
-        if (index >= 0) photoFiles.splice(index, 1);
-        URL.revokeObjectURL(url);
-        preview.remove();
-        Array.from(photoPreviews.children).forEach((node, i) => {
-          node.querySelector("span").textContent = `Photo ${i + 1}`;
-        });
-        updatePhotoState();
-      });
-      photoPreviews.appendChild(preview);
+      photoUrls.push(URL.createObjectURL(file));
       updatePhotoState();
       showToast(`Photo ${photoFiles.length} captured.`, "success");
+      if (photoFiles.length >= 2) stopCamera();
     }, "image/jpeg", 0.88);
   });
   cameraStartBtn?.addEventListener("click", startCamera);
@@ -356,12 +429,12 @@ export function renderReportFormView(container) {
     if (!cameraStream) return;
     if (cameraVideo.paused) {
       cameraVideo.play();
-      cameraStopBtn.innerHTML = `${icon("pause", 18)} <span>Pause</span>`;
+      cameraStopBtn.innerHTML = icon("pause", 21);
       cameraStopBtn.setAttribute("aria-label", "Pause camera");
       cameraStatus.textContent = "Live camera resumed.";
     } else {
       cameraVideo.pause();
-      cameraStopBtn.innerHTML = `${icon("play", 18)} <span>Resume</span>`;
+      cameraStopBtn.innerHTML = icon("play", 21);
       cameraStopBtn.setAttribute("aria-label", "Resume camera");
       cameraStatus.textContent = "Camera preview paused. Resume when ready.";
     }
@@ -380,7 +453,7 @@ export function renderReportFormView(container) {
     cameraStartBtn.focus();
   });
   cameraPage.querySelector("#camera-page-back")?.addEventListener("click", closeCameraPage);
-  cameraDoneBtn?.addEventListener("click", closeCameraPage);
+  cameraPage.querySelector("#camera-page-exit")?.addEventListener("click", closeCameraPage);
   updatePhotoState();
 
   container.querySelector("#report-form")?.addEventListener("submit", async (e) => {
@@ -413,6 +486,8 @@ export function renderReportFormView(container) {
         reporterId: user.id,
       });
       photoFiles = [];
+      photoUrls.forEach((url) => URL.revokeObjectURL(url));
+      photoUrls.length = 0;
       showToast("Report submitted!", "success");
       navigate("/my-reports");
     } catch (err) {
