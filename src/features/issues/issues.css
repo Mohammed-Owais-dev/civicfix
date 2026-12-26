@@ -605,3 +605,8 @@
 .report-camera-preview .report-photo-open{position:relative;top:auto;right:auto;width:100%;height:auto;min-height:0;border:0;border-radius:11px;background:transparent;color:inherit;font:inherit;box-shadow:none}
 .report-camera-preview .report-photo-open img{position:static}
 .report-camera-preview .report-photo-open:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+
+/* Keep the live camera footer focused on its two essential icon controls. */
+.camera-page-footer{display:flex;justify-content:center;align-items:center;gap:clamp(24px,6vw,48px)}
+.camera-page-footer .camera-exit-btn{display:none!important}
+@media(max-width:600px){.camera-page-footer{display:flex;gap:clamp(24px,9vw,42px)}}
