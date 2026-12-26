@@ -15,7 +15,8 @@ export function renderReportFormView(container) {
   let coords = null;
   let locationMarker = null;
   let locationReady = false;
-  let photoFile = null;
+  let photoFiles = [];
+  let cameraStream = null;
 
   container.innerHTML = `
     <section class="animate-fade-up" style="max-width:720px; margin:0 auto;">
@@ -69,12 +70,22 @@ export function renderReportFormView(container) {
             <p id="address-label" role="status" aria-live="polite" style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Getting your current GPS location…</p>
           </div>
 
-          <div>
-            <label for="rep-photo" class="photo-drop">
-              ${icon("camera", 24)}
-              <span id="photo-label" style="font-size:0.88rem; font-weight:700;">Tap to attach a photo (optional)</span>
-              <input id="rep-photo" type="file" accept="image/*" hidden />
-            </label>
+          <div class="report-camera-field">
+            <div class="report-camera-heading">
+              <div><label class="report-field-label">Issue photos <span class="report-required">*</span></label><p class="report-camera-help">Capture 1 or 2 current photos using your live camera. Uploading old photos is not allowed.</p></div>
+              <span class="badge badge-open" id="photo-count-badge">0 / 2 captured</span>
+            </div>
+            <div class="report-camera-frame">
+              <video id="report-camera" autoplay playsinline muted></video>
+              <div class="report-camera-placeholder" id="camera-placeholder"><span>Starting live camera…</span></div>
+            </div>
+            <div class="report-camera-actions">
+              <button type="button" class="btn btn-glass" id="camera-start-btn">Start camera</button>
+              <button type="button" class="btn btn-primary" id="camera-capture-btn" disabled>Capture photo</button>
+              <button type="button" class="btn btn-glass" id="camera-stop-btn" disabled>Stop camera</button>
+            </div>
+            <div class="report-camera-previews" id="camera-previews" aria-live="polite"></div>
+            <p class="report-camera-status" id="camera-status" role="status">Camera permission is required. At least 1 photo is mandatory.</p>
           </div>
 
           <button type="submit" class="btn btn-primary" id="rep-submit-btn" style="width:100%;">
@@ -198,36 +209,102 @@ export function renderReportFormView(container) {
   container.querySelector("#gps-btn")?.addEventListener("click", acquireCurrentLocation);
   acquireCurrentLocation();
 
-  container.querySelector("#rep-photo")?.addEventListener("change", async (e) => {
-    photoFile = e.target.files?.[0] || null;
-    const label = container.querySelector("#photo-label");
-    if (!photoFile) {
-      label.textContent = "Tap to attach a photo (optional)";
+  const cameraVideo = container.querySelector("#report-camera");
+  const cameraPlaceholder = container.querySelector("#camera-placeholder");
+  const cameraStatus = container.querySelector("#camera-status");
+  const cameraCaptureBtn = container.querySelector("#camera-capture-btn");
+  const cameraStartBtn = container.querySelector("#camera-start-btn");
+  const cameraStopBtn = container.querySelector("#camera-stop-btn");
+  const photoCountBadge = container.querySelector("#photo-count-badge");
+  const photoPreviews = container.querySelector("#camera-previews");
+  const stopCamera = () => {
+    if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
+    cameraStream = null;
+    cameraVideo.srcObject = null;
+    cameraCaptureBtn.disabled = true;
+    cameraStopBtn.disabled = true;
+    cameraStartBtn.disabled = photoFiles.length >= 2;
+    cameraPlaceholder.hidden = false;
+    cameraPlaceholder.textContent = "Camera is off";
+  };
+  const updatePhotoState = () => {
+    photoCountBadge.textContent = `${photoFiles.length} / 2 captured`;
+    photoCountBadge.className = photoFiles.length ? "badge badge-resolved" : "badge badge-open";
+    cameraCaptureBtn.disabled = !cameraStream || photoFiles.length >= 2;
+    cameraStartBtn.disabled = !!cameraStream || photoFiles.length >= 2;
+    if (photoFiles.length >= 2) {
+      cameraStatus.textContent = "Two photos captured. You can now submit your report.";
+      stopCamera();
+    } else {
+      cameraStatus.textContent = photoFiles.length === 1
+        ? "1 photo captured. Capture one more if needed, or submit now."
+        : "At least 1 current camera photo is required.";
+    }
+    submitButton.disabled = !locationReady || photoFiles.length < 1;
+  };
+  const startCamera = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      cameraStatus.textContent = "Live camera is unavailable. Open CivicFix over HTTPS and allow camera access.";
+      showToast("Live camera requires a supported browser and HTTPS.", "error");
       return;
     }
-
-    label.textContent = "Analyzing photo with AI...";
+    cameraStartBtn.disabled = true;
+    cameraStatus.textContent = "Requesting camera permission…";
     try {
-      const ai = await analyzeIssueImage(photoFile);
-
-      if (ai.title) {
-        container.querySelector("#rep-title").value = ai.title;
-      }
-      if (ai.description) {
-        container.querySelector("#rep-desc").value = ai.description;
-      }
-      if (ai.category) {
-        chooseCategory(ai.category);
-      }
-
-      label.textContent = photoFile.name;
-      showToast("AI filled in the issue details!", "success");
-    } catch (err) {
-      console.error("AI analyze-issue failed:", err);
-      label.textContent = photoFile.name;
-      showToast(err.message || "Could not auto-fill. You can type details manually.", "info");
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }
+      });
+      cameraVideo.srcObject = cameraStream;
+      await cameraVideo.play();
+      cameraPlaceholder.hidden = true;
+      cameraCaptureBtn.disabled = false;
+      cameraStopBtn.disabled = false;
+      cameraStatus.textContent = "Live camera is ready. Capture a current photo.";
+    } catch (error) {
+      cameraStream = null;
+      cameraStartBtn.disabled = false;
+      cameraStatus.textContent = error?.name === "NotAllowedError"
+        ? "Camera permission denied. Allow camera access in browser settings and try again."
+        : "Could not start the camera. Check that it is connected and not being used by another app.";
+      showToast("Camera access is required to attach a report photo.", "error");
     }
+  };
+  cameraCaptureBtn?.addEventListener("click", () => {
+    if (!cameraStream || photoFiles.length >= 2 || !cameraVideo.videoWidth) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = cameraVideo.videoWidth;
+    canvas.height = cameraVideo.videoHeight;
+    canvas.getContext("2d").drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => {
+      if (!blob || photoFiles.length >= 2) {
+        showToast("Could not capture the photo. Please try again.", "error");
+        return;
+      }
+      const file = new File([blob], `civicfix-live-${Date.now()}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
+      photoFiles.push(file);
+      const url = URL.createObjectURL(file);
+      const preview = document.createElement("div");
+      preview.className = "report-camera-preview";
+      preview.innerHTML = `<img src="${url}" alt="Captured report photo"><span>Photo ${photoFiles.length}</span><button type="button" aria-label="Remove captured photo">×</button>`;
+      preview.querySelector("button").addEventListener("click", () => {
+        const index = Array.from(photoPreviews.children).indexOf(preview);
+        if (index >= 0) photoFiles.splice(index, 1);
+        URL.revokeObjectURL(url);
+        preview.remove();
+        Array.from(photoPreviews.children).forEach((node, i) => {
+          node.querySelector("span").textContent = `Photo ${i + 1}`;
+        });
+        updatePhotoState();
+      });
+      photoPreviews.appendChild(preview);
+      updatePhotoState();
+      showToast(`Photo ${photoFiles.length} captured.`, "success");
+    }, "image/jpeg", 0.88);
   });
+  cameraStartBtn?.addEventListener("click", startCamera);
+  cameraStopBtn?.addEventListener("click", stopCamera);
+  startCamera();
 
   container.querySelector("#report-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -242,6 +319,10 @@ export function renderReportFormView(container) {
       showToast("Allow GPS access and wait for your current location before submitting.", "error");
       return;
     }
+    if (photoFiles.length < 1 || photoFiles.length > 2) {
+      showToast("Capture at least 1 and no more than 2 photos using the live camera.", "error");
+      return;
+    }
     btn.disabled = true;
 
     try {
@@ -251,7 +332,7 @@ export function renderReportFormView(container) {
         category: selectedCategory,
         latitude: coords.lat,
         longitude: coords.lon,
-        photoFile,
+        photoFiles,
         reporterId: user.id,
       });
       showToast("Report submitted!", "success");
@@ -259,7 +340,7 @@ export function renderReportFormView(container) {
     } catch (err) {
       showToast(err.message || "Failed to submit report", "error");
     } finally {
-      btn.disabled = false;
+      btn.disabled = !locationReady || photoFiles.length < 1;
     }
   });
 }
