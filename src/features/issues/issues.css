@@ -211,7 +211,10 @@
 .report-category-current-copy strong{font-size:.9rem}
 .report-category-current-copy small{color:var(--text-muted);font-size:.73rem}
 .report-category-change{display:inline-flex;align-items:center;gap:6px;color:var(--color-primary);font-size:.8rem;font-weight:700}
-.category-picker-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(10,16,28,.48);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.category-picker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;display:grid;place-items:center;padding:18px;background:rgba(10,16,28,.48);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
 .category-picker-backdrop[hidden]{display:none}
 .category-picker-window{width:min(620px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:20px;border:1px solid var(--glass-border);border-radius:20px;background:var(--glass-bg-elevated);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);box-shadow:var(--glass-shadow-lg)}
 .category-picker-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
@@ -247,7 +250,11 @@
 /* Category picker: compact dialog with a separately scrollable results area.
    The navbar stays above the backdrop; only the page content behind the dialog is blurred. */
 .category-picker-backdrop {
-    z-index: 1200;
+    z-index: 20000;
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
     padding: 16px;
 }
 .category-picker-window {
