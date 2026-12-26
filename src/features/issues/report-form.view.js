@@ -192,7 +192,7 @@ export function renderReportFormView(container) {
       locationBadge.textContent = "GPS location verified";
       locationBadge.className = "badge badge-resolved";
       locationReady = true;
-      submitButton.disabled = false;
+      submitButton.disabled = photoFiles.length < 1;
     } catch (error) {
       coords = null;
       locationReady = false;
