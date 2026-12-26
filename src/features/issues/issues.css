@@ -371,3 +371,21 @@
 .report-open-camera{width:100%;min-height:48px;justify-content:center}
 @media(max-width:600px){.camera-page-main{justify-content:flex-start;padding:12px;gap:12px}.camera-page-viewfinder{aspect-ratio:3/4;max-height:calc(100dvh - 250px);border-radius:18px}.camera-page-footer{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:7px;padding:12px 10px calc(12px + env(safe-area-inset-bottom))}.camera-page-footer .btn{min-width:0;padding:10px 7px;font-size:.76rem}.camera-shutter{min-width:0}.camera-done-btn{display:inline-flex;grid-column:1/-1;width:100%}.camera-page-previews{max-width:none}.camera-page-previews .report-camera-preview img{height:76px}}
 @media(min-width:601px){.camera-page-footer{padding-bottom:20px}}
+
+/* Responsive live-camera start dialog and SVG control polish */
+.camera-start-backdrop{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(5,10,20,.58);-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%)}
+.camera-start-backdrop[hidden]{display:none!important}
+.camera-start-dialog{width:min(430px,100%);padding:clamp(22px,4vw,32px);border:1px solid var(--glass-border);border-radius:24px;background:var(--glass-bg-elevated);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);box-shadow:var(--glass-highlight),var(--glass-shadow-lg);text-align:center;animation:camera-dialog-in .24s ease-out}
+.camera-start-icon{display:grid;width:66px;height:66px;margin:0 auto 16px;place-items:center;border:1px solid var(--glass-border);border-radius:21px;background:var(--color-primary-soft);color:var(--color-primary)}
+.camera-start-dialog h2{margin:0 0 9px;color:var(--text-main);font-size:1.28rem;letter-spacing:-.025em}
+.camera-start-dialog p{margin:0 auto 22px;max-width:340px;color:var(--text-muted);font-size:.88rem;line-height:1.6}
+.camera-start-confirm{display:flex;width:100%;min-height:50px;align-items:center;justify-content:center;gap:9px;border-radius:14px!important;font-weight:750}
+.camera-start-cancel{margin-top:12px;padding:8px 14px;border:0;background:transparent;color:var(--text-muted);font:inherit;font-size:.84rem;font-weight:650;cursor:pointer}
+.camera-start-cancel:hover{color:var(--text-main)}
+.camera-page-header svg,.camera-page-footer svg,.camera-start-dialog svg{display:block;flex:0 0 auto}
+.camera-page-footer .btn:disabled{opacity:.42;cursor:not-allowed}
+.camera-page-back{display:grid;flex:0 0 40px;width:40px;height:40px;place-items:center;border:1px solid var(--glass-border);border-radius:50%;background:var(--glass-bg);color:var(--text-main);cursor:pointer}
+.camera-page-back:hover{background:var(--glass-bg-elevated);border-color:var(--color-primary)}
+.camera-shutter{min-width:132px}
+@keyframes camera-dialog-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.camera-start-backdrop{padding:16px}.camera-start-dialog{padding:25px 20px 19px;border-radius:21px}.camera-start-icon{width:60px;height:60px;margin-bottom:14px}.camera-start-dialog h2{font-size:1.18rem}.camera-start-dialog p{font-size:.83rem}.camera-page-footer .btn{gap:6px}.camera-page-footer .btn svg{width:17px;height:17px}}
