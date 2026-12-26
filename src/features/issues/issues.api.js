@@ -112,7 +112,7 @@ export async function fetchComments(issueId) {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase
     .from("issue_comments")
-    .select("*, profiles(full_name, role)")
+    .select("*, profiles(full_name, role, avatar_url)")
     .eq("issue_id", issueId)
     .order("created_at", { ascending: true });
 
