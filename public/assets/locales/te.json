@@ -34,5 +34,11 @@
     "cat_public_toilets": "ప్రజా మరుగుదొడ్లు",
     "cat_encroachment": "అక్రమ ఆక్రమణలు",
     "cat_stray_animals": "వీధి జంతువులు",
-    "cat_pollution": "గాలి & శబ్ద కాలుష్యం"
+    "cat_pollution": "గాలి & శబ్ద కాలుష్యం",
+    "cat_footpaths": "కాలిబాటలు & ఫుట్‌పాత్‌లు",
+    "cat_flooding": "వరదలు & నీరు నిల్వ",
+    "cat_public_transport": "ప్రజా రవాణా",
+    "cat_public_property": "ప్రభుత్వ ఆస్తులు & సౌకర్యాలు",
+    "cat_drainage": "వర్షపు నీటి కాలువలు",
+    "cat_public_safety": "ప్రజా భద్రత సమస్యలు"
 }
