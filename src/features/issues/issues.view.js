@@ -194,8 +194,12 @@ export async function openIssueDetail(issue, onRefresh) {
       root.querySelector("#detail-upvote-btn")?.addEventListener("click", async () => {
         if (!user) return showToast("Please sign in to upvote", "info");
         try {
+          const button = root.querySelector("#detail-upvote-btn");
           const res = await toggleUpvote(issue.id, user.id);
-          showToast(res.upvoted ? "Upvoted!" : "Upvote removed", "success");
+          const countLabel = button?.querySelector("span");
+          if (countLabel) countLabel.textContent = `${t("btn_upvote")} (${res.count})`;
+          if (button) button.setAttribute("aria-pressed", String(res.upvoted));
+          showToast(res.upvoted ? "Me Too added" : "Me Too removed", "success");
           if (onRefresh) await onRefresh();
         } catch (err) {
           showToast(err.message, "error");
