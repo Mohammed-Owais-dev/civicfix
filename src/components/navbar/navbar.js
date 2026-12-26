@@ -48,12 +48,7 @@ export function renderNavbar(
   container.innerHTML = `
     <header class="glass-nav top-navbar">
       <a href="/" class="nav-brand" data-link>
-        <span class="brand-logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
-        </span>
+        <span class="brand-logo" aria-hidden="true"><img src="./public/assets/civicfix-logo.svg" alt="" width="34" height="34" /></span>
         <span class="brand-text">CivicFix</span>
       </a>
 
