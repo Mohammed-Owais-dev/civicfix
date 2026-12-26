@@ -87,10 +87,13 @@ export function renderReportFormView(container) {
   const categoryGrid = categoryPicker.querySelector("#category-picker-grid");
   const categoryCloseBtn = categoryPicker.querySelector("#category-close-btn");
   const categoryEmpty = categoryPicker.querySelector("#category-empty");
-  // Portal the dialog to body so transformed page sections cannot trap fixed positioning.
-  document.body.appendChild(categoryPicker);
+  // Cache every control before moving the dialog out of the report form.
+  const categorySearch = categoryPicker.querySelector("#category-search");
+  // Keep the overlay inside the app stacking context. This lets the top
+  // navbar (z-index 20001) remain above the backdrop (z-index 20000).
+  const appShell = document.querySelector("#app");
+  (appShell || document.body).appendChild(categoryPicker);
   const previousBodyOverflow = document.body.style.overflow;
-  const categorySearch = container.querySelector("#category-search");
   const categoryOpenBtn = container.querySelector("#category-open-btn");
   const onCategoryEscape = (event) => {
     if (event.key === "Escape" && !categoryPicker.hidden) closeCategoryPicker();
