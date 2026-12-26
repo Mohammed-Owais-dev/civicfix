@@ -1,11 +1,10 @@
 import { analyzeIssueImage } from "../../services/ai.service.js";
 import { t } from "../../services/i18n.service.js";
 import { CATEGORIES } from "../../config/constants.js";
-import { ENV } from "../../config/env.js";
 import { getState } from "../../app/store.js";
 import { navigate } from "../../app/router.js";
 import { createIssue } from "./issues.api.js";
-import { createMapInstance, enableLocationPicker } from "../map/map.service.js";
+import { createMapInstance } from "../map/map.service.js";
 import { getCurrentPosition, reverseGeocode } from "../../services/geo.service.js";
 import { showToast } from "../../components/toast/toast.js";
 import { icon } from "../../components/icons/icons.js";
@@ -13,7 +12,9 @@ import { icon } from "../../components/icons/icons.js";
 export function renderReportFormView(container) {
   const { user } = getState();
   let selectedCategory = CATEGORIES[0].id;
-  let coords = { lat: ENV.DEFAULT_MAP_CENTER[0], lon: ENV.DEFAULT_MAP_CENTER[1] };
+  let coords = null;
+  let locationMarker = null;
+  let locationReady = false;
   let photoFile = null;
 
   container.innerHTML = `
@@ -59,12 +60,13 @@ export function renderReportFormView(container) {
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <label style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">Location</label>
+              <span class="badge badge-open" id="location-required-badge">GPS location required</span>
               <button type="button" class="btn btn-glass" id="gps-btn" style="padding:6px 12px; font-size:0.82rem;">
-                ${icon("locate", 15)} <span>${t("btn_use_gps")}</span>
+                ${icon("locate", 15)} <span>Retry location</span>
               </button>
             </div>
             <div id="picker-map" class="map-picker-frame"></div>
-            <p id="address-label" style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Tap the map or drag the pin to adjust.</p>
+            <p id="address-label" role="status" aria-live="polite" style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Getting your current GPS location…</p>
           </div>
 
           <div>
@@ -146,25 +148,55 @@ export function renderReportFormView(container) {
     categoryEmpty.hidden = visible > 0;
   });
 
-  const { map } = createMapInstance("picker-map", [coords.lat, coords.lon], 14);
+  const { map } = createMapInstance("picker-map", [20.5937, 78.9629], 5);
   const addressLabel = container.querySelector("#address-label");
-  const picker = enableLocationPicker(map, [coords.lat, coords.lon], async (lat, lon) => {
-    coords = { lat, lon };
-    addressLabel.textContent = await reverseGeocode(lat, lon);
-  });
+  const submitButton = container.querySelector("#rep-submit-btn");
+  const locationBadge = container.querySelector("#location-required-badge");
+  map.dragging.disable();
+  map.touchZoom.disable();
+  map.doubleClickZoom.disable();
+  map.scrollWheelZoom.disable();
+  map.boxZoom.disable();
+  map.keyboard.disable();
+  map.tap?.disable();
   setTimeout(() => map.invalidateSize(), 120);
 
-  container.querySelector("#gps-btn")?.addEventListener("click", async () => {
+  const acquireCurrentLocation = async () => {
+    const gpsButton = container.querySelector("#gps-btn");
+    gpsButton.disabled = true;
+    submitButton.disabled = true;
+    locationReady = false;
+    coords = null;
+    addressLabel.textContent = "Getting your current GPS location…";
+    locationBadge.textContent = "Waiting for GPS";
+    locationBadge.className = "badge badge-in_progress";
     try {
       const pos = await getCurrentPosition();
       coords = { lat: pos.latitude, lon: pos.longitude };
-      picker.setCoords(coords.lat, coords.lon);
-      addressLabel.textContent = await reverseGeocode(coords.lat, coords.lon);
-      showToast("Location updated", "success");
-    } catch {
-      showToast("Could not access GPS location", "error");
+      map.setView([coords.lat, coords.lon], 16, { animate: true });
+      if (locationMarker) locationMarker.setLatLng([coords.lat, coords.lon]);
+      else locationMarker = L.marker([coords.lat, coords.lon], { keyboard: false, draggable: false }).addTo(map);
+      const address = await reverseGeocode(coords.lat, coords.lon);
+      addressLabel.textContent = "Current device location: " + address;
+      locationBadge.textContent = "GPS location verified";
+      locationBadge.className = "badge badge-resolved";
+      locationReady = true;
+      submitButton.disabled = false;
+    } catch (error) {
+      coords = null;
+      locationReady = false;
+      addressLabel.textContent = error?.code === 1
+        ? "Location permission was denied. Allow location access in your browser, then retry."
+        : "Unable to get your current GPS location. Check device location and internet, then retry.";
+      locationBadge.textContent = "Location required";
+      locationBadge.className = "badge badge-open";
+      showToast("Current location is required to submit a report.", "error");
+    } finally {
+      gpsButton.disabled = false;
     }
-  });
+  };
+  container.querySelector("#gps-btn")?.addEventListener("click", acquireCurrentLocation);
+  acquireCurrentLocation();
 
   container.querySelector("#rep-photo")?.addEventListener("change", async (e) => {
     photoFile = e.target.files?.[0] || null;
@@ -206,6 +238,10 @@ export function renderReportFormView(container) {
     }
 
     const btn = container.querySelector("#rep-submit-btn");
+    if (!locationReady || !coords) {
+      showToast("Allow GPS access and wait for your current location before submitting.", "error");
+      return;
+    }
     btn.disabled = true;
 
     try {
