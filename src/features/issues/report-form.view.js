@@ -67,7 +67,11 @@ export function renderReportFormView(container) {
               </button>
             </div>
             <div id="picker-map" class="map-picker-frame"></div>
-            <p id="address-label" role="status" aria-live="polite" style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Getting your current GPS location…</p>
+            <section class="report-live-address" aria-live="polite" aria-labelledby="report-live-address-title">
+              <div class="report-live-address-icon">${icon("map-pin", 19)}</div>
+              <div class="report-live-address-copy"><strong id="report-live-address-title">Live device address</strong><p id="address-label" role="status">Getting your current GPS location…</p></div>
+              <span class="report-live-address-status" id="report-address-status">${icon("locate", 15)} <span>Locating</span></span>
+            </section>
           </div>
 
           <div class="report-camera-field">
@@ -159,13 +163,14 @@ export function renderReportFormView(container) {
   const addressLabel = container.querySelector("#address-label");
   const submitButton = container.querySelector("#rep-submit-btn");
   const locationBadge = container.querySelector("#location-required-badge");
-  map.dragging.disable();
-  map.touchZoom.disable();
-  map.doubleClickZoom.disable();
-  map.scrollWheelZoom.disable();
-  map.boxZoom.disable();
-  map.keyboard.disable();
-  map.tap?.disable();
+  // Users can pan and zoom the map; the GPS marker itself remains non-draggable.
+  map.dragging.enable();
+  map.touchZoom.enable();
+  map.doubleClickZoom.enable();
+  map.scrollWheelZoom.enable();
+  map.boxZoom.enable();
+  map.keyboard.enable();
+  map.tap?.enable();
   setTimeout(() => map.invalidateSize(), 120);
 
   const acquireCurrentLocation = async () => {
@@ -184,7 +189,9 @@ export function renderReportFormView(container) {
       if (locationMarker) locationMarker.setLatLng([coords.lat, coords.lon]);
       else locationMarker = L.marker([coords.lat, coords.lon], { keyboard: false, draggable: false }).addTo(map);
       const address = await reverseGeocode(coords.lat, coords.lon);
-      addressLabel.textContent = "Current device location: " + address;
+      addressLabel.textContent = address;
+      container.querySelector("#report-address-status").innerHTML = icon("check-circle", 15) + " <span>GPS verified</span>";
+      container.querySelector("#report-address-status").classList.add("is-ready");
       locationBadge.textContent = "GPS location verified";
       locationBadge.className = "badge badge-resolved";
       locationReady = true;
@@ -195,6 +202,8 @@ export function renderReportFormView(container) {
       addressLabel.textContent = error?.code === 1
         ? "Location permission was denied. Allow location access in your browser, then retry."
         : "Unable to get your current GPS location. Check device location and internet, then retry.";
+      container.querySelector("#report-address-status").innerHTML = icon("alert-circle", 15) + " <span>Location needed</span>";
+      container.querySelector("#report-address-status").classList.remove("is-ready");
       locationBadge.textContent = "Location required";
       locationBadge.className = "badge badge-open";
       showToast("Current location is required to submit a report.", "error");
@@ -225,9 +234,9 @@ export function renderReportFormView(container) {
       <div class="camera-page-previews" id="camera-previews"></div>
     </main>
     <footer class="camera-page-footer">
-      <button type="button" class="btn btn-glass" id="camera-stop-btn" disabled>${icon("pause", 17)} <span>Pause</span></button>
-      <button type="button" class="btn btn-primary camera-shutter" id="camera-capture-btn" disabled>${icon("camera", 20)} <span>Capture</span></button>
-      <button type="button" class="btn btn-primary camera-done-btn" id="camera-done-btn" disabled>${icon("check", 17)} <span>Use photos</span></button>
+      <button type="button" class="camera-control-btn camera-pause-btn" id="camera-stop-btn" disabled aria-label="Pause camera">${icon("pause", 18)} <span>Pause</span></button>
+      <button type="button" class="camera-control-btn camera-shutter" id="camera-capture-btn" disabled aria-label="Capture photo">${icon("camera", 21)} <span>Capture</span></button>
+      <button type="button" class="camera-control-btn camera-done-btn" id="camera-done-btn" disabled>${icon("check", 18)} <span>Use photos</span></button>
     </footer>
     <div class="camera-start-backdrop" id="camera-start-dialog" role="presentation">
       <section class="camera-start-dialog" role="dialog" aria-modal="true" aria-labelledby="camera-start-title" aria-describedby="camera-start-description">
@@ -347,11 +356,13 @@ export function renderReportFormView(container) {
     if (!cameraStream) return;
     if (cameraVideo.paused) {
       cameraVideo.play();
-      cameraStopBtn.innerHTML = `${icon("pause", 17)} <span>Pause</span>`;
+      cameraStopBtn.innerHTML = `${icon("pause", 18)} <span>Pause</span>`;
+      cameraStopBtn.setAttribute("aria-label", "Pause camera");
       cameraStatus.textContent = "Live camera resumed.";
     } else {
       cameraVideo.pause();
-      cameraStopBtn.innerHTML = `${icon("play", 17)} <span>Resume</span>`;
+      cameraStopBtn.innerHTML = `${icon("play", 18)} <span>Resume</span>`;
+      cameraStopBtn.setAttribute("aria-label", "Resume camera");
       cameraStatus.textContent = "Camera preview paused. Resume when ready.";
     }
   });
