@@ -228,6 +228,13 @@ export async function openIssueDetail(issue, onRefresh) {
             ? comments.map((c) => {
                 const authorName = c.profiles?.full_name || "Resident";
                 const authorInitials = authorName.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase() || "R";
+                const roleLabels = {
+                  citizen: "Citizen",
+                  staff: "Staff",
+                  department_head: "Department Head",
+                  admin: "Admin",
+                };
+                const authorRole = roleLabels[c.profiles?.role] || "Citizen";
                 const avatar = c.profiles?.avatar_url
                   ? `<img class="comment-avatar-image" src="${escapeHtml(c.profiles.avatar_url)}" alt="" loading="lazy">`
                   : `<span>${escapeHtml(authorInitials)}</span>`;
@@ -238,6 +245,7 @@ export async function openIssueDetail(issue, onRefresh) {
                       <div class="comment-meta">
                         <div class="comment-author">
                           <strong>${escapeHtml(authorName)}</strong>
+                          <span class="comment-role-badge comment-role-${escapeHtml(c.profiles?.role || "citizen")}">${escapeHtml(authorRole)}</span>
                           ${c.is_official ? `<span class="comment-official-badge">Official</span>` : ""}
                         </div>
                         <time datetime="${escapeHtml(c.created_at)}">${formatDate(c.created_at, getLang())}</time>
