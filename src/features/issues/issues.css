@@ -230,3 +230,46 @@
 .category-picker-option[hidden]{display:none}
 .category-picker-empty{padding:18px 4px;color:var(--text-muted);font-size:.84rem;text-align:center}
 @media(max-width:520px){.category-picker-backdrop{padding:10px}.category-picker-window{padding:16px;border-radius:16px;max-height:calc(100dvh - 20px)}.category-picker-grid{grid-template-columns:1fr;gap:8px}.category-picker-option{min-height:54px}}
+
+/* Category picker: compact dialog with a separately scrollable results area.
+   The navbar stays above the backdrop; only the page content behind the dialog is blurred. */
+.category-picker-backdrop {
+    z-index: 1200;
+    padding: 16px;
+}
+.category-picker-window {
+    display: flex;
+    flex-direction: column;
+    width: min(620px, 100%);
+    max-height: min(520px, calc(100dvh - 150px));
+    overflow: hidden;
+    padding: 18px;
+}
+.category-picker-header,
+.category-picker-search {
+    flex: 0 0 auto;
+}
+.category-picker-grid {
+    min-height: 0;
+    max-height: min(330px, 42dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1px 4px 2px 1px;
+    scrollbar-width: thin;
+}
+.category-picker-empty {
+    flex: 0 0 auto;
+}
+@media (max-width: 520px) {
+    .category-picker-backdrop {
+        padding: 12px;
+    }
+    .category-picker-window {
+        width: min(100%, 460px);
+        max-height: min(470px, calc(100dvh - 140px));
+        padding: 15px;
+    }
+    .category-picker-grid {
+        max-height: min(290px, 39dvh);
+    }
+}
