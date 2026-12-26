@@ -44,13 +44,14 @@ export async function fetchIssues({ status = "all", category = "all", search = "
   }));
 }
 
-export async function createIssue({ title, description, category, latitude, longitude, addressText, photoFile, reporterId }) {
+export async function createIssue({ title, description, category, latitude, longitude, addressText, photoFiles = [], reporterId }) {
   const supabase = getSupabaseClient();
-  let beforePhotoUrl = null;
-
-  if (photoFile) {
-    beforePhotoUrl = await uploadIssuePhoto(photoFile, "before");
+  if (!Array.isArray(photoFiles) || photoFiles.length < 1 || photoFiles.length > 2) {
+    throw new Error("A report must include 1 or 2 live camera photos.");
   }
+  const uploadedPhotos = await Promise.all(photoFiles.map((file, index) => uploadIssuePhoto(file, index === 0 ? "before" : "before/extra")));
+  const beforePhotoUrl = uploadedPhotos[0];
+  const additionalPhotoUrl = uploadedPhotos[1] || null;
 
   const { data, error } = await supabase
     .from("issues")
@@ -61,6 +62,7 @@ export async function createIssue({ title, description, category, latitude, long
       latitude,
       longitude,
       before_photo_url: beforePhotoUrl,
+      additional_photo_url: additionalPhotoUrl,
       reporter_id: reporterId,
       status: "open",
     })
