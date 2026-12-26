@@ -77,7 +77,7 @@ export function renderReportFormView(container) {
             </div>
             <button type="button" class="btn btn-primary report-open-camera" id="camera-open-page-btn">Open live camera</button>
             <div class="report-camera-previews" id="camera-previews" aria-live="polite"></div>
-            <p class="report-camera-status" id="camera-status" role="status">Camera permission is required. At least 1 photo is mandatory.</p>
+            <p class="report-camera-status" id="camera-status" role="status">Camera access is required to capture current issue photos.</p>
           </div>
 
           <button type="submit" class="btn btn-primary" id="rep-submit-btn" style="width:100%;">
@@ -207,7 +207,7 @@ export function renderReportFormView(container) {
   cameraPage.hidden = true;
   cameraPage.innerHTML = `
     <header class="camera-page-header">
-      <button type="button" class="camera-page-back" id="camera-page-back" aria-label="Close camera">←</button>
+      <button type="button" class="camera-page-back" id="camera-page-back" aria-label="Close camera">${icon("arrow-left", 19)}</button>
       <div><strong>Capture issue photos</strong><small>Live camera · 1–2 photos required</small></div>
       <span class="camera-page-count" id="camera-page-count">0 / 2</span>
     </header>
@@ -221,11 +221,19 @@ export function renderReportFormView(container) {
       <div class="camera-page-previews" id="camera-previews"></div>
     </main>
     <footer class="camera-page-footer">
-      <button type="button" class="btn btn-glass" id="camera-stop-btn" disabled>Pause camera</button>
-      <button type="button" class="btn btn-primary camera-shutter" id="camera-capture-btn" disabled><span></span> Capture</button>
-      <button type="button" class="btn btn-glass" id="camera-start-btn">Start camera</button>
-      <button type="button" class="btn btn-primary camera-done-btn" id="camera-done-btn" disabled>Use photos</button>
-    </footer>`;
+      <button type="button" class="btn btn-glass" id="camera-stop-btn" disabled>${icon("pause", 17)} <span>Pause</span></button>
+      <button type="button" class="btn btn-primary camera-shutter" id="camera-capture-btn" disabled>${icon("camera", 20)} <span>Capture</span></button>
+      <button type="button" class="btn btn-primary camera-done-btn" id="camera-done-btn" disabled>${icon("check", 17)} <span>Use photos</span></button>
+    </footer>
+    <div class="camera-start-backdrop" id="camera-start-dialog" role="presentation">
+      <section class="camera-start-dialog" role="dialog" aria-modal="true" aria-labelledby="camera-start-title" aria-describedby="camera-start-description">
+        <div class="camera-start-icon">${icon("camera", 30)}</div>
+        <h2 id="camera-start-title">Ready to capture?</h2>
+        <p id="camera-start-description">CivicFix needs access to your camera to take a current photo of the issue. You can capture 1 or 2 photos.</p>
+        <button type="button" class="btn btn-primary camera-start-confirm" id="camera-start-btn">${icon("camera", 18)} <span>Start camera</span></button>
+        <button type="button" class="camera-start-cancel" id="camera-start-cancel">Not now</button>
+      </section>
+    </div>`;
   document.body.appendChild(cameraPage);
   const cameraVideo = cameraPage.querySelector("#report-camera");
   const cameraPlaceholder = cameraPage.querySelector("#camera-placeholder");
@@ -236,6 +244,8 @@ export function renderReportFormView(container) {
   const photoCountBadge = container.querySelector("#photo-count-badge");
   const cameraPageCount = cameraPage.querySelector("#camera-page-count");
   const cameraDoneBtn = cameraPage.querySelector("#camera-done-btn");
+  const cameraStartDialog = cameraPage.querySelector("#camera-start-dialog");
+  const cameraStartCancel = cameraPage.querySelector("#camera-start-cancel");
   const cameraOpenBtn = container.querySelector("#camera-open-page-btn");
   const photoPreviews = cameraPage.querySelector("#camera-previews");
   const stopCamera = () => {
@@ -264,7 +274,7 @@ export function renderReportFormView(container) {
     }
     submitButton.disabled = !locationReady || photoFiles.length < 1;
     cameraDoneBtn.disabled = photoFiles.length < 1;
-    cameraDoneBtn.textContent = photoFiles.length ? `Use ${photoFiles.length} photo${photoFiles.length > 1 ? "s" : ""}` : "Capture at least 1";
+    cameraDoneBtn.innerHTML = `${icon("check", 17)} <span>Use ${photoFiles.length || ""} photo${photoFiles.length === 1 ? "" : "s"}</span>`;
   };
   const startCamera = async () => {
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -284,6 +294,8 @@ export function renderReportFormView(container) {
       cameraPlaceholder.hidden = true;
       cameraCaptureBtn.disabled = false;
       cameraStopBtn.disabled = false;
+      cameraStopBtn.querySelector("span").textContent = "Pause";
+      cameraStartDialog.hidden = true;
       cameraStatus.textContent = "Live camera is ready. Capture a current photo.";
     } catch (error) {
       cameraStream = null;
@@ -327,7 +339,19 @@ export function renderReportFormView(container) {
     }, "image/jpeg", 0.88);
   });
   cameraStartBtn?.addEventListener("click", startCamera);
-  cameraStopBtn?.addEventListener("click", stopCamera);
+  cameraStartCancel?.addEventListener("click", closeCameraPage);
+  cameraStopBtn?.addEventListener("click", () => {
+    if (!cameraStream) return;
+    if (cameraVideo.paused) {
+      cameraVideo.play();
+      cameraStopBtn.innerHTML = `${icon("pause", 17)} <span>Pause</span>`;
+      cameraStatus.textContent = "Live camera resumed.";
+    } else {
+      cameraVideo.pause();
+      cameraStopBtn.innerHTML = `${icon("play", 17)} <span>Resume</span>`;
+      cameraStatus.textContent = "Camera preview paused. Resume when ready.";
+    }
+  });
   const closeCameraPage = () => {
     stopCamera();
     cameraPage.hidden = true;
@@ -336,8 +360,9 @@ export function renderReportFormView(container) {
   };
   cameraOpenBtn?.addEventListener("click", async () => {
     cameraPage.hidden = false;
+    cameraStartDialog.hidden = false;
     document.body.style.overflow = "hidden";
-    await startCamera();
+    cameraStartBtn.focus();
   });
   cameraPage.querySelector("#camera-page-back")?.addEventListener("click", closeCameraPage);
   cameraDoneBtn?.addEventListener("click", closeCameraPage);
