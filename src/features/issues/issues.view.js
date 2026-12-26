@@ -225,15 +225,28 @@ export async function openIssueDetail(issue, onRefresh) {
         try {
           const comments = await fetchComments(issue.id);
           listEl.innerHTML = comments.length
-            ? comments.map((c) => `
-                <div class="glass-card" style="padding:10px 12px; font-size:0.88rem;">
-                  <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted); margin-bottom:3px;">
-                    <strong>${escapeHtml(c.profiles?.full_name || "Resident")} ${c.is_official ? "(Official)" : ""}</strong>
-                    <span>${formatDate(c.created_at, getLang())}</span>
-                  </div>
-                  <p>${escapeHtml(c.body)}</p>
-                </div>
-              `).join("")
+            ? comments.map((c) => {
+                const authorName = c.profiles?.full_name || "Resident";
+                const authorInitials = authorName.trim().split(/\\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase() || "R";
+                const avatar = c.profiles?.avatar_url
+                  ? `<img class="comment-avatar-image" src="${escapeHtml(c.profiles.avatar_url)}" alt="" loading="lazy">`
+                  : `<span>${escapeHtml(authorInitials)}</span>`;
+                return `
+                  <article class="glass-card comment-item">
+                    <div class="comment-avatar">${avatar}</div>
+                    <div class="comment-content">
+                      <div class="comment-meta">
+                        <div class="comment-author">
+                          <strong>${escapeHtml(authorName)}</strong>
+                          ${c.is_official ? `<span class="comment-official-badge">Official</span>` : ""}
+                        </div>
+                        <time datetime="${escapeHtml(c.created_at)}">${formatDate(c.created_at, getLang())}</time>
+                      </div>
+                      <p class="comment-body">${escapeHtml(c.body)}</p>
+                    </div>
+                  </article>
+                `;
+              }).join("")
             : `<p style="font-size:0.84rem; color:var(--text-muted);">No comments yet.</p>`;
         } catch {
           listEl.innerHTML = "";
