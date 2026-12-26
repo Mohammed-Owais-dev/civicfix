@@ -331,3 +331,23 @@
     }
     .category-picker-grid { max-height: min(290px, 39dvh); }
 }
+
+
+/* Mandatory live-camera capture on the report form */
+.report-camera-field{display:flex;flex-direction:column;gap:10px}
+.report-camera-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.report-camera-help{margin:3px 0 0;color:var(--text-muted);font-size:.78rem;line-height:1.45}
+.report-required{color:#dc5252}
+.report-camera-frame{position:relative;display:grid;place-items:center;min-height:210px;overflow:hidden;border:1px solid var(--glass-border);border-radius:var(--radius-md);background:rgba(10,16,28,.88)}
+.report-camera-frame video{display:block;width:100%;max-height:360px;aspect-ratio:16/9;object-fit:cover}
+.report-camera-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.84rem}
+.report-camera-placeholder[hidden]{display:none}
+.report-camera-actions{display:flex;flex-wrap:wrap;gap:8px}
+.report-camera-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:1 1 130px}
+.report-camera-actions .btn:disabled{opacity:.48;cursor:not-allowed}
+.report-camera-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.report-camera-preview{position:relative;overflow:hidden;border:1px solid var(--glass-border);border-radius:12px;background:var(--glass-bg)}
+.report-camera-preview img{display:block;width:100%;height:125px;object-fit:cover}
+.report-camera-preview span{display:block;padding:7px 10px;font-size:.76rem;font-weight:700}
+.report-camera-preview button{position:absolute;top:7px;right:7px;width:28px;height:28px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:1.15rem;cursor:pointer}
+.report-camera-status{margin:0;color:var(--text-muted);font-size:.78rem;line-height:1.4}
