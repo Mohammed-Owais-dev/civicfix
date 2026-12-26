@@ -182,7 +182,7 @@ export async function openIssueDetail(issue, onRefresh) {
               ? `
             <form id="comment-form" style="display:flex; gap:8px;">
               <input class="glass-input" id="comment-input" required placeholder="Add an update..." />
-              <button class="btn btn-primary" type="submit" style="padding:0 18px;">Send</button>
+              <button class="btn btn-primary" type="submit" aria-label="Send comment" title="Send comment">${icon("send", 18)}</button>
             </form>
           `
               : `<p style="font-size:0.84rem; color:var(--text-muted);">Sign in to upvote or comment.</p>`
