@@ -191,3 +191,11 @@
 .comment-official-badge{padding:2px 7px;border:1px solid rgba(37,99,235,.2);border-radius:999px;background:rgba(37,99,235,.09);color:var(--color-primary);font-size:.65rem;font-weight:700}
 .comment-body{margin:0;color:var(--text-main);font-size:.86rem;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
 @media(max-width:480px){.comment-item{gap:9px;padding:10px}.comment-avatar{width:34px;height:34px;flex-basis:34px}.comment-meta{align-items:flex-start;flex-direction:column;gap:2px}}
+
+
+/* Compact account-role labels beside commenter names */
+.comment-role-badge{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid var(--glass-border-subtle);border-radius:999px;background:var(--glass-bg);color:var(--text-muted);font-size:.66rem;font-weight:700;line-height:1.2;white-space:nowrap}
+.comment-role-citizen{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.2);color:#0f9f72}
+.comment-role-staff{background:rgba(14,165,233,.09);border-color:rgba(14,165,233,.22);color:#0284c7}
+.comment-role-department_head{background:rgba(139,92,246,.09);border-color:rgba(139,92,246,.22);color:#8b5cf6}
+.comment-role-admin{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.24);color:#b7791f}
