@@ -293,3 +293,41 @@
         max-height: min(290px, 39dvh);
     }
 }
+
+/* Final category-dialog layering: viewport-fixed overlay, centred panel, full-page blur. */
+.category-picker-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 20000 !important;
+    display: grid;
+    place-items: center;
+    width: 100vw;
+    height: 100dvh;
+    box-sizing: border-box;
+    padding: 16px;
+    overflow: hidden;
+    background: rgba(13, 20, 35, .38);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    backdrop-filter: blur(16px) saturate(145%);
+}
+.category-picker-backdrop[hidden] { display: none !important; }
+.category-picker-window {
+    position: relative;
+    width: min(620px, 100%);
+    max-height: min(520px, calc(100dvh - 32px));
+    margin: auto;
+    overflow: hidden;
+}
+.category-picker-grid {
+    max-height: min(330px, 42dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+@media (max-width: 520px) {
+    .category-picker-backdrop { padding: 12px; }
+    .category-picker-window {
+        width: 100%;
+        max-height: min(470px, calc(100dvh - 24px));
+    }
+    .category-picker-grid { max-height: min(290px, 39dvh); }
+}
