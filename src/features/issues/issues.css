@@ -351,3 +351,23 @@
 .report-camera-preview span{display:block;padding:7px 10px;font-size:.76rem;font-weight:700}
 .report-camera-preview button{position:absolute;top:7px;right:7px;width:28px;height:28px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:1.15rem;cursor:pointer}
 .report-camera-status{margin:0;color:var(--text-muted);font-size:.78rem;line-height:1.4}
+
+
+/* Full-screen live camera capture page with mobile-first controls */
+.camera-capture-page{position:fixed;inset:0;z-index:30000;display:flex;flex-direction:column;min-height:100dvh;background:var(--bg-main,#0b1220);color:var(--text-main);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.camera-capture-page[hidden]{display:none!important}
+.camera-page-header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--glass-border);background:var(--glass-bg-elevated);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.camera-page-header>div{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}.camera-page-header strong{font-size:.96rem}.camera-page-header small{color:var(--text-muted);font-size:.73rem}
+.camera-page-back{width:40px;height:40px;border:1px solid var(--glass-border);border-radius:50%;background:var(--glass-bg);color:var(--text-main);font-size:1.35rem}
+.camera-page-count{padding:7px 11px;border-radius:999px;background:var(--color-primary-soft);color:var(--color-primary);font-size:.8rem;font-weight:800;font-variant-numeric:tabular-nums}
+.camera-page-main{display:flex;flex:1;flex-direction:column;justify-content:center;gap:14px;width:min(100%,900px);margin:0 auto;padding:16px;min-height:0}
+.camera-page-viewfinder{position:relative;display:grid;place-items:center;width:100%;overflow:hidden;border:1px solid var(--glass-border);border-radius:22px;background:#05080e;aspect-ratio:4/3;max-height:62dvh;box-shadow:0 18px 55px rgba(0,0,0,.24)}
+.camera-page-viewfinder video{width:100%;height:100%;object-fit:cover}.camera-page-viewfinder .report-camera-placeholder{display:grid;place-items:center;padding:20px;text-align:center;color:#fff}
+.camera-live-indicator{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:999px;background:rgba(0,0,0,.58);color:white;font-size:.68rem;font-weight:800;letter-spacing:.08em}.camera-live-indicator i{width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444}
+.camera-page-status{margin:0;color:var(--text-muted);font-size:.82rem;text-align:center;line-height:1.4}
+.camera-page-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px;width:100%;margin:0 auto}.camera-page-previews .report-camera-preview img{height:90px}
+.camera-page-footer{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--glass-border);background:var(--glass-bg-elevated);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.camera-page-footer .btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.camera-shutter{min-width:128px;border-radius:999px!important}.camera-shutter>span{width:15px;height:15px;border:2px solid currentColor;border-radius:50%;box-shadow:inset 0 0 0 3px transparent}.camera-done-btn{display:none}
+.report-open-camera{width:100%;min-height:48px;justify-content:center}
+@media(max-width:600px){.camera-page-main{justify-content:flex-start;padding:12px;gap:12px}.camera-page-viewfinder{aspect-ratio:3/4;max-height:calc(100dvh - 250px);border-radius:18px}.camera-page-footer{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:7px;padding:12px 10px calc(12px + env(safe-area-inset-bottom))}.camera-page-footer .btn{min-width:0;padding:10px 7px;font-size:.76rem}.camera-shutter{min-width:0}.camera-done-btn{display:inline-flex;grid-column:1/-1;width:100%}.camera-page-previews{max-width:none}.camera-page-previews .report-camera-preview img{height:76px}}
+@media(min-width:601px){.camera-page-footer{padding-bottom:20px}}
