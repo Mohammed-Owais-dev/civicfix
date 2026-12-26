@@ -236,7 +236,6 @@ export function renderReportFormView(container) {
     <footer class="camera-page-footer">
       <button type="button" class="camera-control-btn camera-pause-btn" id="camera-stop-btn" disabled aria-label="Pause camera" title="Pause camera">${icon("pause", 21)}</button>
       <button type="button" class="camera-control-btn camera-shutter" id="camera-capture-btn" disabled aria-label="Capture photo" title="Capture photo">${icon("camera", 24)}</button>
-      <button type="button" class="camera-control-btn camera-exit-btn" id="camera-page-exit" aria-label="Return to report form" title="Return to report form">${icon("check", 21)}</button>
     </footer>
     <div class="camera-start-backdrop" id="camera-start-dialog" role="presentation">
       <section class="camera-start-dialog" role="dialog" aria-modal="true" aria-labelledby="camera-start-title" aria-describedby="camera-start-description">
@@ -453,7 +452,6 @@ export function renderReportFormView(container) {
     cameraStartBtn.focus();
   });
   cameraPage.querySelector("#camera-page-back")?.addEventListener("click", closeCameraPage);
-  cameraPage.querySelector("#camera-page-exit")?.addEventListener("click", closeCameraPage);
   updatePhotoState();
 
   container.querySelector("#report-form")?.addEventListener("submit", async (e) => {
