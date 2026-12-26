@@ -267,4 +267,3 @@ export function renderNavbar(
     onLogout?.();
   });
 }
-.profile-avatar-btn{overflow:hidden;padding:0}.profile-avatar-image,.profile-dd-avatar-image{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}.profile-dd-avatar{overflow:hidden}
