@@ -11,6 +11,25 @@ import { escapeHtml } from "../../utils/validators.js";
 import { formatDate } from "../../utils/formatters.js";
 import { isInternalRole } from "../../utils/permissions.js";
 
+export function renderIssueSkeletonCards(count = 6) {
+  return Array.from({ length: count }, () => `
+    <article class="glass-card skeleton-issue-card" aria-hidden="true">
+      <div class="skeleton-issue-top">
+        <span class="skeleton-block skeleton-pill"></span>
+        <span class="skeleton-block skeleton-pill skeleton-pill-short"></span>
+      </div>
+      <div class="skeleton-block skeleton-issue-image"></div>
+      <div class="skeleton-block skeleton-line skeleton-line-title"></div>
+      <div class="skeleton-block skeleton-line skeleton-line-copy"></div>
+      <div class="skeleton-block skeleton-line skeleton-line-copy skeleton-line-copy-short"></div>
+      <div class="skeleton-issue-bottom">
+        <span class="skeleton-block skeleton-line skeleton-line-meta"></span>
+        <span class="skeleton-block skeleton-line skeleton-line-meta skeleton-line-count"></span>
+      </div>
+    </article>
+  `).join("");
+}
+
 export async function renderIssuesFeedView(container) {
   const { filters } = getState();
 
@@ -116,9 +135,7 @@ export async function renderIssuesFeedView(container) {
   container.querySelector("#filter-status")?.addEventListener("change", (e) => updateFilter({ status: e.target.value }));
 
   const grid = container.querySelector("#issues-grid");
-  grid.innerHTML = Array(3)
-    .fill('<div class="glass-card" style="height:260px; opacity:0.55;"></div>')
-    .join("");
+  grid.innerHTML = renderIssueSkeletonCards(6);
     
   await loadAndRender();
 }
