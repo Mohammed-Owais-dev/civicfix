@@ -22,6 +22,12 @@ export async function renderUsersView(container) {
   `;
 
   async function loadUsers() {
+    const slot = container.querySelector("#users-table-slot");
+    slot.innerHTML = `
+      <div class="skeleton-table" aria-hidden="true">
+        <div class="skeleton-table-head"><span></span><span></span><span></span></div>
+        ${Array.from({ length: 5 }, () => '<div class="skeleton-table-row"><span></span><span></span><span></span></div>').join("")}
+      </div>`;
     const { data: users } = await supabase
       .from("profiles")
       .select("id, full_name, email, role, created_at")
