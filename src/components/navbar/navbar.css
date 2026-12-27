@@ -1193,3 +1193,62 @@
     -webkit-appearance: none;
   }
 }
+
+
+/* Final language-selector sizing and mobile icon-only presentation. */
+@media (min-width: 769px) {
+  .top-navbar .nav-actions select#nav-lang.nav-lang-select {
+    flex: 0 0 205px !important;
+    width: 205px !important;
+    min-width: 205px !important;
+    max-width: 205px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav-language-control {
+    position: relative;
+    width: 36px;
+    min-width: 36px;
+    max-width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+  }
+
+  .nav-language-control .nav-language-icon {
+    display: block;
+    visibility: visible;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .nav-language-control select#nav-lang.nav-lang-select {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    margin: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50%;
+    background: transparent !important;
+    color: transparent !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    opacity: 0 !important;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  .nav-language-control select#nav-lang.nav-lang-select option {
+    color: #111827;
+    font-size: 14px;
+    line-height: normal;
+  }
+}
