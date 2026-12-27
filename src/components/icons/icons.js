@@ -32,6 +32,9 @@ export const ICONS = {
   play: (s) => base(`<path d="m7 4 13 8-13 8z"/>`, s),
   x: (s) => base(`<path d="m18 6-12 12"/><path d="m6 6 12 12"/>`, s),
   "trash-2": (s) => base(`<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/>`, s),
+  bell: (s) => base(`<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>`, s),
+  activity: (s) => base(`<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>`, s),
+  "chevron-down": (s) => base(`<path d="m6 9 6 6 6-6"/>`, s),
 };
 
 export function icon(name, size = 18) {
