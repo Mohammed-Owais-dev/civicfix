@@ -1,5 +1,6 @@
 import { getState, setState } from "./store.js";
 import { ROLES } from "../config/constants.js";
+import { showToast } from "../components/toast/toast.js";
 
 const routes = new Map();
 let linkListenerBound = false;
@@ -14,15 +15,20 @@ export function navigate(path, push = true) {
   const { allowedRoles } = routes.get(target);
   const { user } = getState();
 
-  // Role-based guard: redirect unauthorized users
+  // Protect private routes, including direct URL entry and browser history navigation.
   if (allowedRoles && (!user || !allowedRoles.includes(user.role))) {
-    const fallback = user && user.role !== ROLES.CITIZEN ? "/dashboard" : "/login";
+    const needsLogin = !user;
+    const fallback = needsLogin ? "/login" : (user.role !== ROLES.CITIZEN ? "/dashboard" : "/");
     const safeFallback = routes.get(fallback) ? fallback : "/";
-    if (push && window.location.pathname !== safeFallback) {
-      history.pushState({}, "", safeFallback);
+    if (window.location.pathname !== safeFallback) {
+      history.replaceState({}, "", safeFallback);
     }
     setState({ route: safeFallback });
     routes.get(safeFallback)?.handler();
+    showToast(
+      needsLogin ? "Please sign in to access this page." : "You don't have permission to access that page.",
+      "error"
+    );
     return;
   }
 
