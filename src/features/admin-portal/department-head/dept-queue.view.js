@@ -27,7 +27,7 @@ export async function renderDeptQueueView(container) {
   async function load() {
     const slot = container.querySelector("#dept-table-slot");
     slot.innerHTML = `
-      <div class="skeleton-table" aria-hidden="true">
+      <div class="skeleton-table" style="--skeleton-columns:4" aria-hidden="true">
         <div class="skeleton-table-head"><span></span><span></span><span></span><span></span></div>
         ${Array.from({ length: 5 }, () => '<div class="skeleton-table-row"><span></span><span></span><span></span><span></span></div>').join("")}
       </div>`;
