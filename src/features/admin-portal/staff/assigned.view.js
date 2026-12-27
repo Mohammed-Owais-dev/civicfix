@@ -25,9 +25,13 @@ export async function renderStaffQueueView(container) {
   `;
 
   async function load() {
-    const issues = await fetchIssues({ assignedStaffId: user.id });
     const list = container.querySelector("#staff-list");
-
+    list.innerHTML = `
+      <div class="skeleton-table" aria-hidden="true">
+        <div class="skeleton-table-head"><span></span><span></span><span></span><span></span><span></span></div>
+        ${Array.from({ length: 5 }, () => '<div class="skeleton-table-row"><span></span><span></span><span></span><span></span><span></span></div>').join("")}
+      </div>`;
+    const issues = await fetchIssues({ assignedStaffId: user.id });
     if (!issues.length) {
       list.innerHTML = `<p style="padding:20px; text-align:center; color:var(--text-muted);">No tickets assigned to you right now.</p>`;
       return;
