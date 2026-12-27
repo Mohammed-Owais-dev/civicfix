@@ -1146,3 +1146,50 @@
 }
 .nav-notifications-icon:active { transform: scale(.94); }
 .nav-notifications-icon svg { display: block; flex: 0 0 auto; }
+
+
+/* Mobile language selector becomes a compact globe icon; native select remains accessible. */
+.nav-language-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.nav-language-icon {
+  display: none;
+  pointer-events: none;
+}
+@media (max-width: 768px) {
+  .nav-language-control {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    background: var(--glass-bg-elevated);
+    color: var(--text-main);
+    overflow: hidden;
+  }
+  .nav-language-icon {
+    display: block;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    z-index: 1;
+  }
+  .nav-language-control .nav-lang-select {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    padding: 0 !important;
+    opacity: 0;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+}
