@@ -12,9 +12,10 @@ function renderMobileDock(user = null) {
   const isStaffOrAdmin = ["staff", "dept_head", "admin"].includes(user?.role);
   const links = [
     { path: "/", label: "Home", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>' },
+    { path: "/explore-map", label: "Explore", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg>' },
     { path: "/report", label: "Report", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8m-4-4h8"/></svg>' },
-    ...(user ? [{ path: "/my-reports", label: "My Reports", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>' }] : []),
-    ...(isStaffOrAdmin ? [{ path: "/dashboard", label: "Workspace", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>' }] : []),
+    { path: "/notifications", label: "Updates", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>' },
+    { path: "/community-impact", label: "Impact", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/></svg>' },
   ];
 
   dock.innerHTML = links.map(({ path, label, icon }) => {
@@ -46,8 +47,12 @@ export function renderNavbar(
   const currentPath = window.location.pathname || "/";
   const desktopLinks = [
     { path: "/", label: "Home" },
-    { path: "/report", label: "Report an Issue" },
+    { path: "/report", label: "Report" },
     ...(user ? [{ path: "/my-reports", label: "My Reports" }] : []),
+    { path: "/explore-map", label: "Explore Map" },
+    { path: "/notifications", label: "Notifications" },
+    { path: "/community-impact", label: "Impact" },
+    { path: "/help", label: "Help" },
     ...(isStaffOrAdmin ? [{ path: "/dashboard", label: "Workspace" }] : []),
   ];
 
@@ -122,6 +127,16 @@ export function renderNavbar(
               <a href="/profile" class="profile-dd-item" role="menuitem" data-link>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
                 <span>Profile</span>
+              </a>
+
+              <a href="/notifications" class="profile-dd-item" role="menuitem" data-link>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                <span>Notifications</span>
+              </a>
+
+              <a href="/help" class="profile-dd-item" role="menuitem" data-link>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                <span>Help & Support</span>
               </a>
 
               <a href="/my-reports" class="profile-dd-item" role="menuitem" data-link>
