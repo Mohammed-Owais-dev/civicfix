@@ -75,7 +75,7 @@ export function renderNavbar(
           <option value="te" ${lang === "te" ? "selected" : ""}>తెలుగు</option>
           <option value="hi" ${lang === "hi" ? "selected" : ""}>हिन्दी</option>
         </select>
-        <a href="/notifications" class="nav-notifications-icon\${currentPath === "/notifications" ? " active" : ""}" data-link\${currentPath === "/notifications" ? ' aria-current="page"' : ""} aria-label="Notifications" title="Notifications">
+        <a href="/notifications" class="nav-notifications-icon${currentPath === "/notifications" ? " active" : ""}" data-link${currentPath === "/notifications" ? ' aria-current="page"' : ""} aria-label="Notifications" title="Notifications">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
         </a>
 
