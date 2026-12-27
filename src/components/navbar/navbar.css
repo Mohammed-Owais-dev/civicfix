@@ -1148,175 +1148,83 @@
 .nav-notifications-icon svg { display: block; flex: 0 0 auto; }
 
 
-/* Mobile language selector becomes a compact globe icon; native select remains accessible. */
-.nav-language-control {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-}
-.nav-language-icon {
-  display: none;
-  pointer-events: none;
-}
+/* Canonical mobile language selector.
+   The globe and native select are side-by-side; the select is never an invisible overlay. */
 @media (max-width: 768px) {
-  .nav-language-control {
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
-    border: 1px solid var(--glass-border);
-    border-radius: 50%;
-    background: var(--glass-bg-elevated);
-    color: var(--text-main);
-    overflow: hidden;
-  }
-  .nav-language-icon {
-    display: block;
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    z-index: 1;
-  }
-  .nav-language-control .nav-lang-select {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    height: 100% !important;
-    padding: 0 !important;
-    opacity: 0;
-    cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-  }
-}
-
-
-/* Final language-selector sizing and mobile icon-only presentation. */
-@media (min-width: 769px) {
-  .top-navbar .nav-actions select#nav-lang.nav-lang-select {
-    flex: 0 0 205px !important;
-    width: 205px !important;
-    min-width: 205px !important;
-    max-width: 205px !important;
-  }
-}
-
-@media (max-width: 768px) {
-  .nav-language-control {
-    position: relative;
-    width: 36px;
-    min-width: 36px;
-    max-width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
-  }
-
-  .nav-language-control .nav-language-icon {
-    display: block;
-    visibility: visible;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .nav-language-control select#nav-lang.nav-lang-select {
-    display: block !important;
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    box-sizing: border-box;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: 100% !important;
-    margin: 0;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 50%;
-    background: transparent !important;
-    color: transparent !important;
-    font-size: 0 !important;
-    line-height: 0 !important;
-    opacity: 0 !important;
-    appearance: none;
-    -webkit-appearance: none;
-    cursor: pointer;
-  }
-
-  .nav-language-control select#nav-lang.nav-lang-select option {
-    color: #111827;
-    font-size: 14px;
-    line-height: normal;
-  }
-}
-
-
-/* Mobile language selector: visible globe + wider readable language field. */
-@media (max-width: 768px) {
-  .top-navbar .nav-actions {
-    gap: 5px;
+  .top-navbar {
+    gap: 6px;
   }
 
   .top-navbar .nav-brand {
     gap: 5px;
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
-  .nav-language-control {
-    display: flex !important;
-    position: relative;
-    flex: 0 0 128px !important;
-    width: 128px !important;
-    min-width: 128px !important;
-    max-width: 128px !important;
-    height: 36px !important;
-    box-sizing: border-box;
-    justify-content: flex-start !important;
+  .top-navbar .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .top-navbar .nav-language-control {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex: 0 0 128px;
+    width: 128px;
+    min-width: 128px;
+    max-width: 128px;
+    height: 36px;
     gap: 6px;
     padding: 0 8px;
-    overflow: visible !important;
+    overflow: visible;
+    box-sizing: border-box;
     border: 1px solid var(--glass-border);
-    border-radius: 12px;
+    border-radius: 11px;
     background: var(--glass-bg-elevated);
     color: var(--text-main);
   }
 
-  .nav-language-control .nav-language-icon {
-    position: static !important;
-    display: block !important;
-    flex: 0 0 17px;
-    width: 17px;
-    height: 17px;
-    margin: 0 !important;
-    z-index: auto;
+  .top-navbar .nav-language-control .nav-language-icon {
+    position: static;
+    display: block;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    pointer-events: none;
   }
 
-  .nav-language-control select#nav-lang.nav-lang-select {
-    display: block !important;
-    position: static !important;
-    flex: 1 1 auto !important;
-    width: 91px !important;
-    min-width: 0 !important;
-    max-width: 91px !important;
-    height: 32px !important;
-    margin: 0 !important;
-    padding: 0 13px 0 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    color: var(--text-main) !important;
-    font-size: 12px !important;
-    line-height: normal !important;
+  .top-navbar .nav-language-control select#nav-lang.nav-lang-select {
+    display: block;
+    position: static;
+    flex: 1 1 0;
+    width: 94px;
+    min-width: 0;
+    max-width: 94px;
+    height: 32px;
+    margin: 0;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    outline-offset: 2px;
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 12px;
     font-weight: 600;
-    opacity: 1 !important;
-    appearance: auto !important;
-    -webkit-appearance: menulist !important;
+    line-height: normal;
+    opacity: 1;
+    appearance: auto;
+    -webkit-appearance: menulist;
+    white-space: nowrap;
     text-overflow: clip;
   }
 
-  .nav-language-control select#nav-lang.nav-lang-select option {
+  .top-navbar .nav-language-control select#nav-lang.nav-lang-select option {
     color: #111827;
     background: #fff;
     font-size: 14px;
@@ -1324,17 +1232,21 @@
 }
 
 @media (max-width: 380px) {
-  .nav-language-control {
-    flex-basis: 112px !important;
-    width: 112px !important;
-    min-width: 112px !important;
-    max-width: 112px !important;
+  .top-navbar .nav-language-control {
+    flex-basis: 116px;
+    width: 116px;
+    min-width: 116px;
+    max-width: 116px;
     padding: 0 7px;
     gap: 5px;
   }
-  .nav-language-control select#nav-lang.nav-lang-select {
-    width: 76px !important;
-    max-width: 76px !important;
-    font-size: 11px !important;
+
+  .top-navbar .nav-language-control select#nav-lang.nav-lang-select {
+    max-width: 82px;
+    font-size: 11px;
+  }
+
+  .top-navbar .nav-actions {
+    gap: 4px;
   }
 }
