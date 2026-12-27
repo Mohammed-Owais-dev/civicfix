@@ -9,6 +9,7 @@ import { showToast } from "../../components/toast/toast.js";
 
 const labels = { open:"Open", verified:"Verified", in_progress:"In progress", resolved:"Resolved", rejected:"Closed" };
 const colors = { open:"#ef4444", verified:"#3b82f6", in_progress:"#f59e0b", resolved:"#10b981", rejected:"#64748b" };
+let activeNotificationChannel = null;
 const fmt = value => new Intl.NumberFormat().format(Number(value) || 0);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 function header(kicker,title,description,ico) {
@@ -102,7 +103,8 @@ export async function renderNotificationsView(container) {
   };
   try {
     await load();
-    supabase.channel("civicfix-notifications-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},payload=>{items.unshift(payload.new);items=items.slice(0,100);draw();}).subscribe();
+    if(activeNotificationChannel) await supabase.removeChannel(activeNotificationChannel);
+    activeNotificationChannel=supabase.channel("civicfix-notifications-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},payload=>{items.unshift(payload.new);items=items.slice(0,100);draw();}).subscribe();
   } catch(error){errorBox(container,error);}
 }
 
