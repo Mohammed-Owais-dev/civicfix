@@ -1252,3 +1252,80 @@
     line-height: normal;
   }
 }
+
+
+/* Mobile language selector: keep the globe beside the language label, not on top of it. */
+@media (max-width: 768px) {
+  .nav-language-control {
+    display: flex !important;
+    position: relative;
+    flex: 0 0 116px !important;
+    width: 116px !important;
+    min-width: 116px !important;
+    max-width: 116px !important;
+    height: 36px !important;
+    box-sizing: border-box;
+    justify-content: flex-start !important;
+    gap: 6px;
+    padding: 0 9px;
+    overflow: visible !important;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: var(--glass-bg-elevated);
+    color: var(--text-main);
+  }
+
+  .nav-language-control .nav-language-icon {
+    position: static !important;
+    display: block !important;
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+    margin: 0 !important;
+    z-index: auto;
+  }
+
+  .nav-language-control select#nav-lang.nav-lang-select {
+    display: block !important;
+    position: static !important;
+    flex: 1 1 auto !important;
+    width: 76px !important;
+    min-width: 0 !important;
+    max-width: 76px !important;
+    height: 32px !important;
+    margin: 0 !important;
+    padding: 0 12px 0 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--text-main) !important;
+    font-size: 11px !important;
+    line-height: normal !important;
+    font-weight: 600;
+    opacity: 1 !important;
+    appearance: auto !important;
+    -webkit-appearance: menulist !important;
+    text-overflow: ellipsis;
+  }
+
+  .nav-language-control select#nav-lang.nav-lang-select option {
+    color: #111827;
+    background: #fff;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav-language-control {
+    flex-basis: 104px !important;
+    width: 104px !important;
+    min-width: 104px !important;
+    max-width: 104px !important;
+    padding: 0 7px;
+    gap: 5px;
+  }
+  .nav-language-control select#nav-lang.nav-lang-select {
+    max-width: 66px !important;
+    font-size: 10px !important;
+  }
+}
