@@ -1109,3 +1109,16 @@
 #navbar-root .top-navbar {
     z-index: 20001 !important;
 }
+
+/* Community navigation keeps the full desktop set compact before the mobile dock takes over. */
+@media (min-width:769px) and (max-width:1120px) {
+  .nav-links { gap: 2px; }
+  .nav-link { padding: 8px 8px; font-size: .78rem; }
+  .brand-text { font-size: .98rem; }
+}
+@media (max-width:768px) {
+  .mobile-dock-root { gap: 2px; }
+  .dock-btn { flex: 1 1 0; min-width: 0; padding: 6px 3px; }
+  .dock-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .dock-btn span { font-size: .65rem; white-space: nowrap; }
+}
