@@ -758,3 +758,82 @@
   .report-camera-title-row { align-items: flex-start; }
   .report-camera-title-row #photo-count-badge { margin-top: 1px; }
 }
+
+
+/* CivicFix skeleton loading system — theme-aware frosted surfaces. */
+.skeleton-block {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  background: linear-gradient(100deg, var(--glass-bg-elevated) 20%, var(--glass-border-subtle) 38%, var(--glass-bg-elevated) 56%);
+  background-size: 220% 100%;
+  animation: civicfix-skeleton-shimmer 1.45s ease-in-out infinite;
+}
+@keyframes civicfix-skeleton-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -120% 0; }
+}
+.skeleton-issue-card {
+  min-width: 0;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.skeleton-issue-top, .skeleton-issue-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.skeleton-pill { width: 92px; height: 25px; border-radius: 999px; }
+.skeleton-pill-short { width: 72px; }
+.skeleton-issue-image {
+  width: 100%;
+  height: 150px;
+  margin: 13px 0;
+  border-radius: 13px;
+}
+.skeleton-line { height: 10px; border-radius: 7px; }
+.skeleton-line-title { width: 72%; height: 16px; margin: 5px 0 12px; }
+.skeleton-line-copy { width: 96%; height: 9px; margin: 8px 0; }
+.skeleton-line-copy-short { width: 64%; margin-bottom: 16px; }
+.skeleton-line-meta { width: 88px; height: 9px; }
+.skeleton-line-count { width: 42px; }
+.skeleton-issue-bottom { padding-top: 12px; border-top: 1px solid var(--glass-border-subtle); }
+.skeleton-table { width: 100%; padding: 4px 0; }
+.skeleton-table-head, .skeleton-table-row {
+  display: grid;
+  grid-template-columns: repeat(var(--skeleton-columns, 5), minmax(0, 1fr));
+  align-items: center;
+  gap: 16px;
+  min-height: 54px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--glass-border-subtle);
+}
+.skeleton-table-head { min-height: 42px; }
+.skeleton-table-head span, .skeleton-table-row span {
+  display: block;
+  height: 11px;
+  max-width: 100%;
+  border-radius: 7px;
+  background: linear-gradient(100deg, var(--glass-bg-elevated) 20%, var(--glass-border-subtle) 38%, var(--glass-bg-elevated) 56%);
+  background-size: 220% 100%;
+  animation: civicfix-skeleton-shimmer 1.45s ease-in-out infinite;
+}
+.skeleton-table-row span:nth-child(2) { max-width: 78%; }
+.skeleton-table-row span:nth-child(3) { max-width: 62%; }
+.skeleton-kpi-card { min-height: 112px; justify-content: center; gap: 16px; }
+.skeleton-kpi-card .skeleton-line-meta { width: 46%; }
+.skeleton-kpi-value { width: 34%; height: 28px; border-radius: 8px; }
+@media (max-width: 700px) {
+  .skeleton-issue-card { padding: 12px; }
+  .skeleton-issue-image { height: 138px; }
+  .skeleton-table-head, .skeleton-table-row { gap: 9px; padding-inline: 9px; min-height: 48px; }
+  .skeleton-table-head span, .skeleton-table-row span { height: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block, .skeleton-table-head span, .skeleton-table-row span { animation: none; }
+}
