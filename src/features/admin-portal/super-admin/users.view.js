@@ -33,7 +33,6 @@ export async function renderUsersView(container) {
       .select("id, full_name, email, role, created_at")
       .order("created_at", { ascending: false });
 
-    const slot = container.querySelector("#users-table-slot");
     slot.innerHTML = `
       <table class="dash-table">
         <thead>
