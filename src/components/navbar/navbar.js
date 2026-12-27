@@ -15,7 +15,7 @@ function renderMobileDock(user = null) {
     { path: "/explore-map", label: "Explore", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg>' },
     { path: "/report", label: "Report", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8m-4-4h8"/></svg>' },
     ...(user ? [{ path: "/my-reports", label: "My Reports", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>' }] : []),
-    { path: "/help", label: "Help", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.7 1.5c-.9 1.1-2.2 1.4-2.2 3"/><path d="M12 17h.01"/></svg>' },
+    { path: "/community-impact", label: "Impact", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/></svg>' },
   ];
 
   dock.innerHTML = links.map(({ path, label, icon }) => {
@@ -71,6 +71,7 @@ export function renderNavbar(
       </nav>
 
       <div class="nav-actions">
+        <a href="/notifications" class="nav-mobile-notifications" data-link aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></a>
         <select id="nav-lang" class="nav-lang-select" aria-label="Language">
           <option value="en" ${lang === "en" ? "selected" : ""}>English</option>
           <option value="te" ${lang === "te" ? "selected" : ""}>తెలుగు</option>
