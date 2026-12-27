@@ -10,6 +10,7 @@ import { renderAuthView } from "../features/auth/auth.view.js";
 import { renderIssuesFeedView } from "../features/issues/issues.view.js";
 import { renderReportFormView } from "../features/issues/report-form.view.js";
 import { renderMyReportsView } from "../features/citizen-portal/my-reports.view.js";
+import { renderExploreMapView, renderNotificationsView, renderCommunityImpactView, renderHelpSupportView } from "../features/community/community.view.js";
 import { renderStaffQueueView } from "../features/admin-portal/staff/assigned.view.js";
 import { renderDeptQueueView } from "../features/admin-portal/department-head/dept-queue.view.js";
 import { renderAnalyticsView } from "../features/admin-portal/super-admin/analytics.view.js";
@@ -118,6 +119,26 @@ async function bootstrap() {
   registerRoute("/report", () => {
     refreshChrome();
     renderReportFormView(mainEl());
+  });
+
+  registerRoute("/explore-map", () => {
+    refreshChrome();
+    renderExploreMapView(mainEl());
+  });
+
+  registerRoute("/notifications", () => {
+    refreshChrome();
+    renderNotificationsView(mainEl());
+  });
+
+  registerRoute("/community-impact", () => {
+    refreshChrome();
+    renderCommunityImpactView(mainEl());
+  });
+
+  registerRoute("/help", () => {
+    refreshChrome();
+    renderHelpSupportView(mainEl());
   });
 
   registerRoute("/login", () => {
