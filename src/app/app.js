@@ -119,7 +119,7 @@ async function bootstrap() {
   registerRoute("/report", () => {
     refreshChrome();
     renderReportFormView(mainEl());
-  });
+  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
 
   registerRoute("/explore-map", () => {
     refreshChrome();
@@ -129,7 +129,7 @@ async function bootstrap() {
   registerRoute("/notifications", () => {
     refreshChrome();
     renderNotificationsView(mainEl());
-  });
+  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
 
   registerRoute("/community-impact", () => {
     refreshChrome();
@@ -183,18 +183,18 @@ async function bootstrap() {
   }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
 
   document.addEventListener("civicfix:refresh-chrome", refreshChrome);
+
+  // Restore the Supabase session before routing so signed-in users are not
+  // incorrectly redirected to login when opening a private URL directly.
+  try {
+    const profile = await fetchCurrentProfile();
+    if (profile) setState({ user: profile });
+  } catch {
+    // Continue as a signed-out visitor if session restoration fails.
+  }
+
   refreshChrome();
   initRouter();
-
-  // 2. Restore Supabase session in the background without blocking first paint
-  fetchCurrentProfile()
-    .then((profile) => {
-      if (profile) {
-        setState({ user: profile });
-        refreshChrome();
-      }
-    })
-    .catch(() => { });
 }
 
 bootstrap();
