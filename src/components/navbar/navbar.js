@@ -71,7 +71,7 @@ export function renderNavbar(
 
       <div class="nav-actions">
         <div class="nav-language-control">
-          <svg class="nav-language-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <svg class="nav-language-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M9 3v2m5 0c-.5 4-3.5 7.5-8 9"/><path d="M5 9c1.2 2.2 3.2 4 5.5 5M14 21l4-10 4 10m-6.5-3h5"/></svg>
           <select id="nav-lang" class="nav-lang-select" aria-label="Choose language" title="Choose language">
             <option value="en" ${lang === "en" ? "selected" : ""}>English</option>
             <option value="te" ${lang === "te" ? "selected" : ""}>తెలుగు</option>
