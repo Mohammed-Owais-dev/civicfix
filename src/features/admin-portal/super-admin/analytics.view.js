@@ -1,6 +1,10 @@
 import { fetchIssues } from "../../issues/issues.api.js";
 
 export async function renderAnalyticsView(container) {
+  container.innerHTML = `
+    <div class="kpi-grid skeleton-kpi-grid" aria-hidden="true">
+      ${Array.from({ length: 4 }, () => '<div class="glass-card kpi-card skeleton-kpi-card"><span class="skeleton-block skeleton-line skeleton-line-meta"></span><span class="skeleton-block skeleton-line skeleton-kpi-value"></span></div>').join("")}
+    </div>`;
   const issues = await fetchIssues();
   const total = issues.length;
   const open = issues.filter((i) => i.status === "open").length;
