@@ -3,7 +3,7 @@ import { t } from "../../services/i18n.service.js";
 import { getState } from "../../app/store.js";
 import { navigate } from "../../app/router.js";
 import { fetchIssues } from "../issues/issues.api.js";
-import { renderIssueCardHtml, openIssueDetail } from "../issues/issues.view.js";
+import { renderIssueCardHtml, renderIssueSkeletonCards, openIssueDetail } from "../issues/issues.view.js";
 import { icon } from "../../components/icons/icons.js";
 
 export async function renderMyReportsView(container) {
@@ -27,6 +27,7 @@ export async function renderMyReportsView(container) {
   `;
 
   container.querySelector("#new-report-cta")?.addEventListener("click", () => navigate("/report"));
+  container.querySelector("#my-reports-grid").innerHTML = renderIssueSkeletonCards(6);
 
   const load = async () => {
     const issues = await fetchIssues({ reporterId: user.id });
