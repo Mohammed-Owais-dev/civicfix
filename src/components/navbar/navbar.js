@@ -50,7 +50,6 @@ export function renderNavbar(
     { path: "/report", label: "Report" },
     ...(user ? [{ path: "/my-reports", label: "My Reports" }] : []),
     { path: "/explore-map", label: "Explore Map" },
-    { path: "/notifications", label: "Notifications" },
     { path: "/community-impact", label: "Impact" },
     { path: "/help", label: "Help" },
     ...(isStaffOrAdmin ? [{ path: "/dashboard", label: "Workspace" }] : []),
@@ -71,12 +70,14 @@ export function renderNavbar(
       </nav>
 
       <div class="nav-actions">
-        <a href="/notifications" class="nav-mobile-notifications" data-link aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></a>
         <select id="nav-lang" class="nav-lang-select" aria-label="Language">
           <option value="en" ${lang === "en" ? "selected" : ""}>English</option>
           <option value="te" ${lang === "te" ? "selected" : ""}>తెలుగు</option>
           <option value="hi" ${lang === "hi" ? "selected" : ""}>हिन्दी</option>
         </select>
+        <a href="/notifications" class="nav-notifications-icon\${currentPath === "/notifications" ? " active" : ""}" data-link\${currentPath === "/notifications" ? ' aria-current="page"' : ""} aria-label="Notifications" title="Notifications">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+        </a>
 
         <button id="nav-theme" class="icon-btn" type="button" aria-label="Toggle theme">
           ${
