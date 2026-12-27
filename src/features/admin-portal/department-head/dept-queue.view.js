@@ -25,14 +25,18 @@ export async function renderDeptQueueView(container) {
   `;
 
   async function load() {
+    const slot = container.querySelector("#dept-table-slot");
+    slot.innerHTML = `
+      <div class="skeleton-table" aria-hidden="true">
+        <div class="skeleton-table-head"><span></span><span></span><span></span><span></span></div>
+        ${Array.from({ length: 5 }, () => '<div class="skeleton-table-row"><span></span><span></span><span></span><span></span></div>').join("")}
+      </div>`;
     const [issues, { data: staffRows }] = await Promise.all([
       fetchIssues({ departmentId: user.department_id || null }),
       supabase.from("profiles").select("id, full_name").eq("role", "staff"),
     ]);
 
     const staffList = staffRows || [];
-    const slot = container.querySelector("#dept-table-slot");
-
     if (!issues.length) {
       slot.innerHTML = `<p style="padding:20px; text-align:center; color:var(--text-muted);">No issues in this queue.</p>`;
       return;
