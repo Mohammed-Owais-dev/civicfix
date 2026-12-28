@@ -74,7 +74,15 @@ export function renderAuthView(container, onAuthSuccess, initialMode = "signup")
             </form>
           ` : forgotPasswordStep ? `
             <form id="forgot-password-form" class="auth-form">
-              <p>Enter the email address linked to your account. We will send you a password reset link.</p>
+              <div class="auth-info-panel" role="note">
+                <span class="auth-info-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+                </span>
+                <div class="auth-info-copy">
+                  <strong>Password reset instructions</strong>
+                  <p>Enter the email address linked to your account. We’ll send you a secure password reset link.</p>
+                </div>
+              </div>
               <div class="auth-field">
                 <label for="forgot-email">Email address</label>
                 <input class="glass-input" id="forgot-email" type="email" required autocomplete="email" placeholder="name@example.com" value="${pendingEmail}" />
