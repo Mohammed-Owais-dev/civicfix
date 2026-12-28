@@ -186,7 +186,7 @@ async function renderDashboard() {
           <button class="admin-nav-item" data-tab="users">People</button>
           <button class="admin-nav-item" data-tab="departments">Departments</button>
           <button class="admin-nav-item" data-tab="activity">Activity</button>
-          <button class="admin-nav-item" data-tab="notifications">Notifications</button>
+          <button class="admin-nav-item" data-tab="notifications">Messaging</button>
         </div>
       </nav>
       <div id="admin-tab-content" class="admin-content-stage"></div>
