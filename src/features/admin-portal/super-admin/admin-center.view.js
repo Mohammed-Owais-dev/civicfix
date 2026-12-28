@@ -4,6 +4,10 @@ import { showToast } from "../../../components/toast/toast.js";
 
 const formatDate = (value) => value ? new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—";
 const safe = (value) => escapeHtml(value == null || value === "" ? "—" : String(value));
+const departmentSkeleton = () => '<div class="admin-data-grid admin-skeleton-grid" aria-hidden="true">' + Array.from({ length: 6 }, () => '<article class="admin-info-card admin-skeleton-card"><span class="admin-skeleton-block admin-skeleton-mark"></span><span class="admin-skeleton-block admin-skeleton-line admin-skeleton-short"></span><span class="admin-skeleton-block admin-skeleton-line admin-skeleton-title"></span><span class="admin-skeleton-block admin-skeleton-line admin-skeleton-medium"></span><span class="admin-skeleton-block admin-skeleton-line admin-skeleton-wide"></span></article>').join("") + '</div>';
+const timelineSkeleton = () => '<div class="admin-timeline admin-skeleton-list" aria-hidden="true">' + Array.from({ length: 5 }, () => '<div class="admin-skeleton-row"><span class="admin-skeleton-block admin-skeleton-avatar"></span><span class="admin-skeleton-copy"><span class="admin-skeleton-block admin-skeleton-line admin-skeleton-medium"></span><span class="admin-skeleton-block admin-skeleton-line admin-skeleton-wide"></span></span><span class="admin-skeleton-block admin-skeleton-line admin-skeleton-date"></span></div>').join("") + '</div>';
+const inboxSkeleton = () => '<div class="admin-notification-list admin-skeleton-list" aria-hidden="true">' + Array.from({ length: 4 }, () => '<div class="admin-skeleton-row"><span class="admin-skeleton-block admin-skeleton-dot"></span><span class="admin-skeleton-copy"><span class="admin-skeleton-block admin-skeleton-line admin-skeleton-medium"></span><span class="admin-skeleton-block admin-skeleton-line admin-skeleton-wide"></span><span class="admin-skeleton-block admin-skeleton-line admin-skeleton-short"></span></span></div>').join("") + '</div>';
+
 
 export async function renderAdminCenterView(container, section) {
   const supabase = getSupabaseClient();
@@ -13,7 +17,7 @@ export async function renderAdminCenterView(container, section) {
 }
 
 async function renderDepartments(container, supabase) {
-  container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">ORGANISATION</span><h2>Departments</h2><p>Department directory and team allocation.</p></div></div><div class="admin-data-grid" id="admin-departments-grid"><div class="admin-loading-surface">Loading departments…</div></div>';
+  container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">ORGANISATION</span><h2>Departments</h2><p>Department directory and team allocation.</p></div></div><div id="admin-departments-grid">' + departmentSkeleton() + '</div>';
   const [deptResult, peopleResult] = await Promise.all([
     supabase.from("departments").select("id,name,category_key,created_at").order("name"),
     supabase.from("profiles").select("id,department_id,role")
@@ -34,7 +38,7 @@ async function renderDepartments(container, supabase) {
 }
 
 async function renderActivity(container, supabase) {
-  container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">RECENT RECORDS</span><h2>Activity overview</h2><p>Recent account registrations and civic reports visible to the admin account.</p></div></div><div class="admin-timeline" id="admin-activity-list"><div class="admin-loading-surface">Loading recent records…</div></div><p class="admin-footnote">This is a recent-records view, not a complete audit trail. Login events and every administrative action require a dedicated server-side audit log.</p>';
+  container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">RECENT RECORDS</span><h2>Activity overview</h2><p>Recent account registrations and civic reports visible to the admin account.</p></div></div><div id="admin-activity-list">' + timelineSkeleton() + '</div><p class="admin-footnote">This is a recent-records view, not a complete audit trail. Login events and every administrative action require a dedicated server-side audit log.</p>';
   const [profilesResult, issuesResult] = await Promise.all([
     supabase.from("profiles").select("id,full_name,email,role,created_at").order("created_at", { ascending: false }).limit(12),
     supabase.from("issues").select("id,title,status,created_at").order("created_at", { ascending: false }).limit(12)
@@ -52,7 +56,7 @@ async function renderActivity(container, supabase) {
 }
 
 async function renderNotifications(container, supabase) {
-  container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">MESSAGING CENTRE</span><h2>Messages & notifications</h2><p>Send a direct message or an announcement to a selected group.</p></div></div>' +
+  container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">MESSAGING CENTRE</span><h2>Messaging centre</h2><p>Send a direct message or an announcement to a selected group.</p></div></div>' +
     '<form class="admin-message-composer" id="admin-message-form">' +
     '<h3>Compose a message</h3><p>Choose a group, or select multiple individual users.</p>' +
     '<div class="admin-message-grid">' +
@@ -63,7 +67,7 @@ async function renderNotifications(container, supabase) {
     '<div class="admin-message-field full"><label for="admin-message-body">Message</label><textarea id="admin-message-body" maxlength="1500" required placeholder="Write your message or announcement…"></textarea></div></div>' +
     '<div class="admin-message-actions"><span class="admin-message-hint">Delivered to recipients as in-app notifications.</span><button class="btn btn-primary admin-message-send" id="admin-message-send" type="submit">Send message</button></div></form>' +
     '<div class="admin-notice-card"><span class="admin-notice-symbol">✉</span><div><strong>Admin messaging</strong><p>Group messages are delivered individually to each matching account.</p></div></div>' +
-    '<h3 class="admin-notifications-heading">Your notification inbox</h3><div class="admin-notification-list" id="admin-notification-list"><div class="admin-loading-surface">Loading notifications…</div></div>' +
+    '<h3 class="admin-notifications-heading">Admin inbox</h3><div id="admin-notification-list">' + inboxSkeleton() + '</div>' +
     '<div class="admin-recipient-modal" id="admin-recipient-modal" hidden><div class="admin-recipient-backdrop" data-recipient-close></div><section class="admin-recipient-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-recipient-title">' +
     '<div class="admin-recipient-dialog-head"><div><span class="admin-eyebrow">RECIPIENTS</span><h3 id="admin-recipient-title">Choose users</h3><p>Search by name or email and select multiple people.</p></div><button type="button" class="admin-recipient-close" aria-label="Close" data-recipient-close>×</button></div>' +
     '<label class="admin-recipient-search"><span>⌕</span><input id="admin-recipient-search" type="search" placeholder="Search name or email…" autocomplete="off" /></label>' +
