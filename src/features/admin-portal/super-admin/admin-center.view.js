@@ -103,7 +103,6 @@ async function renderNotifications(container, supabase) {
     supabase.from("admin_messages").select("id,title,message,audience,created_at,updated_at").order("created_at", { ascending: false }).limit(100)
   ]);
   inboxResult = inbox;
-  const sentResult = arguments; // replaced below
   users = usersResult.data || [];
   if (usersResult.error) {
     console.error("CivicFix recipient lookup failed:", usersResult.error);
