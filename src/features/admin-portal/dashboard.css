@@ -899,3 +899,100 @@
  #admin-sent-list .admin-sent-actions [data-edit]{width:100%}
  #admin-sent-list .admin-readers-panel,#admin-sent-list .admin-inline-edit{margin:12px}
 }
+
+
+/* Departments directory — balanced desktop grid and consistent card rhythm */
+#admin-departments-grid.admin-departments-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));
+  align-items:stretch;
+  gap:18px;
+  width:100%;
+  margin-top:4px;
+}
+#admin-departments-grid .admin-department-card{
+  display:flex;
+  flex-direction:column;
+  min-height:218px;
+  height:100%;
+  padding:22px;
+  border-radius:20px;
+  overflow:hidden;
+}
+#admin-departments-grid .admin-info-card-top{
+  align-items:center;
+  gap:12px;
+  margin-bottom:20px;
+}
+#admin-departments-grid .admin-dept-mark{
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  border:1px solid var(--glass-border);
+  border-radius:14px;
+}
+#admin-departments-grid .admin-count-chip{
+  white-space:nowrap;
+  padding:6px 10px;
+}
+#admin-departments-grid .admin-department-card h3{
+  margin:0 0 6px;
+  font-size:1.08rem;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+#admin-departments-grid .admin-department-card>p{
+  min-height:20px;
+  margin:0;
+  color:var(--text-muted);
+  font-size:.78rem;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+#admin-departments-grid .admin-card-metrics{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-top:auto;
+  padding-top:19px;
+}
+#admin-departments-grid .admin-card-metrics>span{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  padding:11px 12px;
+  border:1px solid var(--glass-border);
+  border-radius:13px;
+  background:var(--glass-bg-elevated);
+  color:var(--text-muted);
+  font-size:.74rem;
+}
+#admin-departments-grid .admin-card-metrics strong{
+  color:var(--text-main);
+  font-size:1rem;
+  font-variant-numeric:tabular-nums;
+}
+@media(min-width:1450px){
+  #admin-departments-grid.admin-departments-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+}
+@media(min-width:761px) and (max-width:1100px){
+  #admin-departments-grid.admin-departments-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
+@media(max-width:760px){
+  #admin-departments-grid.admin-departments-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #admin-departments-grid .admin-department-card{min-height:190px;padding:14px;border-radius:16px}
+  #admin-departments-grid .admin-info-card-top{align-items:flex-start;flex-wrap:wrap;margin-bottom:15px}
+  #admin-departments-grid .admin-card-metrics{gap:7px;padding-top:15px}
+  #admin-departments-grid .admin-card-metrics>span{justify-content:center;gap:5px;padding:9px 6px;font-size:.68rem}
+}
+@media(max-width:430px){
+  #admin-departments-grid.admin-departments-grid{grid-template-columns:minmax(0,1fr)}
+  #admin-departments-grid .admin-department-card{min-height:178px;padding:16px}
+  #admin-departments-grid .admin-info-card-top{align-items:center;flex-wrap:nowrap}
+  #admin-departments-grid .admin-card-metrics>span{justify-content:flex-start;padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #admin-departments-grid .admin-department-card{transition:none}
+  #admin-departments-grid .admin-department-card:hover{transform:none}
+}
