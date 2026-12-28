@@ -52,7 +52,7 @@ export async function renderExploreMapView(container) {
       container.querySelector(".community-loading-wrap")?.remove();
       if(!mapRef){const first=all.find(i=>Number.isFinite(Number(i.latitude))&&Number.isFinite(Number(i.longitude)));mapRef=createMapInstance("explore-map",first?[Number(first.latitude),Number(first.longitude)]:[16.5,80.64],7);}
       draw();requestAnimationFrame(()=>mapRef.map.invalidateSize({pan:false}));
-    } catch(error){container.querySelector(".community-loading-wrap")?.remove();errorBox(container,error);showToast(error.message||"Could not load reports","error");}
+    } catch(error){container.querySelector(".community-loading-wrap")?.remove();container.querySelector(".community-page")?.classList.remove("is-loading");errorBox(container,error);showToast(error.message||"Could not load reports","error");}
   };
   ["#explore-search","#explore-category","#explore-status"].forEach(sel=>container.querySelector(sel).addEventListener(sel==="#explore-search"?"input":"change",draw));
   container.querySelector("#explore-fit").addEventListener("click",()=>{if(shown.length)fitMapToIssues(mapRef?.map,shown);});
@@ -81,7 +81,7 @@ export async function renderCommunityImpactView(container) {
     issues.forEach(issue=>{const name=issue.departments?.name||"Unassigned";const item=depts.get(name)||{total:0,resolved:0};item.total++;if(issue.status==="resolved")item.resolved++;depts.set(name,item);});
     const rows=[...depts.entries()].sort((a,b)=>b[1].total-a[1].total);
     container.querySelector("#impact-departments").innerHTML=rows.length?rows.map(([name,d])=>'<div class="community-bar-row"><div><span>'+esc(name)+'</span><strong>'+d.resolved+' / '+d.total+' resolved</strong></div><div class="community-bar"><i style="width:'+(d.total?Math.round(d.resolved/d.total*100):0)+'%;--bar:var(--color-success)"></i></div></div>').join(""):'<p class="community-muted">Department progress will appear when reports are assigned.</p>';
-  } catch(error){container.querySelector(".community-loading-wrap")?.remove();errorBox(container,error);}
+  } catch(error){container.querySelector(".community-loading-wrap")?.remove();container.querySelector(".community-page")?.classList.remove("is-loading");errorBox(container,error);}
 }
 
 export async function renderNotificationsView(container) {
@@ -135,5 +135,5 @@ export function renderHelpSupportView(container) {
     '<div class="community-help-cards"><a class="glass-panel" href="/report" data-link><span>'+icon("camera",21)+'</span><strong>Report an issue</strong><small>Start a new civic report</small></a><a class="glass-panel" href="/my-reports" data-link><span>'+icon("clipboard",21)+'</span><strong>Track reports</strong><small>Check your submissions</small></a><a class="glass-panel" href="/notifications" data-link><span>'+icon("bell",21)+'</span><strong>Notifications</strong><small>See important updates</small></a><a class="glass-panel" href="/community-impact" data-link><span>'+icon("dashboard",21)+'</span><strong>Community Impact</strong><small>Explore community progress</small></a></div>'+
     '<section class="glass-panel community-section"><div class="community-panel-head"><div><h2>Frequently asked questions</h2><p>Tap a question to see the answer.</p></div></div><div class="community-faq-list">'+faqs.map((f,i)=>'<details '+(i===0?'open':'')+'><summary>'+esc(f[0])+'<span>'+icon("chevron-down",17)+'</span></summary><p>'+esc(f[1])+'</p></details>').join("")+'</div></section>'+
     '<div class="glass-panel community-support-note"><span>'+icon("info",19)+'</span><div><strong>Need personal assistance?</strong><p>Contact your local CivicFix administrator through your department or organization. A public support email or phone number has not been configured yet.</p></div></div></section>';
-  }, 220);
+  }, 480);
 }
