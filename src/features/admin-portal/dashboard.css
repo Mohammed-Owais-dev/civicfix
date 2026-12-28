@@ -456,3 +456,249 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-recipient-option { transition: none; }
 }
+
+
+/* Mobile-first Admin Control Centre interaction pass */
+.admin-workspace {
+  width: 100%;
+  max-width: 1180px;
+  min-width: 0;
+}
+.admin-workspace *,
+.admin-workspace *::before,
+.admin-workspace *::after {
+  min-width: 0;
+}
+.admin-content-stage {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .admin-workspace {
+    padding: 4px 12px 28px;
+  }
+  .admin-workspace-head {
+    margin: 4px 0 15px;
+    gap: 10px;
+  }
+  .admin-heading-copy h1 {
+    font-size: clamp(1.55rem, 7vw, 2rem);
+    line-height: 1.12;
+  }
+  .admin-heading-copy p {
+    max-width: 100%;
+    font-size: .82rem;
+  }
+  .admin-live-pill {
+    min-height: 34px;
+    padding: 7px 10px;
+  }
+  .admin-nav-shell {
+    top: 68px;
+    z-index: 40;
+    margin: 0 -2px 15px;
+    padding: 5px;
+    border-radius: 15px;
+  }
+  .admin-nav-scroll {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    grid-template-rows: 1fr;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1px;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-nav-item {
+    min-height: 43px;
+    min-width: 76px;
+    padding: 10px 14px;
+    scroll-snap-align: center;
+    font-size: .8rem;
+    touch-action: manipulation;
+  }
+  .admin-section-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    margin: 6px 0 13px;
+  }
+  .admin-section-intro h2 {
+    font-size: 1.2rem;
+  }
+  .admin-section-intro p {
+    font-size: .8rem;
+    line-height: 1.45;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 13px;
+  }
+  .kpi-card {
+    min-height: 100px;
+    padding: 13px;
+    gap: 5px;
+  }
+  .kpi-value {
+    font-size: clamp(1.35rem, 6vw, 1.75rem);
+    overflow-wrap: anywhere;
+  }
+  .kpi-label {
+    font-size: .72rem;
+    line-height: 1.35;
+  }
+  .dash-table-wrap {
+    width: 100%;
+    padding: 10px;
+    border-radius: 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dash-table {
+    min-width: 560px;
+    font-size: .78rem;
+  }
+  .dash-table th,
+  .dash-table td {
+    padding: 10px 8px;
+    white-space: nowrap;
+  }
+  .admin-data-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .admin-info-card {
+    padding: 13px;
+    border-radius: 16px;
+  }
+  .admin-card-metrics {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .admin-timeline {
+    padding: 4px 12px;
+    border-radius: 16px;
+  }
+  .admin-timeline-item {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: start;
+    gap: 9px;
+    padding: 13px 0;
+  }
+  .admin-timeline-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .admin-timeline-item time {
+    grid-column: 2;
+    width: auto;
+    margin: -3px 0 0;
+    white-space: normal;
+  }
+  .admin-notification-list {
+    padding: 4px 12px;
+    border-radius: 16px;
+  }
+  .admin-notification-row {
+    gap: 10px;
+    padding: 13px 0;
+  }
+  .admin-message-composer {
+    padding: 14px;
+    border-radius: 17px;
+  }
+  .admin-message-composer > p {
+    line-height: 1.45;
+  }
+  .admin-message-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .admin-message-field.full {
+    grid-column: auto;
+  }
+  .admin-message-field input,
+  .admin-message-field select,
+  .admin-message-field textarea {
+    min-height: 45px;
+    padding: 12px;
+    font-size: 16px;
+  }
+  .admin-message-field textarea {
+    min-height: 135px;
+  }
+  .admin-message-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .admin-message-send {
+    width: 100%;
+    min-height: 46px;
+  }
+  .admin-recipient-picker-summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #admin-open-recipient-picker {
+    width: 100%;
+    min-height: 43px;
+  }
+  .admin-recipient-chips {
+    max-height: 100px;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 430px) {
+  .admin-workspace {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+  .admin-data-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-info-card {
+    padding: 15px;
+  }
+  .admin-nav-shell {
+    top: 64px;
+    margin-bottom: 12px;
+  }
+  .admin-nav-item {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: .77rem;
+  }
+  .kpi-card {
+    min-height: 92px;
+    padding: 11px;
+  }
+  .admin-notification-row p,
+  .admin-timeline-copy p {
+    font-size: .76rem;
+    line-height: 1.45;
+  }
+  .admin-recipient-dialog {
+    width: 100%;
+    max-height: calc(100dvh - 16px);
+  }
+}
+@media (max-width: 360px) {
+  .kpi-grid {
+    gap: 7px;
+  }
+  .kpi-card {
+    padding: 9px;
+  }
+  .admin-nav-item {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
