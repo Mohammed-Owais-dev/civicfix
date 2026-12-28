@@ -17,7 +17,7 @@ export async function renderAdminCenterView(container, section) {
 }
 
 async function renderDepartments(container, supabase) {
-  container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">ORGANISATION</span><h2>Departments</h2><p>Department directory and team allocation.</p></div></div><div id="admin-departments-grid">' + departmentSkeleton() + '</div>';
+  container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">ORGANISATION</span><h2>Departments</h2><p>Department directory and team allocation.</p></div></div><div id="admin-departments-grid" class="admin-data-grid admin-departments-grid">' + departmentSkeleton() + '</div>';
   const [deptResult, peopleResult] = await Promise.all([
     supabase.from("departments").select("id,name,category_key,created_at").order("name"),
     supabase.from("profiles").select("id,department_id,role")
@@ -33,7 +33,7 @@ async function renderDepartments(container, supabase) {
     const members = people.filter((p) => p.department_id === d.id);
     const heads = members.filter((p) => p.role === "department_head").length;
     const staff = members.filter((p) => p.role === "staff").length;
-    return '<article class="admin-info-card"><div class="admin-info-card-top"><span class="admin-dept-mark">▦</span><span class="admin-count-chip">' + members.length + ' members</span></div><h3>' + safe(d.name) + '</h3><p>' + safe(d.category_key || "General department") + '</p><div class="admin-card-metrics"><span><strong>' + heads + '</strong> Heads</span><span><strong>' + staff + '</strong> Staff</span></div></article>';
+    return '<article class="admin-info-card admin-department-card"><div class="admin-info-card-top"><span class="admin-dept-mark">▦</span><span class="admin-count-chip">' + members.length + ' members</span></div><h3>' + safe(d.name) + '</h3><p>' + safe(d.category_key || "General department") + '</p><div class="admin-card-metrics"><span><strong>' + heads + '</strong> Heads</span><span><strong>' + staff + '</strong> Staff</span></div></article>';
   }).join("") : '<div class="admin-empty-state">No departments are available yet.</div>';
 }
 
