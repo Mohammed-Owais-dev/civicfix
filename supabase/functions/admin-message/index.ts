@@ -33,6 +33,24 @@ serve(async (req) => {
     if (profileError || profile?.role !== "admin") return jsonResponse({ error: "Only administrators can send platform messages." }, 403);
 
     const body = await req.json();
+    const action = String(body.action ?? "send");
+    if (action === "edit") {
+      const messageId = String(body.messageId ?? "");
+      const title = String(body.title ?? "").trim();
+      const message = String(body.message ?? "").trim();
+      if (!messageId || !title || title.length > 100 || !message || message.length > 1500) return jsonResponse({ error: "A valid message, subject and message ID are required." }, 400);
+      const { data: campaign, error: campaignError } = await admin.from("admin_messages").select("id").eq("id", messageId).eq("sender_id", user.id).single();
+      if (campaignError || !campaign) return jsonResponse({ error: "Message not found or not editable." }, 404);
+      const { error: updateCampaignError } = await admin.from("admin_messages").update({ title, message, updated_at: new Date().toISOString() }).eq("id", messageId);
+      if (updateCampaignError) return jsonResponse({ error: "Could not update message: " + updateCampaignError.message }, 500);
+      const { data: recipients } = await admin.from("admin_message_recipients").select("notification_id").eq("message_id", messageId);
+      const ids = (recipients || []).map((row) => row.notification_id).filter(Boolean);
+      if (ids.length) {
+        const { error: notificationError } = await admin.from("notifications").update({ title, message }).in("id", ids);
+        if (notificationError) return jsonResponse({ error: "Message updated, but notification copies could not be updated: " + notificationError.message }, 500);
+      }
+      return jsonResponse({ ok: true, updatedCount: ids.length });
+    }
     const audience = String(body.audience ?? "");
     const title = String(body.title ?? "").trim();
     const message = String(body.message ?? "").trim();
@@ -57,15 +75,18 @@ serve(async (req) => {
     if (recipientError) return jsonResponse({ error: "Could not load recipients: " + recipientError.message }, 500);
     if (!recipients?.length) return jsonResponse({ error: "No matching recipients were found." }, 404);
 
-    const rows = recipients.map((recipient) => ({
-      user_id: recipient.id,
-      type: "admin_message",
-      title,
-      message,
-    }));
-    const { error: insertError } = await admin.from("notifications").insert(rows);
-    if (insertError) return jsonResponse({ error: "Message delivery failed: " + insertError.message }, 500);
-    return jsonResponse({ ok: true, sentCount: rows.length });
+    const { data: campaign, error: campaignError } = await admin.from("admin_messages").insert({ sender_id: user.id, title, message, audience }).select("id").single();
+    if (campaignError || !campaign) return jsonResponse({ error: "Could not create message record: " + (campaignError?.message || "Unknown error") }, 500);
+    const rows = recipients.map((recipient) => ({ user_id: recipient.id, type: "admin_message", title, message }));
+    const { data: notifications, error: insertError } = await admin.from("notifications").insert(rows).select("id,user_id");
+    if (insertError || !notifications) {
+      await admin.from("admin_messages").delete().eq("id", campaign.id);
+      return jsonResponse({ error: "Message delivery failed: " + (insertError?.message || "Unknown error") }, 500);
+    }
+    const trackingRows = notifications.map((notification) => ({ message_id: campaign.id, user_id: notification.user_id, notification_id: notification.id }));
+    const { error: trackingError } = await admin.from("admin_message_recipients").insert(trackingRows);
+    if (trackingError) return jsonResponse({ error: "Message sent, but read tracking could not be recorded: " + trackingError.message }, 500);
+    return jsonResponse({ ok: true, messageId: campaign.id, sentCount: rows.length });
   } catch (error) {
     return jsonResponse({ error: error instanceof Error ? error.message : String(error) }, 400);
   }
