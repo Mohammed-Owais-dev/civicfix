@@ -14,11 +14,11 @@ import { navigate } from "../../app/router.js";
 import { showToast } from "../../components/toast/toast.js";
 import { icon } from "../../components/icons/icons.js";
 
-const GOOGLE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-  <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-.9 2.2-1.9 2.9l3 2.3c1.8-1.6 2.8-4 2.8-6.8 0-.7-.1-1.3-.2-1.9H12z"/>
-  <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3-2.3c-.9.6-2.1 1-3.6 1-2.8 0-5.1-1.9-5.9-4.4H3v2.4C4.6 19.6 8 22 12 22z"/>
-  <path fill="#4A90E2" d="M6.1 13.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9V7.7H3C2.4 9 2 10.5 2 12s.4 3 1 4.3l3.1-2.4z"/>
-  <path fill="#FBBC05" d="M12 5.7c1.5 0 2.8.5 3.8 1.5l2.8-2.8C16.9 2.8 14.7 2 12 2 8 2 4.6 4.4 3 7.7l3.1 2.4C6.9 7.6 9.2 5.7 12 5.7z"/>
+const GOOGLE_SVG = `<svg class="google-brand-icon" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5h6.6c3.9-3.6 6.1-8.8 6.1-14.7z"/>
+  <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.5 16 44 24 44z"/>
+  <path fill="#FBBC05" d="M12.6 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18z"/>
+  <path fill="#EA4335" d="M24 11.8c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16 4 9.2 8.5 5.8 15l6.8 5.2c1.6-4.8 6.1-8.4 11.4-8.4z"/>
 </svg>`;
 
 export function renderAuthView(container, onAuthSuccess, initialMode = "signup") {
@@ -49,7 +49,7 @@ export function renderAuthView(container, onAuthSuccess, initialMode = "signup")
           </div>
 
           ${!otpStep && !passwordStep ? `
-            <button type="button" class="btn btn-glass" id="google-auth-btn" style="width:100%; margin-bottom:14px;">
+            <button type="button" class="btn btn-glass google-auth-btn" id="google-auth-btn" style="width:100%; margin-bottom:14px;">
               ${GOOGLE_SVG}
               <span>Continue with Google</span>
             </button>
