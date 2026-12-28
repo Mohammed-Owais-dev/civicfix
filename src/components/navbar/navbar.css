@@ -1389,3 +1389,76 @@
     max-width: 124px !important;
   }
 }
+
+
+/* Final correction: remove the oversized wrapper around the language dropdown.
+   The select itself is the only visible control. */
+.top-navbar .nav-language-control {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.top-navbar .nav-language-control .nav-language-icon {
+  display: none !important;
+}
+
+.top-navbar .nav-language-control select#nav-lang.nav-lang-select {
+  display: block !important;
+  flex: 0 0 124px !important;
+  width: 124px !important;
+  min-width: 124px !important;
+  max-width: 124px !important;
+  height: 40px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 30px 0 12px !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 12px !important;
+  background: var(--glass-bg-elevated) !important;
+  color: var(--text-main) !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: normal !important;
+  opacity: 1 !important;
+  appearance: auto !important;
+  -webkit-appearance: menulist !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 768px) {
+  .top-navbar .nav-language-control select#nav-lang.nav-lang-select {
+    flex-basis: 112px !important;
+    width: 112px !important;
+    min-width: 112px !important;
+    max-width: 112px !important;
+    height: 36px !important;
+    padding: 0 25px 0 10px !important;
+    border-radius: 10px !important;
+    font-size: 12px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .top-navbar .nav-language-control select#nav-lang.nav-lang-select {
+    flex-basis: 104px !important;
+    width: 104px !important;
+    min-width: 104px !important;
+    max-width: 104px !important;
+    padding-left: 8px !important;
+    font-size: 11px !important;
+  }
+}
