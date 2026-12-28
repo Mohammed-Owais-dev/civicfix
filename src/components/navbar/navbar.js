@@ -1,4 +1,6 @@
+import { getSupabaseClient } from "../../services/supabase.client.js";
 let cleanupDocListeners = null;
+let cleanupNotificationChannel = null;
 
 /**
  * Render the fixed mobile navigation dock.
@@ -34,6 +36,7 @@ export function renderNavbar(
     cleanupDocListeners();
     cleanupDocListeners = null; 
   }
+  if (cleanupNotificationChannel) { cleanupNotificationChannel(); cleanupNotificationChannel = null; }
 
   const initial = (user?.full_name || user?.email || "U").trim().charAt(0).toUpperCase();
   const avatarMarkup = user?.avatar_url
@@ -182,6 +185,54 @@ export function renderNavbar(
       </div>
     </header>
   `;
+
+
+  // Keep the bell badge in sync with unread notifications for this account.
+  const notificationLink = container.querySelector(".nav-notifications-icon");
+  if (notificationLink && user?.id) {
+    const badge = document.createElement("span");
+    badge.className = "nav-notification-badge";
+    badge.hidden = true;
+    badge.setAttribute("aria-hidden", "true");
+    notificationLink.appendChild(badge);
+
+    let disposed = false;
+    const updateUnreadCount = async () => {
+      const { count, error } = await getSupabaseClient()
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .is("read_at", null);
+      if (disposed || !notificationLink.isConnected) return;
+      if (error) {
+        console.warn("Could not load unread notification count:", error);
+        return;
+      }
+      const unread = Number(count || 0);
+      badge.textContent = unread > 99 ? "99+" : String(unread);
+      badge.hidden = unread === 0;
+      badge.setAttribute("aria-hidden", unread === 0 ? "true" : "false");
+      notificationLink.setAttribute("aria-label", unread
+        ? "Notifications, " + unread + " unread"
+        : "Notifications");
+      notificationLink.setAttribute("title", unread
+        ? unread + " unread notification(s)"
+        : "Notifications");
+    };
+
+    updateUnreadCount();
+    const channel = getSupabaseClient()
+      .channel("navbar-notifications-" + user.id)
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "notifications",
+        filter: "user_id=eq." + user.id
+      }, updateUnreadCount)
+      .subscribe();
+    cleanupNotificationChannel = () => {
+      disposed = true;
+      getSupabaseClient().removeChannel(channel);
+    };
+  }
 
   renderMobileDock(user);
 
