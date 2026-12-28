@@ -36,7 +36,7 @@ serve(async (req) => {
     const audience = String(body.audience ?? "");
     const title = String(body.title ?? "").trim();
     const message = String(body.message ?? "").trim();
-    const targetUserId = String(body.targetUserId ?? "").trim();
+    const targetUserIds = Array.isArray(body.targetUserIds) ? [...new Set(body.targetUserIds.map((id: unknown) => String(id).trim()).filter(Boolean))] : [];
     const allowed = ["citizens", "all_users", "department_heads", "staff", "admins", "user"];
     if (!allowed.includes(audience)) return jsonResponse({ error: "Choose a valid recipient group." }, 400);
     if (!title || title.length > 100 || !message || message.length > 1500) {
@@ -49,8 +49,9 @@ serve(async (req) => {
     if (audience === "staff") query = query.eq("role", "staff");
     if (audience === "admins") query = query.eq("role", "admin");
     if (audience === "user") {
-      if (!targetUserId) return jsonResponse({ error: "Select a user." }, 400);
-      query = query.eq("id", targetUserId);
+      if (!targetUserIds.length) return jsonResponse({ error: "Select at least one user." }, 400);
+      if (targetUserIds.length > 500) return jsonResponse({ error: "Select no more than 500 users at once." }, 400);
+      query = query.in("id", targetUserIds);
     }
     const { data: recipients, error: recipientError } = await query.limit(5000);
     if (recipientError) return jsonResponse({ error: "Could not load recipients: " + recipientError.message }, 500);
