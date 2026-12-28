@@ -1258,3 +1258,101 @@
     gap: 4px;
   }
 }
+
+
+/* Unified language control: keep the globe inside the same glass field as the selector. */
+.top-navbar .nav-language-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  flex: 0 0 160px;
+  width: 160px;
+  min-width: 160px;
+  max-width: 160px;
+  height: 40px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--glass-border, rgba(148, 163, 184, .35));
+  border-radius: 12px;
+  background: var(--glass-bg-elevated, rgba(255, 255, 255, .25));
+  color: var(--text-main, inherit);
+}
+
+.top-navbar .nav-language-control .nav-language-icon {
+  position: static;
+  display: block;
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  color: currentColor;
+  pointer-events: none;
+}
+
+.top-navbar .nav-language-control select#nav-lang.nav-lang-select {
+  display: block;
+  flex: 1 1 auto;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 36px;
+  margin: 0;
+  padding: 0 18px 0 0;
+  border: 0;
+  border-radius: 0;
+  outline-offset: 2px;
+  background: transparent;
+  color: var(--text-main, inherit);
+  font: 600 13px/1.2 inherit;
+  opacity: 1;
+  white-space: nowrap;
+  text-overflow: clip;
+  appearance: auto;
+  -webkit-appearance: menulist;
+}
+
+.top-navbar .nav-language-control select#nav-lang.nav-lang-select option {
+  color: #111827;
+  background: #fff;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .top-navbar .nav-language-control {
+    flex: 0 0 140px;
+    width: 140px;
+    min-width: 140px;
+    max-width: 140px;
+    height: 36px;
+    gap: 7px;
+    padding: 0 8px;
+    border-radius: 11px;
+  }
+
+  .top-navbar .nav-language-control .nav-language-icon {
+    flex-basis: 19px;
+    width: 19px;
+    height: 19px;
+  }
+
+  .top-navbar .nav-language-control select#nav-lang.nav-lang-select {
+    height: 32px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .top-navbar .nav-language-control {
+    flex-basis: 124px;
+    width: 124px;
+    min-width: 124px;
+    max-width: 124px;
+    gap: 5px;
+    padding: 0 7px;
+  }
+
+  .top-navbar .nav-language-control select#nav-lang.nav-lang-select {
+    font-size: 11px;
+  }
+}
