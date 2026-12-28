@@ -20,9 +20,17 @@ function errorBox(container,error) {
   if(target) target.innerHTML='<div class="glass-panel community-empty">'+esc(error?.message || "Unable to load this section. Please try again.")+'</div>';
 }
 
+
+function communitySkeleton(kind) {
+  const block = (cls="") => '<span class="cf-skeleton '+cls+'" aria-hidden="true"></span>';
+  if (kind==="explore") return '<div class="community-loading" role="status" aria-label="Loading Explore Map"><div class="cf-skeleton cf-skeleton-filter"></div><div class="cf-skeleton cf-skeleton-map"></div><div class="cf-skeleton-grid">'+Array.from({length:3},()=>'<div class="cf-skeleton-card">'+block("cf-skeleton-thumb")+block("cf-skeleton-line")+block("cf-skeleton-line short")+'</div>').join("")+'</div></div>';
+  if (kind==="impact") return '<div class="community-loading" role="status" aria-label="Loading Community Impact"><div class="cf-skeleton-grid stats">'+Array.from({length:4},()=>'<div class="cf-skeleton-card stat">'+block("cf-skeleton-icon")+block("cf-skeleton-number")+block("cf-skeleton-line short")+'</div>').join("")+'</div><div class="cf-skeleton-section">'+block("cf-skeleton-line")+block("cf-skeleton-line short")+block("cf-skeleton-bar")+block("cf-skeleton-bar")+block("cf-skeleton-bar")+'</div><div class="cf-skeleton-section">'+block("cf-skeleton-line")+block("cf-skeleton-line short")+block("cf-skeleton-bar")+block("cf-skeleton-bar")+'</div></div>';
+  return '<div class="community-loading" role="status" aria-label="Loading Help and Support"><div class="cf-skeleton-grid help">'+Array.from({length:4},()=>'<div class="cf-skeleton-card help-card">'+block("cf-skeleton-icon")+block("cf-skeleton-line")+block("cf-skeleton-line short")+'</div>').join("")+'</div><div class="cf-skeleton-section faq">'+block("cf-skeleton-line")+block("cf-skeleton-line short")+block("cf-skeleton-bar")+block("cf-skeleton-bar")+block("cf-skeleton-bar")+block("cf-skeleton-bar")+'</div></div>';
+}
+
 export async function renderExploreMapView(container) {
   container.innerHTML='<section class="community-page animate-fade-up">'+header("DISCOVER YOUR AREA","Explore Map","Find reported civic issues and see their latest status.","map")+
-    '<div class="community-filters glass-panel"><input id="explore-search" class="glass-input" type="search" placeholder="Search reports…" aria-label="Search reports"><select id="explore-category" class="glass-input" aria-label="Filter category"><option value="all">All categories</option>'+CATEGORIES.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.id.replaceAll("_"," "))+'</option>').join("")+'</select><select id="explore-status" class="glass-input" aria-label="Filter status"><option value="all">All statuses</option>'+Object.keys(labels).map(k=>'<option value="'+k+'">'+labels[k]+'</option>').join("")+'</select></div>'+
+    '<div class="community-loading-wrap">'+communitySkeleton("explore")+'</div><div class="community-filters glass-panel"><input id="explore-search" class="glass-input" type="search" placeholder="Search reports…" aria-label="Search reports"><select id="explore-category" class="glass-input" aria-label="Filter category"><option value="all">All categories</option>'+CATEGORIES.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.id.replaceAll("_"," "))+'</option>').join("")+'</select><select id="explore-status" class="glass-input" aria-label="Filter status"><option value="all">All statuses</option>'+Object.keys(labels).map(k=>'<option value="'+k+'">'+labels[k]+'</option>').join("")+'</select></div>'+
     '<section class="glass-panel community-map-card"><div class="community-panel-head"><div><h2>Issue locations</h2><p id="explore-count">Loading reports…</p></div><button id="explore-fit" class="community-icon-btn" type="button" aria-label="Fit all markers" title="Show all markers">'+icon("locate",18)+'</button></div><div id="explore-map" class="community-map"></div><div class="community-legend">'+Object.keys(labels).map(k=>'<span><i style="--dot:'+colors[k]+'"></i>'+labels[k]+'</span>').join("")+'</div></section>'+
     '<div class="community-panel-head community-results-head"><div><h2>Matching reports</h2><p>Select a report to view its details.</p></div><strong id="explore-total" class="community-count">—</strong></div><div id="explore-results" class="community-content community-issue-grid"><div class="community-empty glass-panel">Loading reports…</div></div></section>';
   let all=[], shown=[], mapRef=null;
@@ -41,9 +49,10 @@ export async function renderExploreMapView(container) {
   const load=async()=>{
     try {
       all=await fetchIssues();
+      container.querySelector(".community-loading-wrap")?.remove();
       if(!mapRef){const first=all.find(i=>Number.isFinite(Number(i.latitude))&&Number.isFinite(Number(i.longitude)));mapRef=createMapInstance("explore-map",first?[Number(first.latitude),Number(first.longitude)]:[16.5,80.64],7);}
       draw();requestAnimationFrame(()=>mapRef.map.invalidateSize({pan:false}));
-    } catch(error){errorBox(container,error);showToast(error.message||"Could not load reports","error");}
+    } catch(error){container.querySelector(".community-loading-wrap")?.remove();errorBox(container,error);showToast(error.message||"Could not load reports","error");}
   };
   ["#explore-search","#explore-category","#explore-status"].forEach(sel=>container.querySelector(sel).addEventListener(sel==="#explore-search"?"input":"change",draw));
   container.querySelector("#explore-fit").addEventListener("click",()=>{if(shown.length)fitMapToIssues(mapRef?.map,shown);});
@@ -52,12 +61,13 @@ export async function renderExploreMapView(container) {
 
 export async function renderCommunityImpactView(container) {
   container.innerHTML='<section class="community-page animate-fade-up">'+header("OPEN & TRANSPARENT","Community Impact","See how reports are progressing across your community.","dashboard")+
-    '<div id="impact-stats" class="community-content community-stats"><div class="community-empty glass-panel">Loading community statistics…</div></div>'+
+    '<div class="community-loading-wrap">'+communitySkeleton("impact")+'</div><div id="impact-stats" class="community-content community-stats"></div>'+
     '<section class="glass-panel community-section"><div class="community-panel-head"><div><h2>Report status</h2><p>Current progress across all available reports.</p></div></div><div id="impact-status" class="community-content community-bars"></div></section>'+
     '<section class="glass-panel community-section"><div class="community-panel-head"><div><h2>Department progress</h2><p>Resolved reports compared with assigned reports.</p></div></div><div id="impact-departments" class="community-content community-bars"></div></section>'+
     '<p class="community-footnote">Figures are calculated from the reports available in CivicFix when this page loads.</p><a class="community-help-link" href="/help" data-link>Need help using CivicFix? Visit Help & Support '+icon("arrow-right",15)+'</a></section>';
   try {
     const issues=await fetchIssues(), total=issues.length;
+    container.querySelector(".community-loading-wrap")?.remove();
     const resolved=issues.filter(i=>i.status==="resolved").length;
     const active=issues.filter(i=>["open","verified","in_progress"].includes(i.status)).length;
     const support=issues.reduce((sum,i)=>sum+Number(i.upvotes_count||0),0);
@@ -71,7 +81,7 @@ export async function renderCommunityImpactView(container) {
     issues.forEach(issue=>{const name=issue.departments?.name||"Unassigned";const item=depts.get(name)||{total:0,resolved:0};item.total++;if(issue.status==="resolved")item.resolved++;depts.set(name,item);});
     const rows=[...depts.entries()].sort((a,b)=>b[1].total-a[1].total);
     container.querySelector("#impact-departments").innerHTML=rows.length?rows.map(([name,d])=>'<div class="community-bar-row"><div><span>'+esc(name)+'</span><strong>'+d.resolved+' / '+d.total+' resolved</strong></div><div class="community-bar"><i style="width:'+(d.total?Math.round(d.resolved/d.total*100):0)+'%;--bar:var(--color-success)"></i></div></div>').join(""):'<p class="community-muted">Department progress will appear when reports are assigned.</p>';
-  } catch(error){errorBox(container,error);}
+  } catch(error){container.querySelector(".community-loading-wrap")?.remove();errorBox(container,error);}
 }
 
 export async function renderNotificationsView(container) {
