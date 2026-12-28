@@ -1178,8 +1178,8 @@
     min-width: 128px;
     max-width: 128px;
     height: 36px;
-    gap: 6px;
-    padding: 0 8px;
+    gap: 7px;
+    padding: 0 9px;
     overflow: visible;
     box-sizing: border-box;
     border: 1px solid var(--glass-border);
@@ -1189,12 +1189,20 @@
   }
 
   .top-navbar .nav-language-control .nav-language-icon {
-    position: static;
-    display: block;
-    flex: 0 0 18px;
-    width: 18px;
-    height: 18px;
-    margin: 0;
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 0 0 22px !important;
+    width: 22px !important;
+    min-width: 22px !important;
+    max-width: 22px !important;
+    height: 22px !important;
+    margin: 0 !important;
+    color: var(--text-main, #1f2937) !important;
+    stroke: currentColor !important;
+    overflow: visible;
     pointer-events: none;
   }
 
