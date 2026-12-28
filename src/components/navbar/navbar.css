@@ -1462,3 +1462,42 @@
     font-size: 11px !important;
   }
 }
+
+
+/* Live unread count on the notification bell */
+.top-navbar .nav-notifications-icon{
+  position:relative;
+  overflow:visible;
+}
+.top-navbar .nav-notification-badge{
+  position:absolute;
+  top:-6px;
+  right:-7px;
+  z-index:2;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:18px;
+  height:18px;
+  padding:0 5px;
+  border:2px solid var(--glass-bg-elevated, #fff);
+  border-radius:999px;
+  background:#e5484d;
+  color:#fff;
+  font-family:inherit;
+  font-size:10px;
+  font-weight:800;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 2px 7px rgba(190,35,45,.28);
+  pointer-events:none;
+  animation:nav-notification-pop .22s cubic-bezier(.2,.8,.2,1) both;
+}
+.top-navbar .nav-notification-badge[hidden]{display:none!important}
+@keyframes nav-notification-pop{
+  from{opacity:0;transform:scale(.65)}
+  to{opacity:1;transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .top-navbar .nav-notification-badge{animation:none}
+}
