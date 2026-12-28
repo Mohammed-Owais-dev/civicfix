@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "../../../services/supabase.client.js";
 import { escapeHtml } from "../../../utils/validators.js";
+import { showToast } from "../../../components/toast/toast.js";
 
 const formatDate = (value) => value ? new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—";
 const safe = (value) => escapeHtml(value == null || value === "" ? "—" : String(value));
@@ -51,12 +52,93 @@ async function renderActivity(container, supabase) {
 }
 
 async function renderNotifications(container, supabase) {
-  container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">MESSAGING</span><h2>Notifications</h2><p>Review notifications delivered to your admin account.</p></div></div><div class="admin-notice-card"><span class="admin-notice-symbol">✉</span><div><strong>Platform announcements</strong><p>Broadcasting to citizens, staff, or departments needs a protected admin endpoint. This view currently shows your own notification inbox only.</p></div></div><div class="admin-notification-list" id="admin-notification-list"><div class="admin-loading-surface">Loading notifications…</div></div>';
-  const { data, error } = await supabase.from("notifications").select("id,type,title,message,created_at,read_at").order("created_at", { ascending: false }).limit(30);
+  container.innerHTML = `
+    <div class="admin-section-intro"><div><span class="admin-eyebrow">MESSAGING CENTRE</span><h2>Messages & notifications</h2><p>Send a direct message or an announcement to a selected group.</p></div></div>
+    <form class="admin-message-composer" id="admin-message-form">
+      <h3>Compose a message</h3>
+      <p>Choose who should receive this notification. Messages appear in recipients' CivicFix notification inbox.</p>
+      <div class="admin-message-grid">
+        <div class="admin-message-field">
+          <label for="admin-message-audience">Send to</label>
+          <select id="admin-message-audience" required>
+            <option value="citizens">All citizens</option>
+            <option value="all_users">All users</option>
+            <option value="department_heads">All department heads</option>
+            <option value="staff">All staff</option>
+            <option value="admins">All admins</option>
+            <option value="user">One specific user</option>
+          </select>
+        </div>
+        <div class="admin-message-field" id="admin-message-user-wrap" hidden>
+          <label for="admin-message-user">Select user</label>
+          <select id="admin-message-user"><option value="">Loading users…</option></select>
+        </div>
+        <div class="admin-message-field full">
+          <label for="admin-message-title">Subject</label>
+          <input id="admin-message-title" maxlength="100" required placeholder="Enter a clear subject" />
+        </div>
+        <div class="admin-message-field full">
+          <label for="admin-message-body">Message</label>
+          <textarea id="admin-message-body" maxlength="1500" required placeholder="Write your message or announcement…"></textarea>
+        </div>
+      </div>
+      <div class="admin-message-actions">
+        <span class="admin-message-hint">Messages are delivered as in-app notifications.</span>
+        <button class="btn btn-primary admin-message-send" id="admin-message-send" type="submit">Send message</button>
+      </div>
+    </form>
+    <div class="admin-notice-card"><span class="admin-notice-symbol">✉</span><div><strong>Admin messaging</strong><p>Only an authenticated admin can send messages. Group messages are delivered to each matching account individually.</p></div></div>
+    <h3 class="admin-notifications-heading">Your notification inbox</h3>
+    <div class="admin-notification-list" id="admin-notification-list"><div class="admin-loading-surface">Loading notifications…</div></div>`;
+  const audience = container.querySelector("#admin-message-audience");
+  const userWrap = container.querySelector("#admin-message-user-wrap");
+  const userSelect = container.querySelector("#admin-message-user");
+  const [usersResult, inboxResult] = await Promise.all([
+    supabase.from("profiles").select("id,full_name,email,role").order("full_name"),
+    supabase.from("notifications").select("id,type,title,message,created_at,read_at").order("created_at", { ascending: false }).limit(30)
+  ]);
+  const users = usersResult.data || [];
+  userSelect.innerHTML = users.length ? '<option value="">Choose a user</option>' + users.map((u) => '<option value="' + safe(u.id) + '">' + safe((u.full_name || u.email || "Unnamed user") + " · " + (u.role || "user")) + '</option>').join("") : '<option value="">No users available</option>';
+  audience.addEventListener("change", () => {
+    userWrap.hidden = audience.value !== "user";
+    userSelect.required = audience.value === "user";
+  });
+  container.querySelector("#admin-message-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const title = container.querySelector("#admin-message-title").value.trim();
+    const message = container.querySelector("#admin-message-body").value.trim();
+    const targetUserId = userSelect.value;
+    if (!title || !message || (audience.value === "user" && !targetUserId)) {
+      showToast("Complete the subject, message, and recipient.", "error");
+      return;
+    }
+    const sendButton = container.querySelector("#admin-message-send");
+    sendButton.disabled = true;
+    sendButton.textContent = "Sending…";
+    try {
+      const { data, error } = await supabase.functions.invoke("admin-message", {
+        body: { audience: audience.value, targetUserId: audience.value === "user" ? targetUserId : null, title, message }
+      });
+      if (error) {
+        let detail = error.message || "Could not send the message.";
+        try { const payload = await error.context?.json?.(); if (payload?.error) detail = payload.error; } catch {}
+        throw new Error(detail);
+      }
+      showToast("Message sent to " + (data?.sentCount ?? "selected") + " account(s).", "success");
+      container.querySelector("#admin-message-title").value = "";
+      container.querySelector("#admin-message-body").value = "";
+    } catch (err) {
+      showToast(err.message || "Could not send the message.", "error");
+    } finally {
+      sendButton.disabled = false;
+      sendButton.textContent = "Send message";
+    }
+  });
   const slot = container.querySelector("#admin-notification-list");
-  if (error) {
+  if (inboxResult.error) {
     slot.innerHTML = '<div class="admin-empty-state">Notifications could not be loaded.</div>';
     return;
   }
-  slot.innerHTML = data?.length ? data.map((n) => '<article class="admin-notification-row ' + (n.read_at ? "" : "is-unread") + '"><span class="admin-notification-dot"></span><div><strong>' + safe(n.title) + '</strong><p>' + safe(n.message) + '</p><time>' + safe(formatDate(n.created_at)) + '</time></div></article>').join("") : '<div class="admin-empty-state">Your admin inbox is clear.</div>';
+  const data = inboxResult.data || [];
+  slot.innerHTML = data.length ? data.map((n) => '<article class="admin-notification-row ' + (n.read_at ? "" : "is-unread") + '"><span class="admin-notification-dot"></span><div><strong>' + safe(n.title) + '</strong><p>' + safe(n.message) + '</p><time>' + safe(formatDate(n.created_at)) + '</time></div></article>').join("") : '<div class="admin-empty-state">Your admin inbox is clear.</div>';
 }
