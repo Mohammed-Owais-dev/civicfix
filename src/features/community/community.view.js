@@ -67,7 +67,7 @@ export async function renderCommunityImpactView(container) {
     '<p class="community-footnote">Figures are calculated from the reports available in CivicFix when this page loads.</p><a class="community-help-link" href="/help" data-link>Need help using CivicFix? Visit Help & Support '+icon("arrow-right",15)+'</a></section>';
   try {
     const issues=await fetchIssues(), total=issues.length;
-    container.querySelector(".community-loading-wrap")?.remove();
+    container.querySelector(".community-loading-wrap")?.remove(); container.querySelector(".community-page")?.classList.remove("is-loading");
     const resolved=issues.filter(i=>i.status==="resolved").length;
     const active=issues.filter(i=>["open","verified","in_progress"].includes(i.status)).length;
     const support=issues.reduce((sum,i)=>sum+Number(i.upvotes_count||0),0);
@@ -128,7 +128,7 @@ export function renderHelpSupportView(container) {
     ["How can I support an existing report?","Open the report and select Me Too to show that the issue also affects your area."],
     ["How do I protect my account?","Never share your password or one-time codes. Use the password recovery option if you cannot sign in."]
   ];
-  container.innerHTML='<section class="community-page animate-fade-up">'+header("CIVICFIX GUIDE","Help & Support","Clear answers to help you use CivicFix with confidence.","info") + '<div class="community-loading-wrap">'+communitySkeleton("help")+'</div></section>';
+  container.innerHTML='<section class="community-page animate-fade-up is-loading">'+header("CIVICFIX GUIDE","Help & Support","Clear answers to help you use CivicFix with confidence.","info") + '<div class="community-loading-wrap">'+communitySkeleton("help")+'</div></section>';
   window.setTimeout(() => {
     if (!container.querySelector(".community-loading-wrap")) return;
       container.innerHTML='<section class="community-page animate-fade-up">'+header("CIVICFIX GUIDE","Help & Support","Clear answers to help you use CivicFix with confidence.","info")+
