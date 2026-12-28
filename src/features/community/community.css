@@ -129,3 +129,58 @@
 @media (prefers-reduced-motion: reduce) {
   .cf-skeleton::after { animation: none; transform: none; opacity: .35; }
 }
+
+
+/* Skeleton state: show the page heading and matching content placeholders only. */
+.community-page.is-loading > :not(.community-heading):not(.community-loading-wrap) {
+  display: none !important;
+}
+.community-page.is-loading .community-loading-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  animation: cf-skeleton-enter .22s ease-out both;
+}
+.community-loading {
+  gap: 16px;
+}
+.cf-skeleton,
+.cf-skeleton-card,
+.cf-skeleton-section {
+  border-color: color-mix(in srgb, var(--glass-border) 85%, transparent);
+  background: color-mix(in srgb, var(--glass-bg-elevated) 82%, var(--text-muted) 5%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 26px rgba(15,23,42,.035);
+}
+.cf-skeleton::after {
+  background: linear-gradient(105deg, transparent 12%, rgba(255,255,255,.42) 42%, rgba(255,255,255,.12) 54%, transparent 82%);
+  animation-duration: 1.55s;
+}
+[data-theme="dark"] .cf-skeleton,
+[data-theme="dark"] .cf-skeleton-card,
+[data-theme="dark"] .cf-skeleton-section {
+  background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.025));
+  border-color: rgba(255,255,255,.09);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 12px 30px rgba(0,0,0,.12);
+}
+[data-theme="dark"] .cf-skeleton::after {
+  background: linear-gradient(105deg, transparent 12%, rgba(255,255,255,.12) 42%, rgba(255,255,255,.035) 54%, transparent 82%);
+}
+.cf-skeleton-filter { height: 62px; border-radius: 18px; }
+.cf-skeleton-map { height: clamp(300px, 46vh, 470px); border-radius: 22px; }
+.cf-skeleton-grid { gap: 15px; }
+.cf-skeleton-card { border-radius: 20px; }
+.cf-skeleton-section { border-radius: 22px; }
+.cf-skeleton-line,.cf-skeleton-number,.cf-skeleton-icon,.cf-skeleton-thumb,.cf-skeleton-bar {
+  background-color: color-mix(in srgb, var(--text-muted) 10%, var(--glass-bg-elevated));
+}
+@keyframes cf-skeleton-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 640px) {
+  .community-page.is-loading { gap: 14px; }
+  .cf-skeleton-map { height: 330px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .community-page.is-loading .community-loading-wrap { animation: none; }
+}
