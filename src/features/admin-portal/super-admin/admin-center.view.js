@@ -250,12 +250,13 @@ async function renderNotifications(container, supabase) {
       const id = readersButton.dataset.readers, panel = sentSlot.querySelector("#admin-readers-" + CSS.escape(id));
       if (!panel.hidden) { panel.hidden = true; return; }
       panel.hidden = false; panel.innerHTML = '<div class="admin-loading-surface">Loading recipients…</div>';
-      const { data, error } = await supabase.from("admin_message_recipients").select("user_id,read_at").eq("message_id",id);
-      if (error) { panel.textContent = "Recipient details could not be loaded."; return; }
-      const ids = (data || []).map((row) => row.user_id);
+      const { data, error } = await supabase.from("admin_message_recipients").select("user_id,read_at").eq("message_id",id).not("read_at","is",null).order("read_at",{ascending:false});
+      if (error) { panel.innerHTML = '<p class="admin-no-readers">Reader details could not be loaded.</p>'; return; }
+      const readers = data || [];
+      const ids = readers.map((row) => row.user_id);
       const people = ids.length ? await supabase.from("profiles").select("id,full_name,email").in("id",ids) : {data:[]};
       const byId = new Map((people.data || []).map((p) => [p.id,p]));
-      panel.innerHTML = data.length ? data.map((row) => { const person=byId.get(row.user_id)||{}; return '<div class="admin-reader-row"><span><strong>' + safe(person.full_name || "Unnamed user") + '</strong><small>' + safe(person.email || "") + '</small></span><span class="admin-reader-status ' + (row.read_at ? "is-read" : "") + '">' + (row.read_at ? "Read · " + safe(formatDate(row.read_at)) : "Unread") + '</span></div>'; }).join("") : '<p>No recipients found.</p>';
+      panel.innerHTML = '<div class="admin-readers-heading"><strong>People who read this message</strong><span>' + readers.length + ' reader(s)</span></div>' + (readers.length ? readers.map((row) => { const person=byId.get(row.user_id)||{}; return '<div class="admin-reader-row"><span class="admin-reader-person"><strong>' + safe(person.full_name || "CivicFix user") + '</strong><small>' + safe(person.email || "") + '</small></span><time>' + safe(formatDate(row.read_at)) + '</time></div>'; }).join("") : '<div class="admin-no-readers"><strong>No reads yet</strong><p>Readers will appear here after they open this message.</p></div>');
     }
   });
   sentSlot.addEventListener("submit", async (event) => {
@@ -278,5 +279,5 @@ async function renderNotifications(container, supabase) {
     return;
   }
   const data = inboxResult.data || [];
-  slot.innerHTML = data.length ? data.map((n) => '<article class="admin-notification-row ' + (n.read_at ? "" : "is-unread") + '"><span class="admin-notification-dot"></span><div><strong>' + safe(n.title) + '</strong><p>' + safe(n.message) + '</p><time>' + safe(formatDate(n.created_at)) + '</time></div></article>').join("") : '<div class="admin-empty-state">Your admin inbox is clear.</div>';
+  slot.innerHTML = data.length ? '<div class="admin-inbox-summary"><div><span class="admin-eyebrow">YOUR MESSAGES</span><h3>Inbox</h3><p>Announcements and updates sent to your admin account.</p></div><span class="admin-inbox-count">' + data.length + ' message(s)</span></div><div class="admin-inbox-list">' + data.map((n) => '<article class="admin-inbox-card ' + (n.read_at ? "is-read" : "is-unread") + '"><span class="admin-inbox-icon" aria-hidden="true">' + (n.read_at ? "✉" : "●") + '</span><div class="admin-inbox-copy"><div class="admin-inbox-card-top"><strong>' + safe(n.title) + '</strong><span class="admin-inbox-state">' + (n.read_at ? "Read" : "Unread") + '</span></div><p>' + safe(n.message) + '</p><time>' + safe(formatDate(n.created_at)) + '</time></div></article>').join("") + '</div>' : '<div class="admin-empty-state">Your admin inbox is clear.</div>';
 }
