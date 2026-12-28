@@ -17,7 +17,97 @@ import { renderAnalyticsView } from "../features/admin-portal/super-admin/analyt
 import { renderUsersView } from "../features/admin-portal/super-admin/users.view.js";
 import { renderProfilePage, renderSecurityPage, renderSettingsPage } from "../features/account/account.view.js";
 
+
 const mainEl = () => document.getElementById("main-content");
+
+// Replace native title popups with one shared, accessible glass tooltip.
+// Delegated events keep this working for content rendered after navigation.
+function initMacTooltips() {
+  if (document.getElementById("cf-global-tooltip")) return;
+
+  const tooltip = document.createElement("div");
+  tooltip.id = "cf-global-tooltip";
+  tooltip.className = "cf-tooltip";
+  tooltip.setAttribute("role", "tooltip");
+  document.body.appendChild(tooltip);
+
+  let activeTarget = null;
+  let showTimer = null;
+
+  const captureTitles = (root) => {
+    if (!(root instanceof Element)) return;
+    const nodes = [];
+    if (root.matches("[title]")) nodes.push(root);
+    nodes.push(...root.querySelectorAll("[title]"));
+    nodes.forEach((node) => {
+      const value = node.getAttribute("title");
+      if (value && value.trim()) {
+        node.dataset.cfTooltip = value.trim();
+        node.removeAttribute("title");
+      }
+    });
+  };
+
+  const positionTooltip = (target) => {
+    const rect = target.getBoundingClientRect();
+    const centerX = Math.max(145, Math.min(window.innerWidth - 145, rect.left + rect.width / 2));
+    const top = rect.top > 54 ? rect.top - 10 : rect.bottom + 10;
+    tooltip.style.left = centerX + "px";
+    tooltip.style.top = top + "px";
+    tooltip.style.transformOrigin = rect.top > 54 ? "bottom center" : "top center";
+    if (rect.top <= 54) tooltip.style.transform = "translate(-50%, 0) scale(.98)";
+    else tooltip.style.transform = "translate(-50%, -100%) scale(.98)";
+  };
+
+  const hide = () => {
+    clearTimeout(showTimer);
+    activeTarget = null;
+    tooltip.classList.remove("is-visible");
+  };
+
+  const show = (target) => {
+    const value = target?.dataset?.cfTooltip;
+    if (!value) return;
+    activeTarget = target;
+    tooltip.textContent = value;
+    positionTooltip(target);
+    tooltip.classList.add("is-visible");
+    tooltip.style.transform = target.getBoundingClientRect().top > 54
+      ? "translate(-50%, -100%) scale(1)" : "translate(-50%, 0) scale(1)";
+  };
+
+  captureTitles(document.body);
+  const observer = new MutationObserver((records) => {
+    records.forEach((record) => {
+      if (record.type === "attributes" && record.target instanceof Element) captureTitles(record.target);
+      record.addedNodes.forEach((node) => {
+        if (node instanceof Element) captureTitles(node);
+      });
+    });
+  });
+  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["title"] });
+
+  document.addEventListener("pointerover", (event) => {
+    const target = event.target.closest?.("[data-cf-tooltip]");
+    if (!target || target === activeTarget) return;
+    clearTimeout(showTimer);
+    showTimer = setTimeout(() => show(target), 650);
+  });
+  document.addEventListener("pointerout", (event) => {
+    if (activeTarget && !activeTarget.contains(event.relatedTarget)) hide();
+    else if (!activeTarget) clearTimeout(showTimer);
+  });
+  document.addEventListener("focusin", (event) => {
+    const target = event.target.closest?.("[data-cf-tooltip]");
+    if (target) { clearTimeout(showTimer); show(target); }
+  });
+  document.addEventListener("focusout", (event) => {
+    if (activeTarget && !activeTarget.contains(event.relatedTarget)) hide();
+  });
+  window.addEventListener("scroll", hide, true);
+  window.addEventListener("resize", hide);
+}
+
 
 async function handleLangChange(lang) {
   await loadLocale(lang);
@@ -106,6 +196,7 @@ async function renderDashboard() {
 
 async function bootstrap() {
   initCustomDropdowns(document);
+  initMacTooltips();
   // 1. Apply saved theme & language and render shell immediately
   const theme = getState().theme;
   document.documentElement.setAttribute("data-theme", theme);
