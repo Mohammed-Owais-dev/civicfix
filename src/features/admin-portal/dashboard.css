@@ -702,3 +702,95 @@
     padding-right: 10px;
   }
 }
+
+
+/* Consistent shimmer skeletons for admin data sections. */
+.admin-skeleton-grid {
+  width: 100%;
+}
+.admin-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 178px;
+  pointer-events: none;
+}
+.admin-skeleton-block {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: rgba(125, 139, 160, .17);
+}
+.admin-skeleton-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.48), transparent);
+  animation: admin-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+[data-theme="dark"] .admin-skeleton-block {
+  background: rgba(148,163,184,.13);
+}
+[data-theme="dark"] .admin-skeleton-block::after {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent);
+}
+.admin-skeleton-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+}
+.admin-skeleton-line {
+  height: 10px;
+  border-radius: 999px;
+}
+.admin-skeleton-short { width: 28%; }
+.admin-skeleton-medium { width: 58%; }
+.admin-skeleton-title { width: 72%; height: 15px; }
+.admin-skeleton-wide { width: 88%; }
+.admin-skeleton-list {
+  overflow: hidden;
+}
+.admin-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 67px;
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--glass-border);
+}
+.admin-skeleton-row:last-child { border-bottom: 0; }
+.admin-skeleton-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+.admin-skeleton-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.admin-skeleton-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 9px;
+}
+.admin-skeleton-date {
+  width: 76px;
+  height: 9px;
+}
+@keyframes admin-skeleton-shimmer {
+  100% { transform: translateX(100%); }
+}
+@media (max-width: 760px) {
+  .admin-skeleton-card { min-height: 155px; }
+  .admin-skeleton-row { gap: 10px; min-height: 62px; }
+  .admin-skeleton-date { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-skeleton-block::after { animation: none; }
+}
