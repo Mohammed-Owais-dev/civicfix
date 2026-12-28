@@ -74,6 +74,17 @@ async function renderNotifications(container, supabase) {
   const audience = container.querySelector("#admin-message-audience");
   const pickerWrap = container.querySelector("#admin-message-picker-wrap");
   const modal = container.querySelector("#admin-recipient-modal");
+  // Keep the modal in the document body while open. This escapes dashboard
+  // stacking/transform contexts so fixed positioning and backdrop-filter work
+  // against the real viewport, not just the admin content container.
+  const modalPlaceholder = document.createComment("recipient-modal-placeholder");
+  modal.parentNode.insertBefore(modalPlaceholder, modal);
+  const closeRecipientModal = () => {
+    modal.hidden = true;
+    document.body.classList.remove("admin-recipient-open");
+    if (modalPlaceholder.parentNode) modalPlaceholder.parentNode.insertBefore(modal, modalPlaceholder);
+    else modal.remove();
+  };
   const search = container.querySelector("#admin-recipient-search");
   const results = container.querySelector("#admin-recipient-results");
   const selectedIds = new Set();
@@ -114,12 +125,18 @@ async function renderNotifications(container, supabase) {
     }
   });
   container.querySelector("#admin-open-recipient-picker").addEventListener("click", () => {
+    if (modal.parentNode !== document.body) document.body.appendChild(modal);
+    document.body.classList.add("admin-recipient-open");
     modal.hidden = false;
     search.value = "";
     renderUsers();
-    search.focus();
+    requestAnimationFrame(() => search.focus());
   });
-  modal.querySelectorAll("[data-recipient-close]").forEach((button) => button.addEventListener("click", () => { modal.hidden = true; }));
+  modal.querySelectorAll("[data-recipient-close]").forEach((button) => button.addEventListener("click", closeRecipientModal));
+  const handleRecipientEscape = (event) => {
+    if (event.key === "Escape" && !modal.hidden) closeRecipientModal();
+  };
+  document.addEventListener("keydown", handleRecipientEscape);
   search.addEventListener("input", renderUsers);
   results.addEventListener("change", (event) => {
     const checkbox = event.target.closest("[data-recipient-id]");
@@ -136,7 +153,7 @@ async function renderNotifications(container, supabase) {
     renderSelected();
   });
   container.querySelector("#admin-confirm-recipients").addEventListener("click", () => {
-    modal.hidden = true;
+    closeRecipientModal();
     renderSelected();
   });
   container.querySelector("#admin-recipient-chips").addEventListener("click", (event) => {
