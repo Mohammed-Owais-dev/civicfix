@@ -158,8 +158,12 @@ export function renderAuthView(container, onAuthSuccess, initialMode = "signup")
       draw();
     });
 
-    container.querySelector("#forgot-back-btn")?.addEventListener("click", () => {
+    container.querySelector("#forgot-back-btn")?.addEventListener("click", (event) => {
+      event.preventDefault();
       forgotPasswordStep = false;
+      recoveryStep = false;
+      otpStep = false;
+      passwordStep = false;
       mode = "login";
       draw();
     });
