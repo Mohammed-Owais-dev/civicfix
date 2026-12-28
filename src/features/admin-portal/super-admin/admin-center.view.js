@@ -96,20 +96,28 @@ async function renderNotifications(container, supabase) {
   ]);
   inboxResult = inbox;
   users = usersResult.data || [];
+  if (usersResult.error) {
+    console.error("CivicFix recipient lookup failed:", usersResult.error);
+  }
 
   const selectedUsers = () => users.filter((u) => selectedIds.has(u.id));
   const renderSelected = () => {
     const chosen = selectedUsers();
     container.querySelector("#admin-recipient-summary").textContent = chosen.length ? chosen.length + " user(s) selected" : "No users selected";
-    container.querySelector("#admin-recipient-selected-count").textContent = chosen.length + " selected";
+    modal.querySelector("#admin-recipient-selected-count").textContent = chosen.length + " selected";
     container.querySelector("#admin-recipient-chips").innerHTML = chosen.map((u) =>
       '<span class="admin-recipient-chip">' + safe(u.full_name || u.email || "Unnamed user") + '<button type="button" data-remove-recipient="' + safe(u.id) + '" aria-label="Remove ' + safe(u.full_name || u.email || "user") + '">×</button></span>'
     ).join("");
   };
   const renderUsers = () => {
+    if (usersResult.error) {
+      modal.querySelector("#admin-recipient-result-count").textContent = "Unable to load users";
+      results.innerHTML = '<div class="admin-empty-state">Users could not be loaded. Check the profiles read permission and try again.</div>';
+      return;
+    }
     const term = search.value.trim().toLowerCase();
     const filtered = users.filter((u) => [u.full_name, u.email, u.role].some((v) => String(v || "").toLowerCase().includes(term)));
-    container.querySelector("#admin-recipient-result-count").textContent = filtered.length + " user(s) found";
+    modal.querySelector("#admin-recipient-result-count").textContent = filtered.length + " user(s) found";
     results.innerHTML = filtered.length ? filtered.map((u) => {
       const name = u.full_name || "Unnamed user";
       const email = u.email || "No email available";
@@ -144,7 +152,7 @@ async function renderNotifications(container, supabase) {
     if (checkbox.checked) selectedIds.add(checkbox.dataset.recipientId);
     else selectedIds.delete(checkbox.dataset.recipientId);
     renderSelected();
-    container.querySelector("#admin-recipient-selected-count").textContent = selectedIds.size + " selected";
+    modal.querySelector("#admin-recipient-selected-count").textContent = selectedIds.size + " selected";
   });
   container.querySelector("#admin-select-filtered").addEventListener("click", () => {
     const term = search.value.trim().toLowerCase();
