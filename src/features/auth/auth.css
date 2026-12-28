@@ -116,3 +116,56 @@
 @media (max-width: 420px) {
   .auth-card .google-auth-btn { min-height: 44px; gap: 9px; }
 }
+
+
+/* Password reset guidance panel */
+.auth-card .auth-info-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 2px 0 20px;
+  padding: 15px 16px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, var(--glass-border));
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--color-primary-soft) 76%, var(--glass-bg-elevated)),
+      color-mix(in srgb, var(--glass-bg-elevated) 88%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 8px 22px rgba(15,23,42,.045);
+}
+.auth-card .auth-info-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+  border-radius: 12px;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--glass-bg-elevated) 78%, var(--color-primary-soft));
+}
+.auth-card .auth-info-icon svg { display: block; }
+.auth-card .auth-info-copy { min-width: 0; padding-top: 1px; }
+.auth-card .auth-info-copy strong {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-main);
+  font-size: .88rem;
+  font-weight: 750;
+  letter-spacing: -.01em;
+}
+.auth-card .auth-info-copy p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .82rem;
+  line-height: 1.55;
+}
+[data-theme="dark"] .auth-card .auth-info-panel {
+  background: linear-gradient(135deg, rgba(99,102,241,.14), rgba(255,255,255,.025));
+  border-color: rgba(148,163,255,.19);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 24px rgba(0,0,0,.12);
+}
+@media (max-width: 420px) {
+  .auth-card .auth-info-panel { gap: 10px; padding: 13px; margin-bottom: 17px; }
+  .auth-card .auth-info-icon { flex-basis: 34px; width: 34px; height: 34px; }
+}
