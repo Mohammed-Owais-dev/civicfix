@@ -15,6 +15,7 @@ import { renderStaffQueueView } from "../features/admin-portal/staff/assigned.vi
 import { renderDeptQueueView } from "../features/admin-portal/department-head/dept-queue.view.js";
 import { renderAnalyticsView } from "../features/admin-portal/super-admin/analytics.view.js";
 import { renderUsersView } from "../features/admin-portal/super-admin/users.view.js";
+import { renderAdminCenterView } from "../features/admin-portal/super-admin/admin-center.view.js";
 import { renderProfilePage, renderSecurityPage, renderSettingsPage } from "../features/account/account.view.js";
 
 
@@ -168,26 +169,48 @@ async function renderDashboard() {
     return;
   }
 
-  // Super Admin workspace with tabs
+  // Super Admin workspace — macOS-inspired segmented glass navigation.
   root.innerHTML = `
-    <section class="animate-fade-up">
-      <div class="dash-tabs">
-        <button class="dash-tab active" data-tab="overview">Analytics & Queue</button>
-        <button class="dash-tab" data-tab="users">Team & Invites</button>
-      </div>
-      <div id="admin-tab-content"></div>
+    <section class="admin-workspace animate-fade-up">
+      <header class="admin-workspace-head">
+        <div class="admin-heading-copy">
+          <span class="admin-eyebrow">CIVICFIX CONTROL CENTRE</span>
+          <h1>Administration</h1>
+          <p>Manage your civic platform from one secure workspace.</p>
+        </div>
+        <div class="admin-live-pill"><span></span> Admin workspace</div>
+      </header>
+      <nav class="admin-nav-shell" aria-label="Admin sections">
+        <div class="admin-nav-scroll">
+          <button class="admin-nav-item active" data-tab="overview"><span class="admin-nav-icon">⌂</span>Overview</button>
+          <button class="admin-nav-item" data-tab="users"><span class="admin-nav-icon">♙</span>People</button>
+          <button class="admin-nav-item" data-tab="departments"><span class="admin-nav-icon">▦</span>Departments</button>
+          <button class="admin-nav-item" data-tab="activity"><span class="admin-nav-icon">◷</span>Activity</button>
+          <button class="admin-nav-item" data-tab="notifications"><span class="admin-nav-icon">♧</span>Notifications</button>
+        </div>
+      </nav>
+      <div id="admin-tab-content" class="admin-content-stage"></div>
     </section>
   `;
 
   const slot = root.querySelector("#admin-tab-content");
+  let activeTab = "overview";
   const drawTab = async (tab) => {
-    root.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    activeTab = tab;
+    root.querySelectorAll("[data-tab]").forEach((b) => {
+      const active = b.dataset.tab === tab;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-current", active ? "page" : "false");
+    });
+    slot.innerHTML = '<div class="admin-loading-surface"><span class="admin-loading-spinner"></span><span>Loading workspace…</span></div>';
     if (tab === "overview") {
-      slot.innerHTML = `<div id="kpi-slot"></div><div id="queue-slot"></div>`;
+      slot.innerHTML = '<div id="kpi-slot"></div><div id="queue-slot"></div>';
       await renderAnalyticsView(slot.querySelector("#kpi-slot"));
-      await renderDeptQueueView(slot.querySelector("#queue-slot"));
-    } else {
+      if (activeTab === tab) await renderDeptQueueView(slot.querySelector("#queue-slot"));
+    } else if (tab === "users") {
       await renderUsersView(slot);
+    } else {
+      await renderAdminCenterView(slot, tab);
     }
   };
 
