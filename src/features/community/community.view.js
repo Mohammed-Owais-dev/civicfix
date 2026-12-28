@@ -29,7 +29,7 @@ function communitySkeleton(kind) {
 }
 
 export async function renderExploreMapView(container) {
-  container.innerHTML='<section class="community-page animate-fade-up">'+header("DISCOVER YOUR AREA","Explore Map","Find reported civic issues and see their latest status.","map")+
+  container.innerHTML='<section class="community-page animate-fade-up is-loading">'+header("DISCOVER YOUR AREA","Explore Map","Find reported civic issues and see their latest status.","map")+
     '<div class="community-loading-wrap">'+communitySkeleton("explore")+'</div><div class="community-filters glass-panel"><input id="explore-search" class="glass-input" type="search" placeholder="Search reports…" aria-label="Search reports"><select id="explore-category" class="glass-input" aria-label="Filter category"><option value="all">All categories</option>'+CATEGORIES.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.id.replaceAll("_"," "))+'</option>').join("")+'</select><select id="explore-status" class="glass-input" aria-label="Filter status"><option value="all">All statuses</option>'+Object.keys(labels).map(k=>'<option value="'+k+'">'+labels[k]+'</option>').join("")+'</select></div>'+
     '<section class="glass-panel community-map-card"><div class="community-panel-head"><div><h2>Issue locations</h2><p id="explore-count">Loading reports…</p></div><button id="explore-fit" class="community-icon-btn" type="button" aria-label="Fit all markers" title="Show all markers">'+icon("locate",18)+'</button></div><div id="explore-map" class="community-map"></div><div class="community-legend">'+Object.keys(labels).map(k=>'<span><i style="--dot:'+colors[k]+'"></i>'+labels[k]+'</span>').join("")+'</div></section>'+
     '<div class="community-panel-head community-results-head"><div><h2>Matching reports</h2><p>Select a report to view its details.</p></div><strong id="explore-total" class="community-count">—</strong></div><div id="explore-results" class="community-content community-issue-grid"><div class="community-empty glass-panel">Loading reports…</div></div></section>';
@@ -49,7 +49,7 @@ export async function renderExploreMapView(container) {
   const load=async()=>{
     try {
       all=await fetchIssues();
-      container.querySelector(".community-loading-wrap")?.remove();
+      container.querySelector(".community-loading-wrap")?.remove(); container.querySelector(".community-page")?.classList.remove("is-loading");
       if(!mapRef){const first=all.find(i=>Number.isFinite(Number(i.latitude))&&Number.isFinite(Number(i.longitude)));mapRef=createMapInstance("explore-map",first?[Number(first.latitude),Number(first.longitude)]:[16.5,80.64],7);}
       draw();requestAnimationFrame(()=>mapRef.map.invalidateSize({pan:false}));
     } catch(error){container.querySelector(".community-loading-wrap")?.remove();container.querySelector(".community-page")?.classList.remove("is-loading");errorBox(container,error);showToast(error.message||"Could not load reports","error");}
@@ -60,7 +60,7 @@ export async function renderExploreMapView(container) {
 }
 
 export async function renderCommunityImpactView(container) {
-  container.innerHTML='<section class="community-page animate-fade-up">'+header("OPEN & TRANSPARENT","Community Impact","See how reports are progressing across your community.","dashboard")+
+  container.innerHTML='<section class="community-page animate-fade-up is-loading">'+header("OPEN & TRANSPARENT","Community Impact","See how reports are progressing across your community.","dashboard")+
     '<div class="community-loading-wrap">'+communitySkeleton("impact")+'</div><div id="impact-stats" class="community-content community-stats"></div>'+
     '<section class="glass-panel community-section"><div class="community-panel-head"><div><h2>Report status</h2><p>Current progress across all available reports.</p></div></div><div id="impact-status" class="community-content community-bars"></div></section>'+
     '<section class="glass-panel community-section"><div class="community-panel-head"><div><h2>Department progress</h2><p>Resolved reports compared with assigned reports.</p></div></div><div id="impact-departments" class="community-content community-bars"></div></section>'+
