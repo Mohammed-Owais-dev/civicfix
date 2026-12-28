@@ -57,6 +57,8 @@ async function renderActivity(container, supabase) {
 
 async function renderNotifications(container, supabase) {
   container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">MESSAGING CENTRE</span><h2>Messaging centre</h2><p>Send a direct message or an announcement to a selected group.</p></div></div>' +
+    '<div class="admin-message-tabs" role="tablist" aria-label="Messaging sections"><button type="button" class="admin-message-tab active" data-message-tab="compose">Compose</button><button type="button" class="admin-message-tab" data-message-tab="sent">Sent messages</button><button type="button" class="admin-message-tab" data-message-tab="inbox">Inbox</button></div>' +
+    '<section id="admin-compose-panel">' +
     '<form class="admin-message-composer" id="admin-message-form">' +
     '<h3>Compose a message</h3><p>Choose a group, or select multiple individual users.</p>' +
     '<div class="admin-message-grid">' +
@@ -67,7 +69,8 @@ async function renderNotifications(container, supabase) {
     '<div class="admin-message-field full"><label for="admin-message-body">Message</label><textarea id="admin-message-body" maxlength="1500" required placeholder="Write your message or announcement…"></textarea></div></div>' +
     '<div class="admin-message-actions"><span class="admin-message-hint">Delivered to recipients as in-app notifications.</span><button class="btn btn-primary admin-message-send" id="admin-message-send" type="submit">Send message</button></div></form>' +
     '<div class="admin-notice-card"><span class="admin-notice-symbol">✉</span><div><strong>Admin messaging</strong><p>Group messages are delivered individually to each matching account.</p></div></div>' +
-    '<h3 class="admin-notifications-heading">Admin inbox</h3><div id="admin-notification-list">' + inboxSkeleton() + '</div>' +
+    '</section><section id="admin-sent-panel" hidden><div id="admin-sent-list"><div class="admin-loading-surface">Loading sent messages…</div></div></section>' +
+    '<section id="admin-inbox-panel" hidden><h3 class="admin-notifications-heading">Admin inbox</h3><div id="admin-notification-list">' + inboxSkeleton() + '</div></section>' +
     '<div class="admin-recipient-modal" id="admin-recipient-modal" hidden><div class="admin-recipient-backdrop" data-recipient-close></div><section class="admin-recipient-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-recipient-title">' +
     '<div class="admin-recipient-dialog-head"><div><span class="admin-eyebrow">RECIPIENTS</span><h3 id="admin-recipient-title">Choose users</h3><p>Search by name or email and select multiple people.</p></div><button type="button" class="admin-recipient-close" aria-label="Close" data-recipient-close>×</button></div>' +
     '<label class="admin-recipient-search"><span>⌕</span><input id="admin-recipient-search" type="search" placeholder="Search name or email…" autocomplete="off" /></label>' +
@@ -96,15 +99,24 @@ async function renderNotifications(container, supabase) {
   let inboxResult;
   const [usersResult, inbox] = await Promise.all([
     supabase.from("profiles").select("id,full_name,email,role").order("full_name"),
-    supabase.from("notifications").select("id,type,title,message,created_at,read_at").order("created_at", { ascending: false }).limit(30)
+    supabase.from("notifications").select("id,type,title,message,created_at,read_at").order("created_at", { ascending: false }).limit(30),
+    supabase.from("admin_messages").select("id,title,message,audience,created_at,updated_at").order("created_at", { ascending: false }).limit(100)
   ]);
   inboxResult = inbox;
+  const sentResult = arguments; // replaced below
   users = usersResult.data || [];
   if (usersResult.error) {
     console.error("CivicFix recipient lookup failed:", usersResult.error);
   }
 
+  const sentMessagesResult = await supabase.from("admin_messages").select("id,title,message,audience,created_at,updated_at").order("created_at", { ascending: false }).limit(100);
   const selectedUsers = () => users.filter((u) => selectedIds.has(u.id));
+  const messageTabs = container.querySelectorAll("[data-message-tab]");
+  const panels = { compose: container.querySelector("#admin-compose-panel"), sent: container.querySelector("#admin-sent-panel"), inbox: container.querySelector("#admin-inbox-panel") };
+  messageTabs.forEach((tab) => tab.addEventListener("click", () => {
+    messageTabs.forEach((item) => item.classList.toggle("active", item === tab));
+    Object.entries(panels).forEach(([key, panel]) => { panel.hidden = key !== tab.dataset.messageTab; });
+  }));
   const renderSelected = () => {
     const chosen = selectedUsers();
     container.querySelector("#admin-recipient-summary").textContent = chosen.length ? chosen.length + " user(s) selected" : "No users selected";
@@ -199,6 +211,8 @@ async function renderNotifications(container, supabase) {
         throw new Error(detail);
       }
       showToast("Message sent to " + (data?.sentCount ?? "selected") + " account(s).", "success");
+      const sentMessagesResult = await supabase.from("admin_messages").select("id,title,message,audience,created_at,updated_at").order("created_at", { ascending: false }).limit(100);
+      renderSentMessages(sentMessagesResult);
       container.querySelector("#admin-message-title").value = "";
       container.querySelector("#admin-message-body").value = "";
       selectedIds.clear();
@@ -209,6 +223,55 @@ async function renderNotifications(container, supabase) {
       sendButton.disabled = false;
       sendButton.textContent = "Send message";
     }
+  });
+  function renderSentMessages(result) {
+    const sentSlot = container.querySelector("#admin-sent-list");
+    if (result.error) { sentSlot.innerHTML = '<div class="admin-empty-state">Sent messages could not be loaded.</div>'; return; }
+    const messages = result.data || [];
+    if (!messages.length) { sentSlot.innerHTML = '<div class="admin-empty-state">You have not sent any messages yet.</div>'; return; }
+    sentSlot.innerHTML = messages.map((m) => '<article class="admin-sent-card" data-message-card="' + safe(m.id) + '"><div class="admin-sent-card-head"><div><span class="admin-eyebrow">' + safe(m.audience.replaceAll("_"," ")) + '</span><h3>' + safe(m.title) + '</h3><p>' + safe(formatDate(m.created_at)) + (m.updated_at !== m.created_at ? ' · Edited ' + safe(formatDate(m.updated_at)) : '') + '</p></div><button type="button" class="btn btn-secondary" data-readers="' + safe(m.id) + '">Who read it</button></div><p class="admin-sent-body">' + safe(m.message) + '</p><div class="admin-sent-stats" id="admin-message-stats-' + safe(m.id) + '">Loading delivery status…</div><form class="admin-inline-edit" data-edit-form="' + safe(m.id) + '" hidden><label>Subject<input name="title" maxlength="100" required value="' + safe(m.title) + '"></label><label>Message<textarea name="message" maxlength="1500" required>' + safe(m.message) + '</textarea></label><div><button type="button" class="btn btn-secondary" data-cancel-edit>Cancel</button><button type="submit" class="btn btn-primary">Save changes</button></div></form><div class="admin-readers-panel" id="admin-readers-' + safe(m.id) + '" hidden></div><div class="admin-sent-actions"><button type="button" class="btn btn-secondary" data-edit="' + safe(m.id) + '">Edit message</button></div></article>').join("");
+    messages.forEach(async (m) => {
+      const stats = await supabase.from("admin_message_recipients").select("user_id,read_at").eq("message_id",m.id);
+      const el = sentSlot.querySelector("#admin-message-stats-" + CSS.escape(m.id));
+      if (!el) return;
+      if (stats.error) { el.textContent = "Read tracking unavailable."; return; }
+      const rows = stats.data || [], read = rows.filter((x) => x.read_at).length;
+      el.textContent = rows.length + " recipients · " + read + " read · " + (rows.length-read) + " unread";
+    });
+  }
+  renderSentMessages(sentMessagesResult);
+  const sentSlot = container.querySelector("#admin-sent-list");
+  sentSlot.addEventListener("click", async (event) => {
+    const edit = event.target.closest("[data-edit]");
+    const cancel = event.target.closest("[data-cancel-edit]");
+    const readersButton = event.target.closest("[data-readers]");
+    if (edit) { const form = sentSlot.querySelector('[data-edit-form="' + CSS.escape(edit.dataset.edit) + '"]'); form.hidden = !form.hidden; return; }
+    if (cancel) { cancel.closest("form").hidden = true; return; }
+    if (readersButton) {
+      const id = readersButton.dataset.readers, panel = sentSlot.querySelector("#admin-readers-" + CSS.escape(id));
+      if (!panel.hidden) { panel.hidden = true; return; }
+      panel.hidden = false; panel.innerHTML = '<div class="admin-loading-surface">Loading recipients…</div>';
+      const { data, error } = await supabase.from("admin_message_recipients").select("user_id,read_at").eq("message_id",id);
+      if (error) { panel.textContent = "Recipient details could not be loaded."; return; }
+      const ids = (data || []).map((row) => row.user_id);
+      const people = ids.length ? await supabase.from("profiles").select("id,full_name,email").in("id",ids) : {data:[]};
+      const byId = new Map((people.data || []).map((p) => [p.id,p]));
+      panel.innerHTML = data.length ? data.map((row) => { const person=byId.get(row.user_id)||{}; return '<div class="admin-reader-row"><span><strong>' + safe(person.full_name || "Unnamed user") + '</strong><small>' + safe(person.email || "") + '</small></span><span class="admin-reader-status ' + (row.read_at ? "is-read" : "") + '">' + (row.read_at ? "Read · " + safe(formatDate(row.read_at)) : "Unread") + '</span></div>'; }).join("") : '<p>No recipients found.</p>';
+    }
+  });
+  sentSlot.addEventListener("submit", async (event) => {
+    const form = event.target.closest("[data-edit-form]");
+    if (!form) return;
+    event.preventDefault();
+    const submit = form.querySelector('[type="submit"]'); submit.disabled = true; submit.textContent = "Saving…";
+    try {
+      const { data, error } = await supabase.functions.invoke("admin-message", { body: { action:"edit", messageId:form.dataset.editForm, title:form.elements.title.value.trim(), message:form.elements.message.value.trim() } });
+      if (error) { let detail=error.message; try { const payload=await error.context?.json?.(); if(payload?.error) detail=payload.error; } catch {} throw new Error(detail); }
+      showToast("Message updated for all recipients.", "success");
+      const refreshed=await supabase.from("admin_messages").select("id,title,message,audience,created_at,updated_at").order("created_at",{ascending:false}).limit(100);
+      renderSentMessages(refreshed);
+    } catch (err) { showToast(err.message || "Could not update message.", "error"); }
+    finally { submit.disabled=false; submit.textContent="Save changes"; }
   });
   const slot = container.querySelector("#admin-notification-list");
   if (inboxResult.error) {
