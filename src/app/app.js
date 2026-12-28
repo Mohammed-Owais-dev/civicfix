@@ -182,11 +182,11 @@ async function renderDashboard() {
       </header>
       <nav class="admin-nav-shell" aria-label="Admin sections">
         <div class="admin-nav-scroll">
-          <button class="admin-nav-item active" data-tab="overview"><span class="admin-nav-icon">⌂</span>Overview</button>
-          <button class="admin-nav-item" data-tab="users"><span class="admin-nav-icon">♙</span>People</button>
-          <button class="admin-nav-item" data-tab="departments"><span class="admin-nav-icon">▦</span>Departments</button>
-          <button class="admin-nav-item" data-tab="activity"><span class="admin-nav-icon">◷</span>Activity</button>
-          <button class="admin-nav-item" data-tab="notifications"><span class="admin-nav-icon">♧</span>Notifications</button>
+          <button class="admin-nav-item active" data-tab="overview">Overview</button>
+          <button class="admin-nav-item" data-tab="users">People</button>
+          <button class="admin-nav-item" data-tab="departments">Departments</button>
+          <button class="admin-nav-item" data-tab="activity">Activity</button>
+          <button class="admin-nav-item" data-tab="notifications">Notifications</button>
         </div>
       </nav>
       <div id="admin-tab-content" class="admin-content-stage"></div>
