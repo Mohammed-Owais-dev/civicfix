@@ -1359,3 +1359,33 @@
     font-size: 11px;
   }
 }
+
+
+/* Final language selector layout: text only, no globe icon or reserved icon space. */
+.top-navbar .nav-language-control .nav-language-icon { display: none !important; }
+.top-navbar .nav-language-control {
+  gap: 0 !important;
+}
+.top-navbar .nav-language-control select#nav-lang.nav-lang-select {
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding-left: 12px !important;
+}
+@media (max-width: 768px) {
+  .top-navbar .nav-language-control {
+    flex: 0 0 140px !important;
+    width: 140px !important;
+    min-width: 140px !important;
+    max-width: 140px !important;
+  }
+}
+@media (max-width: 380px) {
+  .top-navbar .nav-language-control {
+    flex-basis: 124px !important;
+    width: 124px !important;
+    min-width: 124px !important;
+    max-width: 124px !important;
+  }
+}
