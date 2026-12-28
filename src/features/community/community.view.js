@@ -129,8 +129,9 @@ export function renderHelpSupportView(container) {
     ["How do I protect my account?","Never share your password or one-time codes. Use the password recovery option if you cannot sign in."]
   ];
   container.innerHTML='<section class="community-page animate-fade-up is-loading">'+header("CIVICFIX GUIDE","Help & Support","Clear answers to help you use CivicFix with confidence.","info") + '<div class="community-loading-wrap">'+communitySkeleton("help")+'</div></section>';
+  const loadingPage = container.querySelector(".community-page");
   window.setTimeout(() => {
-    if (!container.querySelector(".community-loading-wrap")) return;
+    if (!loadingPage?.isConnected || !container.querySelector(".community-loading-wrap")) return;
       container.innerHTML='<section class="community-page animate-fade-up">'+header("CIVICFIX GUIDE","Help & Support","Clear answers to help you use CivicFix with confidence.","info")+
     '<div class="community-help-cards"><a class="glass-panel" href="/report" data-link><span>'+icon("camera",21)+'</span><strong>Report an issue</strong><small>Start a new civic report</small></a><a class="glass-panel" href="/my-reports" data-link><span>'+icon("clipboard",21)+'</span><strong>Track reports</strong><small>Check your submissions</small></a><a class="glass-panel" href="/notifications" data-link><span>'+icon("bell",21)+'</span><strong>Notifications</strong><small>See important updates</small></a><a class="glass-panel" href="/community-impact" data-link><span>'+icon("dashboard",21)+'</span><strong>Community Impact</strong><small>Explore community progress</small></a></div>'+
     '<section class="glass-panel community-section"><div class="community-panel-head"><div><h2>Frequently asked questions</h2><p>Tap a question to see the answer.</p></div></div><div class="community-faq-list">'+faqs.map((f,i)=>'<details '+(i===0?'open':'')+'><summary>'+esc(f[0])+'<span>'+icon("chevron-down",17)+'</span></summary><p>'+esc(f[1])+'</p></details>').join("")+'</div></section>'+
