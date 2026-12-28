@@ -52,64 +52,109 @@ async function renderActivity(container, supabase) {
 }
 
 async function renderNotifications(container, supabase) {
-  container.innerHTML = `
-    <div class="admin-section-intro"><div><span class="admin-eyebrow">MESSAGING CENTRE</span><h2>Messages & notifications</h2><p>Send a direct message or an announcement to a selected group.</p></div></div>
-    <form class="admin-message-composer" id="admin-message-form">
-      <h3>Compose a message</h3>
-      <p>Choose who should receive this notification. Messages appear in recipients' CivicFix notification inbox.</p>
-      <div class="admin-message-grid">
-        <div class="admin-message-field">
-          <label for="admin-message-audience">Send to</label>
-          <select id="admin-message-audience" required>
-            <option value="citizens">All citizens</option>
-            <option value="all_users">All users</option>
-            <option value="department_heads">All department heads</option>
-            <option value="staff">All staff</option>
-            <option value="admins">All admins</option>
-            <option value="user">One specific user</option>
-          </select>
-        </div>
-        <div class="admin-message-field" id="admin-message-user-wrap" hidden>
-          <label for="admin-message-user">Select user</label>
-          <select id="admin-message-user"><option value="">Loading users…</option></select>
-        </div>
-        <div class="admin-message-field full">
-          <label for="admin-message-title">Subject</label>
-          <input id="admin-message-title" maxlength="100" required placeholder="Enter a clear subject" />
-        </div>
-        <div class="admin-message-field full">
-          <label for="admin-message-body">Message</label>
-          <textarea id="admin-message-body" maxlength="1500" required placeholder="Write your message or announcement…"></textarea>
-        </div>
-      </div>
-      <div class="admin-message-actions">
-        <span class="admin-message-hint">Messages are delivered as in-app notifications.</span>
-        <button class="btn btn-primary admin-message-send" id="admin-message-send" type="submit">Send message</button>
-      </div>
-    </form>
-    <div class="admin-notice-card"><span class="admin-notice-symbol">✉</span><div><strong>Admin messaging</strong><p>Only an authenticated admin can send messages. Group messages are delivered to each matching account individually.</p></div></div>
-    <h3 class="admin-notifications-heading">Your notification inbox</h3>
-    <div class="admin-notification-list" id="admin-notification-list"><div class="admin-loading-surface">Loading notifications…</div></div>`;
+  container.innerHTML = '<div class="admin-section-intro"><div><span class="admin-eyebrow">MESSAGING CENTRE</span><h2>Messages & notifications</h2><p>Send a direct message or an announcement to a selected group.</p></div></div>' +
+    '<form class="admin-message-composer" id="admin-message-form">' +
+    '<h3>Compose a message</h3><p>Choose a group, or select multiple individual users.</p>' +
+    '<div class="admin-message-grid">' +
+    '<div class="admin-message-field full"><label for="admin-message-audience">Send to</label><select id="admin-message-audience" required>' +
+    '<option value="citizens">All citizens</option><option value="all_users">All users</option><option value="department_heads">All department heads</option><option value="staff">All staff</option><option value="admins">All admins</option><option value="user">Specific users</option></select></div>' +
+    '<div class="admin-message-field full" id="admin-message-picker-wrap" hidden><label>Selected recipients</label><div class="admin-recipient-picker-summary"><span id="admin-recipient-summary">No users selected</span><button type="button" class="btn btn-secondary" id="admin-open-recipient-picker">Choose users</button></div><div class="admin-recipient-chips" id="admin-recipient-chips"></div></div>' +
+    '<div class="admin-message-field full"><label for="admin-message-title">Subject</label><input id="admin-message-title" maxlength="100" required placeholder="Enter a clear subject" /></div>' +
+    '<div class="admin-message-field full"><label for="admin-message-body">Message</label><textarea id="admin-message-body" maxlength="1500" required placeholder="Write your message or announcement…"></textarea></div></div>' +
+    '<div class="admin-message-actions"><span class="admin-message-hint">Delivered to recipients as in-app notifications.</span><button class="btn btn-primary admin-message-send" id="admin-message-send" type="submit">Send message</button></div></form>' +
+    '<div class="admin-notice-card"><span class="admin-notice-symbol">✉</span><div><strong>Admin messaging</strong><p>Group messages are delivered individually to each matching account.</p></div></div>' +
+    '<h3 class="admin-notifications-heading">Your notification inbox</h3><div class="admin-notification-list" id="admin-notification-list"><div class="admin-loading-surface">Loading notifications…</div></div>' +
+    '<div class="admin-recipient-modal" id="admin-recipient-modal" hidden><div class="admin-recipient-backdrop" data-recipient-close></div><section class="admin-recipient-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-recipient-title">' +
+    '<div class="admin-recipient-dialog-head"><div><span class="admin-eyebrow">RECIPIENTS</span><h3 id="admin-recipient-title">Choose users</h3><p>Search by name or email and select multiple people.</p></div><button type="button" class="admin-recipient-close" aria-label="Close" data-recipient-close>×</button></div>' +
+    '<label class="admin-recipient-search"><span>⌕</span><input id="admin-recipient-search" type="search" placeholder="Search name or email…" autocomplete="off" /></label>' +
+    '<div class="admin-recipient-toolbar"><span id="admin-recipient-result-count">Loading users…</span><button type="button" id="admin-select-filtered">Select visible</button></div>' +
+    '<div class="admin-recipient-results" id="admin-recipient-results"><div class="admin-loading-surface">Loading users…</div></div>' +
+    '<div class="admin-recipient-dialog-foot"><span id="admin-recipient-selected-count">0 selected</span><div><button type="button" class="btn btn-secondary" data-recipient-close>Cancel</button><button type="button" class="btn btn-primary" id="admin-confirm-recipients">Done</button></div></div></section></div>';
+
   const audience = container.querySelector("#admin-message-audience");
-  const userWrap = container.querySelector("#admin-message-user-wrap");
-  const userSelect = container.querySelector("#admin-message-user");
-  const [usersResult, inboxResult] = await Promise.all([
+  const pickerWrap = container.querySelector("#admin-message-picker-wrap");
+  const modal = container.querySelector("#admin-recipient-modal");
+  const search = container.querySelector("#admin-recipient-search");
+  const results = container.querySelector("#admin-recipient-results");
+  const selectedIds = new Set();
+  let users = [];
+  let inboxResult;
+  const [usersResult, inbox] = await Promise.all([
     supabase.from("profiles").select("id,full_name,email,role").order("full_name"),
     supabase.from("notifications").select("id,type,title,message,created_at,read_at").order("created_at", { ascending: false }).limit(30)
   ]);
-  const users = usersResult.data || [];
-  userSelect.innerHTML = users.length ? '<option value="">Choose a user</option>' + users.map((u) => '<option value="' + safe(u.id) + '">' + safe((u.full_name || u.email || "Unnamed user") + " · " + (u.role || "user")) + '</option>').join("") : '<option value="">No users available</option>';
+  inboxResult = inbox;
+  users = usersResult.data || [];
+
+  const selectedUsers = () => users.filter((u) => selectedIds.has(u.id));
+  const renderSelected = () => {
+    const chosen = selectedUsers();
+    container.querySelector("#admin-recipient-summary").textContent = chosen.length ? chosen.length + " user(s) selected" : "No users selected";
+    container.querySelector("#admin-recipient-selected-count").textContent = chosen.length + " selected";
+    container.querySelector("#admin-recipient-chips").innerHTML = chosen.map((u) =>
+      '<span class="admin-recipient-chip">' + safe(u.full_name || u.email || "Unnamed user") + '<button type="button" data-remove-recipient="' + safe(u.id) + '" aria-label="Remove ' + safe(u.full_name || u.email || "user") + '">×</button></span>'
+    ).join("");
+  };
+  const renderUsers = () => {
+    const term = search.value.trim().toLowerCase();
+    const filtered = users.filter((u) => [u.full_name, u.email, u.role].some((v) => String(v || "").toLowerCase().includes(term)));
+    container.querySelector("#admin-recipient-result-count").textContent = filtered.length + " user(s) found";
+    results.innerHTML = filtered.length ? filtered.map((u) => {
+      const name = u.full_name || "Unnamed user";
+      const email = u.email || "No email available";
+      return '<label class="admin-recipient-option"><input type="checkbox" data-recipient-id="' + safe(u.id) + '"' + (selectedIds.has(u.id) ? " checked" : "") + ' /><span class="admin-recipient-avatar">' + safe(name.trim().charAt(0).toUpperCase()) + '</span><span class="admin-recipient-user-copy"><strong>' + safe(name) + '</strong><small>' + safe(email) + '</small></span><span class="admin-recipient-role">' + safe(u.role || "user") + '</span></label>';
+    }).join("") : '<div class="admin-empty-state">No matching users found.</div>';
+  };
   audience.addEventListener("change", () => {
-    userWrap.hidden = audience.value !== "user";
-    userSelect.required = audience.value === "user";
+    const specific = audience.value === "user";
+    pickerWrap.hidden = !specific;
+    if (!specific) {
+      selectedIds.clear();
+      renderSelected();
+    }
   });
+  container.querySelector("#admin-open-recipient-picker").addEventListener("click", () => {
+    modal.hidden = false;
+    search.value = "";
+    renderUsers();
+    search.focus();
+  });
+  modal.querySelectorAll("[data-recipient-close]").forEach((button) => button.addEventListener("click", () => { modal.hidden = true; }));
+  search.addEventListener("input", renderUsers);
+  results.addEventListener("change", (event) => {
+    const checkbox = event.target.closest("[data-recipient-id]");
+    if (!checkbox) return;
+    if (checkbox.checked) selectedIds.add(checkbox.dataset.recipientId);
+    else selectedIds.delete(checkbox.dataset.recipientId);
+    renderSelected();
+    container.querySelector("#admin-recipient-selected-count").textContent = selectedIds.size + " selected";
+  });
+  container.querySelector("#admin-select-filtered").addEventListener("click", () => {
+    const term = search.value.trim().toLowerCase();
+    users.filter((u) => [u.full_name, u.email, u.role].some((v) => String(v || "").toLowerCase().includes(term))).forEach((u) => selectedIds.add(u.id));
+    renderUsers();
+    renderSelected();
+  });
+  container.querySelector("#admin-confirm-recipients").addEventListener("click", () => {
+    modal.hidden = true;
+    renderSelected();
+  });
+  container.querySelector("#admin-recipient-chips").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-remove-recipient]");
+    if (!button) return;
+    selectedIds.delete(button.dataset.removeRecipient);
+    renderSelected();
+    renderUsers();
+  });
+  renderSelected();
+
   container.querySelector("#admin-message-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const title = container.querySelector("#admin-message-title").value.trim();
     const message = container.querySelector("#admin-message-body").value.trim();
-    const targetUserId = userSelect.value;
-    if (!title || !message || (audience.value === "user" && !targetUserId)) {
-      showToast("Complete the subject, message, and recipient.", "error");
+    const targetUserIds = [...selectedIds];
+    if (!title || !message || (audience.value === "user" && !targetUserIds.length)) {
+      showToast(audience.value === "user" && !targetUserIds.length ? "Choose at least one recipient." : "Complete the subject and message.", "error");
       return;
     }
     const sendButton = container.querySelector("#admin-message-send");
@@ -117,7 +162,7 @@ async function renderNotifications(container, supabase) {
     sendButton.textContent = "Sending…";
     try {
       const { data, error } = await supabase.functions.invoke("admin-message", {
-        body: { audience: audience.value, targetUserId: audience.value === "user" ? targetUserId : null, title, message }
+        body: { audience: audience.value, targetUserIds: audience.value === "user" ? targetUserIds : [], title, message }
       });
       if (error) {
         let detail = error.message || "Could not send the message.";
@@ -127,6 +172,8 @@ async function renderNotifications(container, supabase) {
       showToast("Message sent to " + (data?.sentCount ?? "selected") + " account(s).", "success");
       container.querySelector("#admin-message-title").value = "";
       container.querySelector("#admin-message-body").value = "";
+      selectedIds.clear();
+      renderSelected();
     } catch (err) {
       showToast(err.message || "Could not send the message.", "error");
     } finally {
