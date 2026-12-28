@@ -5,7 +5,7 @@ import { registerRoute, initRouter, navigate } from "./router.js";
 import { ROLES } from "../config/constants.js";
 import { renderNavbar } from "../components/navbar/navbar.js";
 import { showToast } from "../components/toast/toast.js";
-import { fetchCurrentProfile, signOutUser } from "../features/auth/auth.service.js";
+import { fetchCurrentProfile, signOutUser, getHomeRouteForRole } from "../features/auth/auth.service.js";
 import { renderAuthView } from "../features/auth/auth.view.js";
 import { renderIssuesFeedView } from "../features/issues/issues.view.js";
 import { renderReportFormView } from "../features/issues/report-form.view.js";
@@ -289,6 +289,11 @@ async function bootstrap() {
 
   refreshChrome();
   initRouter();
+
+  // OAuth returns to /login. After Supabase restores the session, open the user workspace.
+  if (getState().user && window.location.pathname.split("?")[0].replace(/\/$/, "") === "/login") {
+    navigate(getHomeRouteForRole(getState().user.role), false);
+  }
 }
 
 bootstrap();
