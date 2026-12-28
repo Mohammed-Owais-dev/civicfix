@@ -175,3 +175,73 @@
  .admin-nav-item,.admin-info-card { transition:none; }
  .admin-loading-spinner { animation:none; }
 }
+
+/* Admin section navigation — aligned with the CivicFix top navigation */
+.admin-nav-shell {
+  top: 74px;
+  padding: 5px 9px;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(190%);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.admin-nav-scroll { align-items:center; gap:3px; }
+.admin-nav-item {
+  flex: 1 1 0;
+  min-width: max-content;
+  padding: 11px 17px;
+  border-radius: 11px;
+  font-size: .84rem;
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+.admin-nav-item.active {
+  background: var(--glass-bg-elevated);
+  color: var(--text-main);
+  box-shadow: 0 1px 4px rgba(15,23,42,.08), inset 0 1px rgba(255,255,255,.5);
+}
+.admin-nav-item:hover:not(.active) { background: rgba(127,127,127,.09); }
+.admin-nav-icon { display:none !important; }
+.admin-message-composer {
+  padding: 19px;
+  margin-bottom: 15px;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--glass-highlight),var(--glass-shadow);
+}
+.admin-message-composer h3 { font-size:1rem; margin:0 0 5px; letter-spacing:-.02em; }
+.admin-message-composer>p { color:var(--text-muted);font-size:.8rem;margin-bottom:16px; }
+.admin-message-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+.admin-message-field { display:flex;flex-direction:column;gap:6px;min-width:0; }
+.admin-message-field.full { grid-column:1/-1; }
+.admin-message-field label { color:var(--text-muted);font-size:.75rem;font-weight:700; }
+.admin-message-field input,.admin-message-field select,.admin-message-field textarea {
+  width:100%;min-width:0;padding:11px 12px;border:1px solid var(--glass-border);
+  border-radius:12px;background:var(--glass-bg-elevated);color:var(--text-main);
+  outline:none;font:inherit;font-size:.84rem;transition:border-color .18s ease,box-shadow .18s ease;
+}
+.admin-message-field textarea { min-height:112px;resize:vertical;line-height:1.5; }
+.admin-message-field input:focus,.admin-message-field select:focus,.admin-message-field textarea:focus {
+  border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-soft);
+}
+.admin-message-actions { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px; }
+.admin-message-hint { color:var(--text-muted);font-size:.72rem; }
+.admin-message-send { min-width:135px; }
+.admin-message-send:disabled { opacity:.6;cursor:wait; }
+.admin-notifications-heading { margin:20px 0 10px;font-size:.95rem;letter-spacing:-.02em; }
+@media(max-width:760px) {
+ .admin-nav-shell { top:66px;padding:4px 5px; }
+ .admin-nav-item { flex:0 0 auto;padding:10px 13px;font-size:.79rem; }
+}
+@media(max-width:520px) {
+ .admin-message-grid { grid-template-columns:1fr; }
+ .admin-message-field.full { grid-column:auto; }
+ .admin-message-composer { padding:15px; }
+ .admin-message-actions { align-items:stretch;flex-direction:column; }
+ .admin-message-send { width:100%; }
+}
