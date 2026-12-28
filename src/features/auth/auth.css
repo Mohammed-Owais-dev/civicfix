@@ -96,3 +96,23 @@
   color: var(--text-main);
   text-decoration: underline;
 }
+
+
+/* Google sign-in button: crisp brand mark with stable alignment. */
+.auth-card .google-auth-btn {
+  display: flex; align-items: center; justify-content: center;
+  gap: 11px; min-height: 46px; padding: 10px 16px;
+  font-family: inherit; font-size: .92rem; font-weight: 700;
+  line-height: 1.2; white-space: nowrap;
+}
+.auth-card .google-auth-btn .google-brand-icon {
+  display: block; flex: 0 0 20px; width: 20px; height: 20px;
+  overflow: visible; object-fit: contain;
+}
+.auth-card .google-auth-btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .auth-card .google-auth-btn { min-height: 44px; gap: 9px; }
+}
