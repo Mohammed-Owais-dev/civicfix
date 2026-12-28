@@ -40,7 +40,7 @@ export async function renderIssuesFeedView(container) {
         <p style="color:var(--text-muted);">${t("tagline")}</p>
       </div>
 
-      <section class="map-shell" aria-label="Community issue map">
+      <section class="map-shell home-map-shell" aria-label="Community issue map">
         <header class="map-panel-head">
           <div class="map-panel-title">
             <span class="map-panel-icon">${icon("map",19)}</span>
