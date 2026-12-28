@@ -37,14 +37,17 @@ function initMacTooltips() {
   const captureTitles = (root) => {
     if (!(root instanceof Element)) return;
     const nodes = [];
-    if (root.matches("[title]")) nodes.push(root);
-    nodes.push(...root.querySelectorAll("[title]"));
+    if (root.matches("[title], button[aria-label], a[aria-label], [role='button'][aria-label], select[aria-label], input[aria-label], textarea[aria-label]")) nodes.push(root);
+    nodes.push(...root.querySelectorAll("[title], button[aria-label], a[aria-label], [role='button'][aria-label], select[aria-label], input[aria-label], textarea[aria-label]"));
     nodes.forEach((node) => {
-      const value = node.getAttribute("title");
-      if (value && value.trim()) {
-        node.dataset.cfTooltip = value.trim();
-        node.removeAttribute("title");
-      }
+      const explicitTitle = node.getAttribute("title");
+      const hasVisibleText = Boolean(node.textContent?.trim());
+      const ariaLabel = node.getAttribute("aria-label");
+      // Use explicit titles first. For icon-only controls, reuse their accessible
+      // label so the visual tooltip and screen-reader name stay consistent.
+      const value = explicitTitle?.trim() || (!hasVisibleText ? ariaLabel?.trim() : "");
+      if (value) node.dataset.cfTooltip = value;
+      if (explicitTitle) node.removeAttribute("title");
     });
   };
 
@@ -85,7 +88,7 @@ function initMacTooltips() {
       });
     });
   });
-  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["title"] });
+  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["title", "aria-label"] });
 
   document.addEventListener("pointerover", (event) => {
     const target = event.target.closest?.("[data-cf-tooltip]");
