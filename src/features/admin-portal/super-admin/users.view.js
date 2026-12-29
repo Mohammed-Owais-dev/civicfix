@@ -71,12 +71,12 @@ export async function renderUsersView(container) {
           <div class="auth-field" style="margin:0;">
             <label for="inv-role">Role</label>
             <select class="glass-input" id="inv-role">
-              <option value="staff">Staff (Field Worker)</option>
+              <option value="city_admin">City Admin</option>\n              <option value="staff">Staff (Field Worker)</option>
               <option value="department_head">Department Head</option>
               <option value="admin">Admin</option>
             </select>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Send Invite Link</button>
+          <div id="inv-city-fields" hidden style="display:none; flex-direction:column; gap:14px;">\n            <div class="auth-field" style="margin:0;"><label for="inv-city-name">City name</label><input class="glass-input" id="inv-city-name" placeholder="e.g. Kadapa" /></div>\n            <div class="auth-field" style="margin:0;"><label for="inv-city-state">State</label><input class="glass-input" id="inv-city-state" placeholder="e.g. Andhra Pradesh" /></div>\n          </div>\n          <button type="submit" class="btn btn-primary" style="width:100%;">Send Invite Link</button>
         </form>
       `,
       onMount(root) {
@@ -87,7 +87,7 @@ export async function renderUsersView(container) {
               body: {
                 fullName: root.querySelector("#inv-name").value,
                 email: root.querySelector("#inv-email").value,
-                role: root.querySelector("#inv-role").value,
+                role: root.querySelector("#inv-role").value,\n                cityName: root.querySelector("#inv-city-name")?.value.trim() || "",\n                cityState: root.querySelector("#inv-city-state")?.value.trim() || "",
               },
             });
             if (error) throw error;
