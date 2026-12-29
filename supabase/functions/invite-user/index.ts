@@ -121,9 +121,60 @@ serve(async (req) => {
       cityId = department.city_id;
     }
 
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const normalizedFullName = String(fullName || "").trim();
+
+    if (!normalizedEmail) {
+      return jsonResponse({ error: "Email address is required." }, 400);
+    }
+
+    // If this email already has a CivicFix profile, change that account's
+    // role and assignments instead of trying to create a duplicate Auth user.
+    const { data: existingProfile, error: existingProfileError } = await adminClient
+      .from("profiles")
+      .select("id")
+      .ilike("email", normalizedEmail)
+      .limit(1)
+      .maybeSingle();
+
+    if (existingProfileError) throw existingProfileError;
+
+    if (existingProfile) {
+      if (existingProfile.id === caller.id) {
+        return jsonResponse({ error: "You cannot change your own role from this screen." }, 403);
+      }
+
+      const profileChanges: Record<string, unknown> = {
+        role,
+        department_id: assignedDepartmentId,
+        city_id: cityId,
+      };
+      if (normalizedFullName) profileChanges.full_name = normalizedFullName;
+
+      const { data: updatedProfile, error: profileUpdateError } = await adminClient
+        .from("profiles")
+        .update(profileChanges)
+        .eq("id", existingProfile.id)
+        .select("id")
+        .maybeSingle();
+
+      if (profileUpdateError) throw profileUpdateError;
+      if (!updatedProfile) {
+        return jsonResponse({ error: "The existing account was found, but its role could not be updated." }, 409);
+      }
+
+      return jsonResponse({
+        ok: true,
+        existingUser: true,
+        userId: existingProfile.id,
+        cityId,
+        message: "Existing user's role and assignment updated successfully.",
+      });
+    }
+
     const { data, error } = await adminClient.auth.admin.inviteUserByEmail(
-      String(email || "").trim(),
-      { data: { full_name: String(fullName || "").trim() } }
+      normalizedEmail,
+      { data: { full_name: normalizedFullName } }
     );
 
     if (error) throw error;
@@ -143,7 +194,13 @@ serve(async (req) => {
       throw profileUpdateError;
     }
 
-    return jsonResponse({ ok: true, userId: data.user.id, cityId });
+    return jsonResponse({
+      ok: true,
+      existingUser: false,
+      userId: data.user.id,
+      cityId,
+      message: "Invitation sent successfully.",
+    });
   } catch (err) {
     return jsonResponse({
       error: err instanceof Error ? err.message : String(err),
