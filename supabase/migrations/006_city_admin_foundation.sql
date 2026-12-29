@@ -33,13 +33,13 @@ alter table public.cities enable row level security;
 drop policy if exists "Signed-in users read their city" on public.cities;
 create policy "Signed-in users read their city" on public.cities for select to authenticated
 using (id = (select private.current_user_city_id()) or exists (
-  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'
+  select 1 from public.profiles p where p.id = (select auth.uid()) and public.current_user_role() = 'admin'
 ));
 
 drop policy if exists "City admins read city profiles" on public.profiles;
 create policy "City admins read city profiles" on public.profiles for select to authenticated
 using (city_id = (select private.current_user_city_id()) and exists (
-  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'city_admin'
+  select 1 where public.current_user_role() = 'city_admin'
 ));
 
 drop policy if exists "City admins create city departments" on public.departments;
