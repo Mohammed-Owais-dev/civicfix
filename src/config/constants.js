@@ -2,6 +2,7 @@ export const ROLES = Object.freeze({
   CITIZEN: "citizen",
   STAFF: "staff",
   DEPT_HEAD: "department_head",
+  CITY_ADMIN: "city_admin",
   ADMIN: "admin",
 });
 
