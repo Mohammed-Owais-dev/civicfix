@@ -12,6 +12,7 @@ import { renderReportFormView } from "../features/issues/report-form.view.js";
 import { renderMyReportsView } from "../features/citizen-portal/my-reports.view.js";
 import { renderExploreMapView, renderNotificationsView, renderCommunityImpactView, renderHelpSupportView } from "../features/community/community.view.js";
 import { renderStaffQueueView } from "../features/admin-portal/staff/assigned.view.js";
+import { renderCityAdminView } from "../features/admin-portal/city-admin/city-admin.view.js";
 import { renderDeptQueueView } from "../features/admin-portal/department-head/dept-queue.view.js";
 import { renderAnalyticsView } from "../features/admin-portal/super-admin/analytics.view.js";
 import { renderUsersView } from "../features/admin-portal/super-admin/users.view.js";
@@ -236,7 +237,7 @@ async function bootstrap() {
   registerRoute("/report", () => {
     refreshChrome();
     renderReportFormView(mainEl());
-  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
+  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.CITY_ADMIN, ROLES.ADMIN]);
 
   registerRoute("/explore-map", () => {
     refreshChrome();
@@ -246,7 +247,7 @@ async function bootstrap() {
   registerRoute("/notifications", () => {
     refreshChrome();
     renderNotificationsView(mainEl());
-  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
+  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.CITY_ADMIN, ROLES.ADMIN]);
 
   registerRoute("/community-impact", () => {
     refreshChrome();
@@ -272,7 +273,7 @@ async function bootstrap() {
       refreshChrome();
       renderMyReportsView(mainEl());
     },
-    [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]
+    [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.CITY_ADMIN, ROLES.ADMIN]
   );
 
   registerRoute(
@@ -281,23 +282,23 @@ async function bootstrap() {
       refreshChrome();
       renderDashboard();
     },
-    [ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]
+    [ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.CITY_ADMIN, ROLES.ADMIN]
   );
 
   registerRoute("/profile", () => {
     refreshChrome();
     renderProfilePage(mainEl());
-  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
+  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.CITY_ADMIN, ROLES.ADMIN]);
 
   registerRoute("/security", () => {
     refreshChrome();
     renderSecurityPage(mainEl());
-  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
+  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.CITY_ADMIN, ROLES.ADMIN]);
 
   registerRoute("/settings", () => {
     refreshChrome();
     renderSettingsPage(mainEl());
-  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.ADMIN]);
+  }, [ROLES.CITIZEN, ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.CITY_ADMIN, ROLES.ADMIN]);
 
   document.addEventListener("civicfix:refresh-chrome", refreshChrome);
 
