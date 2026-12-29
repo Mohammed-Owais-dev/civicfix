@@ -36,6 +36,14 @@ using (id = (select private.current_user_city_id()) or exists (
   select 1 from public.profiles p where p.id = (select auth.uid()) and public.current_user_role() = 'admin'
 ));
 
+drop policy if exists "City admins read all city profiles" on public.profiles;
+create policy "City admins read all city profiles"
+on public.profiles for select to authenticated
+using (
+  city_id = (select private.current_user_city_id())
+  and public.current_user_role() = 'city_admin'
+);
+
 drop policy if exists "City admins read city profiles" on public.profiles;
 create policy "City admins read city profiles" on public.profiles for select to authenticated
 using (city_id = (select private.current_user_city_id()) and exists (
