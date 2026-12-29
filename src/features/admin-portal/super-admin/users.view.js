@@ -74,7 +74,6 @@ export async function renderUsersView(container) {
               <option value="city_admin">City Admin</option>
               <option value="staff">Staff (Field Worker)</option>
               <option value="department_head">Department Head</option>
-              <option value="admin">Admin</option>
             </select>
           </div>
           <div id="inv-city-fields" hidden style="display:none; flex-direction:column; gap:14px;">
@@ -85,6 +84,24 @@ export async function renderUsersView(container) {
         </form>
       `,
       onMount(root) {
+        const roleSelect = root.querySelector("#inv-role");
+        const cityFields = root.querySelector("#inv-city-fields");
+        const cityNameInput = root.querySelector("#inv-city-name");
+        const cityStateInput = root.querySelector("#inv-city-state");
+
+        const syncCityFields = () => {
+          const isCityAdmin = roleSelect?.value === "city_admin";
+          if (cityFields) {
+            cityFields.hidden = !isCityAdmin;
+            cityFields.style.display = isCityAdmin ? "flex" : "none";
+          }
+          if (cityNameInput) cityNameInput.required = isCityAdmin;
+          if (cityStateInput) cityStateInput.required = isCityAdmin;
+        };
+
+        roleSelect?.addEventListener("change", syncCityFields);
+        syncCityFields();
+
         root.querySelector("#invite-form")?.addEventListener("submit", async (e) => {
           e.preventDefault();
           try {
@@ -102,7 +119,16 @@ export async function renderUsersView(container) {
             closeModal();
             await loadUsers();
           } catch (err) {
-            showToast(err.message || "Could not send invite", "error");
+            let message = err?.message || "Could not send invite";
+            if (err?.context instanceof Response) {
+              try {
+                const responseBody = await err.context.clone().json();
+                message = responseBody?.error || message;
+              } catch {
+                // Keep the original Supabase error when the response is not JSON.
+              }
+            }
+            showToast(message, "error");
           }
         });
       },
