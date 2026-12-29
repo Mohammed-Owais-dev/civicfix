@@ -170,6 +170,11 @@ async function renderDashboard() {
     return;
   }
 
+  if (user.role === ROLES.CITY_ADMIN) {
+    await renderCityAdminView(root);
+    return;
+  }
+
   // Super Admin workspace — macOS-inspired segmented glass navigation.
   root.innerHTML = `
     <section class="admin-workspace animate-fade-up">
