@@ -105,7 +105,7 @@ export async function renderUsersView(container) {
         root.querySelector("#invite-form")?.addEventListener("submit", async (e) => {
           e.preventDefault();
           try {
-            const { error } = await supabase.functions.invoke("invite-user", {
+            const { data, error } = await supabase.functions.invoke("invite-user", {
               body: {
                 fullName: root.querySelector("#inv-name").value,
                 email: root.querySelector("#inv-email").value,
@@ -115,7 +115,12 @@ export async function renderUsersView(container) {
               },
             });
             if (error) throw error;
-            showToast("Invite sent!", "success");
+            showToast(
+              data?.existingUser
+                ? "Existing user's role and assignment updated successfully."
+                : "Invitation sent successfully.",
+              "success"
+            );
             closeModal();
             await loadUsers();
           } catch (err) {
