@@ -88,9 +88,10 @@ export async function renderCityAdminView(container) {
       draw();
     },
     departments() {
-      slot.innerHTML = panelTitle("ORGANISATION","Departments","Create and maintain the departments operating in your city.",'<button type="button" class="btn btn-primary" id="city-add-dept">Add department</button>')+
-        '<div class="city-admin-card-grid">'+(departments.length?departments.map(d=>{const members=people.filter(p=>p.department_id===d.id);const head=members.find(p=>p.role==="department_head");return '<article class="city-admin-department-card"><div class="city-admin-dept-card-top"><span class="city-admin-dept-symbol">▦</span><span class="city-admin-dept-total">'+members.length+' members</span></div><h3>'+safe(d.name)+'</h3><p>'+safe(d.category_key||"General")+'</p><div class="city-admin-dept-lead"><span>Department Head</span><strong>'+safe(head?.full_name||"Not assigned")+'</strong></div><div class="city-admin-dept-card-foot">'+members.filter(p=>p.role==="staff").length+' staff · '+issues.filter(i=>i.department_id===d.id).length+' complaints</div></article>';}).join(""):'<div class="city-admin-empty">No departments found for this city.</div>')+'</div>';
+      slot.innerHTML = panelTitle("CITY ORGANISATION","Departments","Select a department to view the complaints routed to its team.",'<button type="button" class="btn btn-primary" id="city-add-dept">Add department</button>')+
+        '<div class="city-admin-department-grid">'+(departments.length?departments.map(d=>{const members=people.filter(p=>p.department_id===d.id);const head=members.find(p=>p.role==="department_head");const rows=issues.filter(i=>i.department_id===d.id);const active=rows.filter(i=>!["resolved","rejected"].includes(i.status)).length;return '<button type="button" class="city-admin-department-tile" data-city-department="'+safe(d.id)+'"><span class="city-admin-dept-tile-top"><span class="city-admin-dept-symbol">▦</span><span class="city-admin-dept-open">'+active+' active</span></span><span class="city-admin-dept-tile-name">'+safe(d.name)+'</span><span class="city-admin-dept-tile-category">'+safe(d.category_key||"General")+'</span><span class="city-admin-dept-tile-meta"><span>'+safe(head?.full_name||"Head not assigned")+'</span><span>'+rows.length+' complaints</span></span><span class="city-admin-dept-tile-action">View department <span aria-hidden="true">↗</span></span></button>';}).join(""):'<div class="city-admin-empty">No departments found for this city.</div>')+'</div>';
       slot.querySelector("#city-add-dept").addEventListener("click",()=>departmentModal());
+      slot.querySelectorAll("[data-city-department]").forEach(button=>button.addEventListener("click",()=>openDepartment(button.dataset.cityDepartment)));
     },
     residents() {
       const residents=people.filter(p=>p.role==="citizen");
@@ -105,6 +106,18 @@ export async function renderCityAdminView(container) {
     },
     messages() { renderMessages(); },
   };
+
+  function openDepartment(departmentId) {
+    const department=departments.find(d=>d.id===departmentId);
+    if(!department)return;
+    const rows=issues.filter(i=>i.department_id===departmentId);
+    const members=people.filter(p=>p.department_id===departmentId);
+    const head=members.find(p=>p.role==="department_head");
+    const staff=members.filter(p=>p.role==="staff");
+    const active=rows.filter(i=>!["resolved","rejected"].includes(i.status)).length;
+    const complaintRows=rows.length?rows.map(i=>'<article class="city-admin-dept-complaint"><div class="city-admin-dept-complaint-main"><strong>'+safe(i.title)+'</strong><span>'+safe(i.category)+' · '+safe(dateLabel(i.created_at))+'</span></div><span class="city-admin-status status-'+safe(i.status)+'">'+safe(statusLabel(i.status))+'</span><p>'+safe(i.description)+'</p><small>Assigned staff: '+safe(personName(i.assigned_staff_id))+'</small></article>').join(""):'<div class="city-admin-dept-empty"><span>▤</span><strong>No complaints assigned yet</strong><p>Complaints verified and routed to this department will appear here.</p></div>';
+    openModal({title:department.name,contentHtml:'<div class="city-admin-dept-window"><div class="city-admin-dept-window-summary"><div><span>DEPARTMENT OVERVIEW</span><strong>'+rows.length+'</strong><small>Total complaints</small></div><div><span>ACTIVE WORK</span><strong>'+active+'</strong><small>Awaiting completion</small></div><div><span>TEAM MEMBERS</span><strong>'+members.length+'</strong><small>'+staff.length+' staff</small></div></div><section class="city-admin-dept-window-team"><div><span>Department Head</span><strong>'+safe(head?.full_name||"Not assigned")+'</strong></div><div><span>Assigned staff</span><strong>'+safe(staff.map(p=>p.full_name).filter(Boolean).join(", ")||"No staff assigned")+'</strong></div></section><div class="city-admin-dept-window-heading"><div><h3>Assigned complaints</h3><p>Reports routed to this department by the City Admin.</p></div><span>'+rows.length+' total</span></div><div class="city-admin-dept-complaint-list">'+complaintRows+'</div></div>'});
+  }
 
   async function departmentModal() {
     openModal({title:"Add department",contentHtml:'<form id="city-dept-form" class="city-admin-modal-form"><label>Department name<input class="glass-input" name="name" maxlength="100" required placeholder="e.g. Roads & Infrastructure"></label><label>Category key<input class="glass-input" name="category_key" maxlength="80" required placeholder="e.g. roads"></label><button class="btn btn-primary" type="submit">Create department</button></form>',onMount(root){root.querySelector("form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;const values={name:f.elements.name.value.trim(),category_key:f.elements.category_key.value.trim(),city_id:cityId};try{const result=await supabase.from("departments").insert(values);if(result.error)throw result.error;showToast("Department created.","success");closeModal();await loadData();}catch(err){showToast(err.message||"Could not create department.","error");}});}});
