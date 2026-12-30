@@ -24,6 +24,7 @@ export async function renderCityAdminView(container) {
   }
 
   let city, departments = [], people = [], issues = [];
+  let unassignedDepartments = 0, unassignedIssues = 0;
   let activeTab = "overview";
   let messageRows = [];
   const loadData = async () => {
@@ -32,7 +33,9 @@ export async function renderCityAdminView(container) {
       supabase.from("cities").select("id,name,state,is_active").eq("id",cityId).maybeSingle(),
       supabase.from("departments").select("id,name,category_key,created_at").eq("city_id",cityId).order("name"),
       supabase.from("profiles").select("id,full_name,email,role,department_id,created_at").eq("city_id",cityId).order("full_name"),
-      supabase.from("issues").select("id,title,description,category,status,created_at,department_id,assigned_staff_id,reporter_id,latitude,longitude,resolution_note").eq("city_id",cityId).order("created_at",{ascending:false}).limit(500)
+      supabase.from("issues").select("id,title,description,category,status,created_at,department_id,assigned_staff_id,reporter_id,latitude,longitude,resolution_note").eq("city_id",cityId).order("created_at",{ascending:false}).limit(500),
+      supabase.from("departments").select("id",{count:"exact",head:true}).is("city_id",null),
+      supabase.from("issues").select("id",{count:"exact",head:true}).is("city_id",null)
     ]);
     if (results[0].error || !results[0].data) throw results[0].error || new Error("City information unavailable.");
     if (results[1].error) throw results[1].error;
@@ -42,6 +45,8 @@ export async function renderCityAdminView(container) {
     departments = results[1].data || [];
     people = results[2].data || [];
     issues = results[3].data || [];
+    unassignedDepartments = results[4].count || 0;
+    unassignedIssues = results[5].count || 0;
     container.querySelector("#city-admin-subtitle").textContent = [city.name,city.state].filter(Boolean).join(", ");
     renderers[activeTab]();
   };
@@ -53,7 +58,10 @@ export async function renderCityAdminView(container) {
   const renderers = {
     overview() {
       const resolved=countStatus("resolved"), open=countStatus("open")+countStatus("verified"), progress=countStatus("in_progress");
-      slot.innerHTML = panelTitle("CITY SNAPSHOT","Welcome, "+(user.full_name||"City Admin"),"Operational overview for "+city.name+".")+
+      const setupNotice = unassignedDepartments || unassignedIssues
+        ? '<div class="city-admin-setup-notice"><strong>Some existing records are not assigned to a city</strong><p>'+unassignedDepartments+' department(s) and '+unassignedIssues+' complaint(s) currently have no city assignment. Ask the Super Admin to map them to the correct city before managing those records here.</p></div>'
+        : '';
+      slot.innerHTML = panelTitle("CITY SNAPSHOT","Welcome, "+(user.full_name||"City Admin"),"Operational overview for "+city.name+".")+setupNotice+
         '<div class="city-admin-metrics">'+metric(issues.length,"Total complaints","▤")+metric(open,"Awaiting action","◷","is-warning")+metric(progress,"In progress","↗","is-info")+metric(resolved,"Resolved","✓","is-success")+'</div>'+
         '<div class="city-admin-overview-grid"><section class="city-admin-panel"><div class="city-admin-panel-head"><div><h3>Department overview</h3><p>Teams and workload</p></div><button class="city-admin-text-button" data-open-tab="departments">Manage</button></div>'+
         (departments.length?departments.map(d=>{const rows=issues.filter(i=>i.department_id===d.id);const members=people.filter(p=>p.department_id===d.id);return '<div class="city-admin-dept-row"><span class="city-admin-dept-symbol">▦</span><div class="city-admin-dept-copy"><strong>'+safe(d.name)+'</strong><small>'+members.length+' team members · '+rows.length+' complaints</small></div><span class="city-admin-dept-total">'+rows.filter(i=>i.status!=="resolved").length+' open</span></div>';}).join(""):'<p class="city-admin-empty-note">No departments yet.</p>')+
