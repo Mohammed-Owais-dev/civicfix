@@ -236,6 +236,12 @@ async function bootstrap() {
 
   registerRoute("/", () => {
     refreshChrome();
+    const { user } = getState();
+    // Internal CivicFix roles should land in their role-specific workspace.
+    if (user && [ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.CITY_ADMIN, ROLES.ADMIN].includes(user.role)) {
+      navigate("/dashboard", false);
+      return;
+    }
     renderIssuesFeedView(mainEl());
   });
 
