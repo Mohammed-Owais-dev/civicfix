@@ -11,7 +11,7 @@ function renderMobileDock(user = null) {
   if (!dock) return;
 
   const currentPath = window.location.pathname || "/";
-  const isStaffOrAdmin = ["staff", "dept_head", "admin"].includes(user?.role);
+  const isStaffOrAdmin = ["staff", "dept_head", "city_admin", "admin"].includes(user?.role);
   const links = [
     { path: "/", label: "Home", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>' },
     { path: "/explore-map", label: "Explore", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg>' },
