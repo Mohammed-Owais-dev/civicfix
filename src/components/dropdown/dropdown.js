@@ -31,20 +31,39 @@ function positionDropdown(wrap) {
   const menu = wrap?._cfMenu || wrap?.querySelector(".cf-select-menu");
   if (!trigger || !menu || menu.parentElement !== document.body) return;
 
+  if (!trigger.isConnected) {
+    closeDropdown(wrap);
+    return;
+  }
+
   const rect = trigger.getBoundingClientRect();
   const gap = 8;
   const viewportPadding = 12;
   const width = rect.width;
+  const viewportHeight = window.innerHeight;
   const left = Math.max(
     viewportPadding,
     Math.min(rect.left, window.innerWidth - width - viewportPadding)
   );
 
+  // Keep the menu attached to its trigger while the document or any nested
+  // scroll container moves. Flip it above the trigger when there is not
+  // enough room below, and constrain its height to the visible viewport.
+  const belowSpace = Math.max(0, viewportHeight - rect.bottom - gap - viewportPadding);
+  const aboveSpace = Math.max(0, rect.top - gap - viewportPadding);
+  const menuHeight = Math.min(menu.scrollHeight || 280, 280);
+  const openAbove = belowSpace < Math.min(menuHeight, 180) && aboveSpace > belowSpace;
+  const availableSpace = openAbove ? aboveSpace : belowSpace;
+  const maxHeight = Math.max(96, Math.min(280, availableSpace));
+
   menu.style.position = "fixed";
-  menu.style.top = `${rect.bottom + gap}px`;
+  menu.style.top = openAbove
+    ? `${Math.max(viewportPadding, rect.top - gap - Math.min(menuHeight, maxHeight))}px`
+    : `${Math.min(viewportHeight - viewportPadding - Math.min(menuHeight, maxHeight), rect.bottom + gap)}px`;
   menu.style.left = `${left}px`;
   menu.style.right = "auto";
   menu.style.width = `${width}px`;
+  menu.style.maxHeight = `${maxHeight}px`;
   menu.style.zIndex = "10001";
 }
 
@@ -182,19 +201,35 @@ export function initCustomDropdowns(root = document) {
   root.querySelectorAll?.(SELECTOR).forEach(enhanceSelect);
 
   if (root === document && !window.__civicFixDropdownObserver) {
-    document.addEventListener("click", (event) => {
-      if (!event.target.closest(".cf-select-wrap")) closeAll();
-    });
+    // The menu is portaled to body, so treat both its trigger wrapper and
+    // the portaled menu as inside the same dropdown interaction.
+    document.addEventListener("pointerdown", (event) => {
+      const target = event.target;
+      document.querySelectorAll(".cf-select-wrap.is-open").forEach((wrap) => {
+        const menu = wrap._cfMenu || wrap.querySelector(".cf-select-menu");
+        if (!wrap.contains(target) && !menu?.contains(target)) closeDropdown(wrap);
+      });
+    }, true);
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeAll();
     });
 
+    let repositionFrame = 0;
     const repositionOpenDropdowns = () => {
-      document.querySelectorAll(".cf-select-wrap.is-open").forEach(positionDropdown);
+      if (repositionFrame) return;
+      repositionFrame = window.requestAnimationFrame(() => {
+        repositionFrame = 0;
+        document.querySelectorAll(".cf-select-wrap.is-open").forEach(positionDropdown);
+      });
     };
-    document.addEventListener("scroll", repositionOpenDropdowns, true);
-    window.addEventListener("resize", repositionOpenDropdowns);
+
+    // Capture scroll events from nested panels as well as the main page.
+    document.addEventListener("scroll", repositionOpenDropdowns, { capture: true, passive: true });
+    window.addEventListener("scroll", repositionOpenDropdowns, { passive: true });
+    window.addEventListener("resize", repositionOpenDropdowns, { passive: true });
+    window.visualViewport?.addEventListener("scroll", repositionOpenDropdowns, { passive: true });
+    window.visualViewport?.addEventListener("resize", repositionOpenDropdowns, { passive: true });
 
     const observer = new MutationObserver((records) => {
       records.forEach((record) => {
