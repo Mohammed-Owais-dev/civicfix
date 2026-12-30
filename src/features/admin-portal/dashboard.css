@@ -2006,3 +2006,39 @@
   .admin-workspace:has(.city-admin-stage) .city-admin-metric { min-height: 96px; padding: 13px; }
   .admin-workspace:has(.city-admin-stage) .city-admin-overview-grid > .city-admin-panel { padding: 16px; }
 }
+
+
+
+/* Citizens directory: structured, searchable and consistent with CivicFix glass UI. */
+.city-admin-citizen-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 20px}
+.city-admin-citizen-stats>article{display:flex;align-items:center;gap:13px;min-width:0;padding:16px 18px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur-lg,blur(20px) saturate(160%));backdrop-filter:var(--glass-blur-lg,blur(20px) saturate(160%));box-shadow:var(--glass-highlight),var(--glass-shadow)}
+.city-admin-citizen-stat-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid var(--glass-border);border-radius:13px;background:var(--glass-bg-elevated);color:var(--color-primary);font-size:1.05rem}
+.city-admin-citizen-stats>article>div{display:grid;gap:4px;min-width:0}
+.city-admin-citizen-stats strong{color:var(--text-main);font-size:1.12rem;line-height:1.2}
+.city-admin-citizen-stats small{color:var(--text-muted);font-size:.7rem;line-height:1.4}
+.city-admin-citizen-directory{overflow:hidden;border:1px solid var(--glass-border);border-radius:20px;background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur-lg,blur(20px) saturate(160%));backdrop-filter:var(--glass-blur-lg,blur(20px) saturate(160%));box-shadow:var(--glass-highlight),var(--glass-shadow)}
+.city-admin-citizen-directory-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 22px;border-bottom:1px solid var(--glass-border)}
+.city-admin-citizen-directory-head h3{margin:0;color:var(--text-main);font-size:.98rem}
+.city-admin-citizen-directory-head p{margin:5px 0 0;color:var(--text-muted);font-size:.75rem}
+.city-admin-citizen-search{display:flex;align-items:center;gap:9px;width:min(100%,310px);min-height:40px;padding:0 12px;border:1px solid var(--glass-border);border-radius:12px;background:var(--glass-bg-elevated);color:var(--text-muted)}
+.city-admin-citizen-search>span{font-size:1.2rem;line-height:1}
+.city-admin-citizen-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text-main);font:inherit;font-size:.76rem}
+.city-admin-citizen-search:focus-within{border-color:var(--color-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--color-primary) 12%,transparent)}
+.city-admin-citizen-table-wrap{width:100%;overflow-x:auto}
+.city-admin-citizen-table{width:100%;border-collapse:collapse;text-align:left}
+.city-admin-citizen-table th{padding:12px 18px;border-bottom:1px solid var(--glass-border);background:color-mix(in srgb,var(--glass-bg-elevated) 70%,transparent);color:var(--text-muted);font-size:.62rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.city-admin-citizen-table td{padding:14px 18px;border-bottom:1px solid var(--glass-border);color:var(--text-main);font-size:.76rem;vertical-align:middle}
+.city-admin-citizen-table tbody tr:last-child td{border-bottom:0}
+.city-admin-citizen-table tbody tr[hidden]{display:none}
+.city-admin-citizen-person{display:flex;align-items:center;gap:11px;min-width:170px}
+.city-admin-citizen-avatar{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid var(--glass-border);border-radius:12px;background:var(--glass-bg-elevated);color:var(--color-primary);font-size:.68rem;font-weight:750}
+.city-admin-citizen-person strong{font-size:.78rem;font-weight:650}
+.city-admin-citizen-status{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid color-mix(in srgb,#22c58b 24%,var(--glass-border));border-radius:999px;background:color-mix(in srgb,#22c58b 8%,transparent);color:#35c995;font-size:.66rem;white-space:nowrap}
+.city-admin-citizen-status i{width:6px;height:6px;border-radius:50%;background:#22c58b}
+.city-admin-citizen-directory-foot{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid var(--glass-border);color:var(--text-muted);font-size:.68rem}
+.city-admin-citizen-empty{display:grid;justify-items:center;gap:8px;padding:38px 18px;text-align:center}
+.city-admin-citizen-empty>span{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--glass-border);border-radius:15px;background:var(--glass-bg-elevated);color:var(--color-primary);font-size:1.25rem}
+.city-admin-citizen-empty strong{color:var(--text-main);font-size:.88rem}
+.city-admin-citizen-empty p{max-width:390px;margin:0 0 5px;color:var(--text-muted);font-size:.74rem;line-height:1.6}
+@media(max-width:760px){.city-admin-citizen-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.city-admin-citizen-stats>article:last-child{grid-column:1/-1}.city-admin-citizen-directory-head{align-items:stretch;flex-direction:column;padding:16px}.city-admin-citizen-search{width:100%}}
+@media(max-width:560px){.city-admin-citizen-stats{gap:9px}.city-admin-citizen-stats>article{padding:12px;gap:9px}.city-admin-citizen-stat-icon{width:34px;height:34px;flex-basis:34px}.city-admin-citizen-table th,.city-admin-citizen-table td{padding:12px 13px}.city-admin-citizen-directory-foot{padding:11px 13px}}
