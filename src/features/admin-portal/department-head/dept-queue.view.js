@@ -3,6 +3,7 @@ import { getState } from "../../../app/store.js";
 import { getSupabaseClient } from "../../../services/supabase.client.js";
 import { fetchIssues, updateIssueStatus } from "../../issues/issues.api.js";
 import { showToast } from "../../../components/toast/toast.js";
+import { openModal, closeModal } from "../../../components/modal/modal.js";
 import { escapeHtml } from "../../../utils/validators.js";
 import { formatDate } from "../../../utils/formatters.js";
 
@@ -15,14 +16,54 @@ export async function renderDeptQueueView(container) {
       <div class="glass-panel portal-header">
         <div>
           <h2>Department Queue</h2>
-          <p style="color:var(--text-muted); font-size:0.9rem;">Assign incoming reports to field staff and track status.</p>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Review complaints routed by your City Admin, assign staff and track department progress.</p>
         </div>
+        <button type="button" class="btn btn-primary" id="dept-invite-staff">Invite staff</button>
       </div>
       <div class="glass-panel dash-table-wrap">
         <div id="dept-table-slot"></div>
       </div>
     </section>
   `;
+
+  container.querySelector("#dept-invite-staff")?.addEventListener("click", () => {
+    if (!user.department_id) {
+      showToast("Your account must be assigned to a department first.", "error");
+      return;
+    }
+    openModal({
+      title: "Invite department staff",
+      contentHtml: '<form id="dept-staff-invite-form" class="city-admin-modal-form"><p class="city-admin-panel-subtitle">Invite a staff member to your department. They will only be able to access complaints assigned to this department and to them.</p><label>Full name<input class="glass-input" name="fullName" required placeholder="Staff member name"></label><label>Work email<input class="glass-input" name="email" type="email" required placeholder="staff@example.com"></label><button class="btn btn-primary" type="submit">Send staff invitation</button></form>',
+      onMount(root) {
+        root.querySelector("form").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const button = form.querySelector("button[type=submit]");
+          button.disabled = true;
+          try {
+            const { data, error } = await supabase.functions.invoke("invite-user", {
+              body: { fullName: form.elements.fullName.value.trim(), email: form.elements.email.value.trim(), role: "staff" },
+            });
+            if (error) {
+              let message = error.message;
+              try {
+                const payload = await error.context?.clone?.().json?.();
+                if (payload?.error) message = payload.error;
+              } catch {}
+              throw new Error(message);
+            }
+            showToast(data?.existingUser ? "Existing account assigned to your department." : "Staff invitation sent.", "success");
+            closeModal();
+            await load();
+          } catch (error) {
+            showToast(error.message || "Could not invite staff.", "error");
+          } finally {
+            button.disabled = false;
+          }
+        });
+      },
+    });
+  });
 
   async function load() {
     const slot = container.querySelector("#dept-table-slot");
@@ -37,7 +78,7 @@ export async function renderDeptQueueView(container) {
       </div>`;
     const [issues, { data: staffRows }] = await Promise.all([
       fetchIssues({ departmentId: user.department_id }),
-      supabase.from("profiles").select("id, full_name").eq("role", "staff").eq("department_id", user.department_id),
+      supabase.from("profiles").select("id, full_name, email").eq("role", "staff").eq("department_id", user.department_id),
     ]);
 
     const staffList = staffRows || [];
