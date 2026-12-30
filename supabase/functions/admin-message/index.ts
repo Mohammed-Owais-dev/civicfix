@@ -40,6 +40,13 @@ serve(async (req) => {
     if (isCityAdmin && !cityId) return jsonResponse({ error: "Your account is not assigned to a city." }, 403);
     if (isCityAdmin && body.cityId && body.cityId !== cityId) return jsonResponse({ error: "You can only message users in your assigned city." }, 403);
     const action = String(body.action ?? "send");
+    if (action === "list_recipients") {
+      let recipientQuery = admin.from("profiles").select("id,full_name,email,role").or(isCityAdmin ? `role.eq.admin,and(role.eq.city_admin,city_id.neq.${cityId}),and(role.eq.citizen,city_id.eq.${cityId})` : "role.eq.admin,role.eq.city_admin,role.eq.citizen");
+      if (isCityAdmin) recipientQuery = recipientQuery.neq("id", user.id);
+      const { data, error } = await recipientQuery.order("full_name").limit(2000);
+      if (error) return jsonResponse({ error: "Could not load eligible recipients: " + error.message }, 500);
+      return jsonResponse({ recipients: data || [] });
+    }
     if (action === "edit") {
       const messageId = String(body.messageId ?? "");
       const title = String(body.title ?? "").trim();
@@ -63,27 +70,31 @@ serve(async (req) => {
     const title = String(body.title ?? "").trim();
     const message = String(body.message ?? "").trim();
     const targetUserIds = Array.isArray(body.targetUserIds) ? [...new Set(body.targetUserIds.map((id: unknown) => String(id).trim()).filter(Boolean))] : [];
-    const allowed = isCityAdmin
-      ? ["citizens", "all_users", "department_heads", "staff", "user"]
-      : ["citizens", "all_users", "department_heads", "staff", "admins", "user"];
+    const allowed = isCityAdmin ? ["admins", "city_admins", "citizens", "user"] : ["citizens", "all_users", "department_heads", "staff", "admins", "user"];
     if (!allowed.includes(audience)) return jsonResponse({ error: "Choose a valid recipient group." }, 400);
     if (!title || title.length > 100 || !message || message.length > 1500) {
       return jsonResponse({ error: "Subject is required (max 100 characters) and message is required (max 1500 characters)." }, 400);
     }
 
-    let query = admin.from("profiles").select("id");
+    let query = admin.from("profiles").select("id,role,city_id");
     if (audience === "citizens") query = query.eq("role", "citizen");
-    if (audience === "department_heads") query = query.eq("role", "department_head");
-    if (audience === "staff") query = query.eq("role", "staff");
     if (audience === "admins") query = query.eq("role", "admin");
+    if (audience === "city_admins") query = query.eq("role", "city_admin").neq("id", user.id);
     if (audience === "user") {
-      if (!targetUserIds.length) return jsonResponse({ error: "Select at least one user." }, 400);
-      if (targetUserIds.length > 500) return jsonResponse({ error: "Select no more than 500 users at once." }, 400);
+      if (!targetUserIds.length) return jsonResponse({ error: "Select at least one recipient." }, 400);
+      if (targetUserIds.length > 500) return jsonResponse({ error: "Select no more than 500 recipients at once." }, 400);
       query = query.in("id", targetUserIds);
     }
-    if (isCityAdmin) query = query.eq("city_id", cityId);
+    if (isCityAdmin) {
+      if (audience === "citizens") query = query.eq("city_id", cityId);
+      if (audience === "city_admins") query = query.neq("city_id", cityId);
+    }
     const { data: recipients, error: recipientError } = await query.limit(5000);
     if (recipientError) return jsonResponse({ error: "Could not load recipients: " + recipientError.message }, 500);
+    if (isCityAdmin && audience === "user") {
+      const invalid = (recipients || []).some((recipient) => recipient.id === user.id || !(recipient.role === "admin" || (recipient.role === "city_admin" && recipient.city_id !== cityId) || (recipient.role === "citizen" && recipient.city_id === cityId)));
+      if (invalid || (recipients || []).length !== targetUserIds.length) return jsonResponse({ error: "You can message only Super Admins, other City Admins, and citizens in your city." }, 403);
+    }
     if (!recipients?.length) return jsonResponse({ error: "No matching recipients were found." }, 404);
 
     const { data: campaign, error: campaignError } = await admin.from("admin_messages").insert({ sender_id: user.id, title, message, audience, city_id: cityId }).select("id").single();
