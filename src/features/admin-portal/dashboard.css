@@ -1567,3 +1567,110 @@
 @media(prefers-reduced-motion:reduce){
   .admin-workspace:has(.city-admin-stage) .city-admin-complaint-tabs button{transition:none}
 }
+
+
+/* City Admin desktop layout — use the available width deliberately while
+   keeping readable content widths, balanced grids and comfortable spacing. */
+@media(min-width:1101px){
+  .admin-workspace:has(.city-admin-stage){
+    width:min(1440px,calc(100% - 64px));
+    max-width:1440px;
+    padding:18px 0 52px;
+    gap:0;
+  }
+  .admin-workspace:has(.city-admin-stage) .admin-workspace-head{
+    min-height:150px;
+    margin-bottom:22px;
+    padding:30px 36px;
+    border-radius:26px;
+  }
+  .admin-workspace:has(.city-admin-stage) .admin-nav-shell{
+    top:78px;
+    margin-bottom:28px;
+    padding:7px;
+    border-radius:17px;
+  }
+  .admin-workspace:has(.city-admin-stage) .admin-nav-scroll{
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:5px;
+    width:100%;
+  }
+  .admin-workspace:has(.city-admin-stage) .admin-nav-item{
+    justify-content:center;
+    min-width:0;
+    min-height:44px;
+    padding:10px 12px;
+    white-space:nowrap;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-stage{
+    gap:20px;
+    width:100%;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-section-heading{
+    align-items:center;
+    margin-bottom:3px;
+    padding:0 3px;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-section-heading>div{
+    min-width:0;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-section-heading>button{
+    flex:0 0 auto;
+    min-height:44px;
+    padding-inline:20px;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-metrics{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-overview-grid,
+  .admin-workspace:has(.city-admin-stage) .city-admin-analytics-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    gap:18px;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-panel{
+    min-width:0;
+    padding:24px;
+    border-radius:20px;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-department-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:18px;
+    margin-top:4px;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-department-tile{
+    min-height:230px;
+    padding:22px;
+    border-radius:20px;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-filter-row{
+    display:grid;
+    grid-template-columns:minmax(280px,1.35fr) minmax(220px,.85fr);
+    gap:12px;
+    align-items:center;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-filter-row>*{
+    width:100%;
+    min-width:0;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-table{
+    min-width:0;
+    width:100%;
+    table-layout:auto;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-table th,
+  .admin-workspace:has(.city-admin-stage) .city-admin-table td{
+    padding:15px 16px;
+  }
+  .admin-workspace:has(.city-admin-stage) .city-admin-table td:first-child{
+    min-width:220px;
+    white-space:normal;
+  }
+}
+@media(min-width:1101px) and (max-width:1280px){
+  .admin-workspace:has(.city-admin-stage){width:calc(100% - 44px)}
+  .admin-workspace:has(.city-admin-stage) .city-admin-department-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .admin-workspace:has(.city-admin-stage) .city-admin-table{min-width:760px}
+}
