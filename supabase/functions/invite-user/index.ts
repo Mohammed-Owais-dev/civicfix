@@ -70,11 +70,12 @@ serve(async (req) => {
       return jsonResponse({ ok: true, residentAssigned: true, userId: resident.id, cityId: callerProfile.city_id });
     }
 
+    // Only the Super Admin can provision City Admins and Department Heads.
+    // Department Heads can invite staff only into their own department.
+    // City Admins have no invitation or role-management permission.
     const allowed = actorRole === "admin"
       ? ["city_admin", "department_head", "staff"].includes(role)
-      : actorRole === "city_admin"
-        ? ["department_head", "staff"].includes(role)
-        : actorRole === "department_head" && role === "staff";
+      : actorRole === "department_head" && role === "staff";
 
     if (!allowed) {
       return jsonResponse({ error: "You do not have permission to invite this role." }, 403);
@@ -136,15 +137,19 @@ serve(async (req) => {
           error: "Your account is not assigned to a department.",
         }, 403);
       }
-    } else if (assignedDepartmentId) {
-      const { data: department } = await adminClient
-        .from("departments")
-        .select("id,city_id")
-        .eq("id", assignedDepartmentId)
-        .maybeSingle();
-
-      if (!department) return jsonResponse({ error: "Department not found." }, 404);
-      cityId = department.city_id;
+    } else if (actorRole === "admin") {
+      if (["department_head", "staff"].includes(role) && !assignedDepartmentId) {
+        return jsonResponse({ error: "Select the department for this team member." }, 400);
+      }
+      if (assignedDepartmentId) {
+        const { data: department } = await adminClient
+          .from("departments")
+          .select("id,city_id")
+          .eq("id", assignedDepartmentId)
+          .maybeSingle();
+        if (!department) return jsonResponse({ error: "Department not found." }, 404);
+        cityId = department.city_id;
+      }
     }
 
     const normalizedEmail = String(email || "").trim().toLowerCase();
