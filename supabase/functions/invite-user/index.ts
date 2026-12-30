@@ -132,7 +132,7 @@ serve(async (req) => {
     // role and assignments instead of trying to create a duplicate Auth user.
     const { data: existingProfile, error: existingProfileError } = await adminClient
       .from("profiles")
-      .select("id")
+      .select("id,city_id,department_id,role")
       .ilike("email", normalizedEmail)
       .limit(1)
       .maybeSingle();
@@ -142,6 +142,25 @@ serve(async (req) => {
     if (existingProfile) {
       if (existingProfile.id === caller.id) {
         return jsonResponse({ error: "You cannot change your own role from this screen." }, 403);
+      }
+      if (actorRole === "city_admin") {
+        if (existingProfile.city_id && existingProfile.city_id !== cityId) {
+          return jsonResponse({ error: "This user belongs to another city. You cannot reassign their account." }, 403);
+        }
+        if (["admin", "city_admin"].includes(existingProfile.role)) {
+          return jsonResponse({ error: "City Admins cannot change Super Admin or other City Admin accounts." }, 403);
+        }
+      }
+      if (actorRole === "department_head") {
+        if (existingProfile.city_id && existingProfile.city_id !== cityId) {
+          return jsonResponse({ error: "This user belongs to another city." }, 403);
+        }
+        if (existingProfile.department_id && existingProfile.department_id !== assignedDepartmentId) {
+          return jsonResponse({ error: "You can only manage accounts in your own department." }, 403);
+        }
+        if (["admin", "city_admin", "department_head"].includes(existingProfile.role)) {
+          return jsonResponse({ error: "You cannot change this user's role." }, 403);
+        }
       }
 
       const profileChanges: Record<string, unknown> = {
