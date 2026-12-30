@@ -12,7 +12,7 @@ export async function renderUsersView(container) {
     <div class="glass-panel portal-header">
       <div>
         <h3>Team & Roles</h3>
-        <p style="color:var(--text-muted); font-size:0.88rem;">Invite Staff, Department Heads, and Admins securely.</p>
+        <p style="color:var(--text-muted); font-size:0.88rem;">Invite City Admins, Department Heads, and Staff securely.</p>
       </div>
       <button class="btn btn-primary" id="open-invite-btn">${icon("userPlus", 16)} <span>${t("btn_invite_user")}</span></button>
     </div>
