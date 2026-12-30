@@ -1274,3 +1274,42 @@
 @media(prefers-reduced-motion:reduce){
  .city-admin-nav button,.city-admin-metric,.city-admin-department-card{transition:none}
 }
+
+
+/* City Admin department cards and detail window */
+.city-admin-department-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:18px}
+.city-admin-department-tile{appearance:none;text-align:left;width:100%;min-width:0;padding:20px;border:1px solid var(--border-color,rgba(120,130,150,.18));border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(245,247,251,.58));box-shadow:0 8px 28px rgba(25,35,55,.055);color:inherit;display:flex;flex-direction:column;gap:11px;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+[data-theme="dark"] .city-admin-department-tile{background:linear-gradient(145deg,rgba(39,43,54,.88),rgba(25,28,37,.78));border-color:rgba(255,255,255,.1)}
+.city-admin-department-tile:hover{transform:translateY(-3px);border-color:rgba(65,130,220,.38);box-shadow:0 14px 34px rgba(25,35,55,.11)}
+.city-admin-department-tile:focus-visible{outline:3px solid rgba(65,130,220,.45);outline-offset:3px}
+.city-admin-dept-tile-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.city-admin-dept-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:rgba(80,130,210,.1);font-size:20px}
+.city-admin-dept-open{font-size:12px;font-weight:650;padding:6px 10px;border-radius:999px;background:rgba(50,160,110,.1);color:var(--success,#23865b)}
+.city-admin-dept-tile-name{font-size:17px;font-weight:700;letter-spacing:-.025em}
+.city-admin-dept-tile-category{font-size:12px;color:var(--text-muted,#7a8290);text-transform:capitalize}
+.city-admin-dept-tile-meta{display:flex;flex-direction:column;gap:5px;padding-top:10px;border-top:1px solid rgba(130,140,155,.16);font-size:12px;color:var(--text-muted,#7a8290)}
+.city-admin-dept-tile-meta span:last-child{font-weight:650;color:var(--text-color,inherit)}
+.city-admin-dept-tile-action{display:flex;justify-content:space-between;align-items:center;margin-top:3px;font-size:12px;font-weight:650;color:var(--primary,#3978cf)}
+.city-admin-dept-window{display:flex;flex-direction:column;gap:18px;max-height:min(68vh,680px);overflow:auto;padding:2px 3px 5px}
+.city-admin-dept-window-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.city-admin-dept-window-summary>div{padding:13px;border-radius:15px;background:rgba(125,135,155,.09);display:flex;flex-direction:column;gap:4px;min-width:0}
+.city-admin-dept-window-summary span,.city-admin-dept-window-team span{font-size:10px;letter-spacing:.07em;color:var(--text-muted,#7a8290);font-weight:700}
+.city-admin-dept-window-summary strong{font-size:25px;line-height:1.2}
+.city-admin-dept-window-summary small{font-size:11px;color:var(--text-muted,#7a8290)}
+.city-admin-dept-window-team{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;border:1px solid rgba(130,140,155,.16);border-radius:15px}
+.city-admin-dept-window-team>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.city-admin-dept-window-team strong{font-size:13px;overflow-wrap:anywhere}
+.city-admin-dept-window-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.city-admin-dept-window-heading h3{margin:0;font-size:16px}
+.city-admin-dept-window-heading p{margin:4px 0 0;font-size:12px;color:var(--text-muted,#7a8290)}
+.city-admin-dept-window-heading>span{font-size:11px;padding:5px 9px;border-radius:999px;background:rgba(125,135,155,.1);white-space:nowrap}
+.city-admin-dept-complaint-list{display:flex;flex-direction:column;gap:10px}
+.city-admin-dept-complaint{padding:14px;border:1px solid rgba(130,140,155,.17);border-radius:14px;background:rgba(125,135,155,.045)}
+.city-admin-dept-complaint-main{display:flex;flex-direction:column;gap:4px;min-width:0;padding-right:8px}
+.city-admin-dept-complaint-main strong{font-size:13px}
+.city-admin-dept-complaint-main span,.city-admin-dept-complaint small{font-size:11px;color:var(--text-muted,#7a8290)}
+.city-admin-dept-complaint>.city-admin-status{display:inline-flex;margin-top:9px}
+.city-admin-dept-complaint p{font-size:12px;line-height:1.5;margin:8px 0;color:var(--text-muted,#737b89)}
+.city-admin-dept-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 14px;gap:7px;color:var(--text-muted,#7a8290)}
+.city-admin-dept-empty>span{font-size:26px}.city-admin-dept-empty strong{font-size:13px;color:var(--text-color,inherit)}.city-admin-dept-empty p{font-size:12px;margin:0;max-width:300px}
+@media(max-width:560px){.city-admin-department-grid{grid-template-columns:1fr}.city-admin-department-tile{padding:17px}.city-admin-dept-window-summary{gap:6px}.city-admin-dept-window-summary>div{padding:10px}.city-admin-dept-window-summary strong{font-size:21px}.city-admin-dept-window-team{grid-template-columns:1fr}.city-admin-dept-window{max-height:72vh}}
