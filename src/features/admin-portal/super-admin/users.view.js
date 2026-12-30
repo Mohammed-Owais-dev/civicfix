@@ -7,6 +7,10 @@ import { escapeHtml } from "../../../utils/validators.js";
 
 export async function renderUsersView(container) {
   const supabase = getSupabaseClient();
+  const [{ data: cities = [] }, { data: departments = [] }] = await Promise.all([
+    supabase.from("cities").select("id,name,state").eq("is_active", true).order("name"),
+    supabase.from("departments").select("id,name,city_id").order("name"),
+  ]);
 
   container.innerHTML = `
     <div class="glass-panel portal-header">
@@ -79,6 +83,17 @@ export async function renderUsersView(container) {
           <div id="inv-city-fields" hidden style="display:none; flex-direction:column; gap:14px;">
             <div class="auth-field" style="margin:0;"><label for="inv-city-name">City name</label><input class="glass-input" id="inv-city-name" placeholder="e.g. Kadapa" /></div>
             <div class="auth-field" style="margin:0;"><label for="inv-city-state">State</label><input class="glass-input" id="inv-city-state" placeholder="e.g. Andhra Pradesh" /></div>
+            <p style="color:var(--text-muted);font-size:0.82rem;">A city can have only one active City Admin.</p>
+          </div>
+          <div id="inv-department-fields" hidden style="display:none; flex-direction:column; gap:14px;">
+            <div class="auth-field" style="margin:0;">
+              <label for="inv-department">Assign department</label>
+              <select class="glass-input" id="inv-department">
+                <option value="">Choose a department</option>
+                ${departments.map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}${cities.find((city) => city.id === d.city_id) ? " — " + escapeHtml(cities.find((city) => city.id === d.city_id).name) : ""}</option>`).join("")}
+              </select>
+            </div>
+            <p style="color:var(--text-muted);font-size:0.82rem;">Department Heads and Staff must be assigned to a department.</p>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;">Send Invite Link</button>
         </form>
@@ -88,15 +103,23 @@ export async function renderUsersView(container) {
         const cityFields = root.querySelector("#inv-city-fields");
         const cityNameInput = root.querySelector("#inv-city-name");
         const cityStateInput = root.querySelector("#inv-city-state");
+        const departmentFields = root.querySelector("#inv-department-fields");
+        const departmentInput = root.querySelector("#inv-department");
 
         const syncCityFields = () => {
           const isCityAdmin = roleSelect?.value === "city_admin";
+          const needsDepartment = roleSelect?.value === "department_head" || roleSelect?.value === "staff";
           if (cityFields) {
             cityFields.hidden = !isCityAdmin;
             cityFields.style.display = isCityAdmin ? "flex" : "none";
           }
+          if (departmentFields) {
+            departmentFields.hidden = !needsDepartment;
+            departmentFields.style.display = needsDepartment ? "flex" : "none";
+          }
           if (cityNameInput) cityNameInput.required = isCityAdmin;
           if (cityStateInput) cityStateInput.required = isCityAdmin;
+          if (departmentInput) departmentInput.required = needsDepartment;
         };
 
         roleSelect?.addEventListener("change", syncCityFields);
@@ -112,6 +135,7 @@ export async function renderUsersView(container) {
                 role: root.querySelector("#inv-role").value,
                 cityName: root.querySelector("#inv-city-name")?.value.trim() || "",
                 cityState: root.querySelector("#inv-city-state")?.value.trim() || "",
+                departmentId: root.querySelector("#inv-department")?.value || null,
               },
             });
             if (error) throw error;
