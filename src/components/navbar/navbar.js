@@ -46,7 +46,7 @@ export function renderNavbar(
     ? `<img class="profile-dd-avatar-image" src="${user.avatar_url}" alt="" referrerpolicy="no-referrer">`
     : initial;
   const roleLabel = user?.role ? user.role.replace("_", " ") : "Citizen";
-  const isStaffOrAdmin = ["staff", "dept_head", "admin"].includes(user?.role);
+  const isStaffOrAdmin = ["staff", "dept_head", "city_admin", "admin"].includes(user?.role);
   const currentPath = window.location.pathname || "/";
   const desktopLinks = [
     { path: "/", label: "Home" },
