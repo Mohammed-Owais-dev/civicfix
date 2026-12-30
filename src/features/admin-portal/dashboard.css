@@ -1471,3 +1471,25 @@
   background:rgba(120,145,190,.18)!important;
   border-color:rgba(220,232,255,.16)!important;
 }
+
+
+/* Exact same glass recipe used by .navbar and .top-navbar.
+   Keep the backdrop filter itself (not just its translucent fill) active. */
+.admin-workspace:has(.city-admin-stage) .admin-workspace-head,
+.admin-workspace:has(.city-admin-stage) .admin-nav-shell,
+.admin-workspace:has(.city-admin-stage) .city-admin-panel,
+.admin-workspace:has(.city-admin-stage) .city-admin-metric,
+.admin-workspace:has(.city-admin-stage) .city-admin-department-tile,
+.admin-workspace:has(.city-admin-stage) .city-admin-table-wrap{
+  background:var(--glass-bg,rgba(255,255,255,.72))!important;
+  -webkit-backdrop-filter:var(--glass-blur-lg,blur(20px) saturate(160%))!important;
+  backdrop-filter:var(--glass-blur-lg,blur(20px) saturate(160%))!important;
+  border:1px solid var(--glass-border,rgba(255,255,255,.35))!important;
+  box-shadow:var(--glass-highlight,inset 0 1px 0 rgba(255,255,255,.4)),var(--glass-shadow,0 8px 24px rgba(0,0,0,.12))!important;
+}
+.admin-workspace:has(.city-admin-stage) .city-admin-table-wrap{overflow-x:auto}
+.admin-workspace:has(.city-admin-stage) .city-admin-panel,
+.admin-workspace:has(.city-admin-stage) .city-admin-metric,
+.admin-workspace:has(.city-admin-stage) .city-admin-department-tile{
+  background:var(--glass-bg-elevated,var(--glass-bg,rgba(255,255,255,.72)))!important;
+}
