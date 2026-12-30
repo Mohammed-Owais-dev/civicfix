@@ -26,14 +26,18 @@ export async function renderDeptQueueView(container) {
 
   async function load() {
     const slot = container.querySelector("#dept-table-slot");
+    if (!user.department_id) {
+      slot.innerHTML = `<div class="city-admin-empty"><h3>Department assignment required</h3><p>Your account has not been assigned to a department yet. Ask the Super Admin to assign your Department Head account to the correct department.</p></div>`;
+      return;
+    }
     slot.innerHTML = `
       <div class="skeleton-table" style="--skeleton-columns:4" aria-hidden="true">
         <div class="skeleton-table-head"><span></span><span></span><span></span><span></span></div>
         ${Array.from({ length: 5 }, () => '<div class="skeleton-table-row"><span></span><span></span><span></span><span></span></div>').join("")}
       </div>`;
     const [issues, { data: staffRows }] = await Promise.all([
-      fetchIssues({ departmentId: user.department_id || null }),
-      supabase.from("profiles").select("id, full_name").eq("role", "staff"),
+      fetchIssues({ departmentId: user.department_id }),
+      supabase.from("profiles").select("id, full_name").eq("role", "staff").eq("department_id", user.department_id),
     ]);
 
     const staffList = staffRows || [];
