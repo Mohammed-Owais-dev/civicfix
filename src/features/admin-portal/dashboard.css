@@ -1313,3 +1313,55 @@
 .city-admin-dept-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 14px;gap:7px;color:var(--text-muted,#7a8290)}
 .city-admin-dept-empty>span{font-size:26px}.city-admin-dept-empty strong{font-size:13px;color:var(--text-color,inherit)}.city-admin-dept-empty p{font-size:12px;margin:0;max-width:300px}
 @media(max-width:560px){.city-admin-department-grid{grid-template-columns:1fr}.city-admin-department-tile{padding:17px}.city-admin-dept-window-summary{gap:6px}.city-admin-dept-window-summary>div{padding:10px}.city-admin-dept-window-summary strong{font-size:21px}.city-admin-dept-window-team{grid-template-columns:1fr}.city-admin-dept-window{max-height:72vh}}
+
+
+/* City Admin workspace — shared macOS glass language and smooth G2-style motion. */
+.admin-workspace:has(.city-admin-stage){width:min(1360px,100%);max-width:1360px;margin:0 auto;padding:10px 0 42px;display:flex;flex-direction:column;gap:0}
+.admin-workspace:has(.city-admin-stage) .admin-workspace-head{position:relative;isolation:isolate;overflow:hidden;min-height:142px;align-items:center;margin:0 0 18px;padding:clamp(22px,3vw,34px);border:1px solid var(--glass-border);border-radius:25px;background:linear-gradient(128deg,var(--glass-bg-elevated),var(--glass-bg));box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:blur(34px) saturate(185%);backdrop-filter:blur(34px) saturate(185%)}
+.admin-workspace:has(.city-admin-stage) .admin-workspace-head:after{content:"";position:absolute;z-index:-1;right:-65px;top:-135px;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,rgba(74,139,231,.16),transparent 68%);pointer-events:none}
+.admin-workspace:has(.city-admin-stage) .admin-heading-copy h1{margin:7px 0 6px;font-size:clamp(1.75rem,3vw,2.35rem);letter-spacing:-.055em;line-height:1.12}
+.admin-workspace:has(.city-admin-stage) .admin-heading-copy p{max-width:620px;margin:0;line-height:1.55}
+.admin-workspace:has(.city-admin-stage) .admin-live-pill{position:relative;z-index:1;padding:9px 13px;background:rgba(255,255,255,.32);border-color:var(--glass-border);box-shadow:inset 0 1px rgba(255,255,255,.35)}
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .admin-live-pill{background:rgba(25,32,48,.42)}
+.admin-workspace:has(.city-admin-stage) .admin-nav-shell{position:sticky;top:74px;z-index:50;width:100%;box-sizing:border-box;margin:0 0 22px;padding:6px;border-radius:18px;background:rgba(246,249,255,.68);border:1px solid rgba(255,255,255,.58);box-shadow:0 10px 30px rgba(25,40,70,.07),inset 0 1px rgba(255,255,255,.8);-webkit-backdrop-filter:blur(38px) saturate(190%);backdrop-filter:blur(38px) saturate(190%)}
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .admin-nav-shell{background:rgba(23,29,43,.76);border-color:rgba(255,255,255,.13);box-shadow:0 12px 32px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.08)}
+.admin-workspace:has(.city-admin-stage) .admin-nav-scroll{gap:4px}
+.admin-workspace:has(.city-admin-stage) .admin-nav-item{flex:1 1 0;min-width:max-content;min-height:42px;padding:10px 16px;border:1px solid transparent;border-radius:12px;font-size:.83rem;font-weight:650;letter-spacing:-.012em}
+.admin-workspace:has(.city-admin-stage) .admin-nav-item.active{border-color:var(--glass-border);background:var(--glass-bg-elevated);color:var(--text-main);box-shadow:0 2px 8px rgba(20,35,60,.07),inset 0 1px rgba(255,255,255,.58)}
+.admin-workspace:has(.city-admin-stage) .admin-nav-item:focus-visible,.admin-workspace:has(.city-admin-stage) .city-admin-department-tile:focus-visible,.admin-workspace:has(.city-admin-stage) .city-admin-complaint-row:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+.admin-workspace:has(.city-admin-stage) .city-admin-stage{display:flex;flex-direction:column;gap:17px;min-width:0}
+.admin-workspace:has(.city-admin-stage) .city-admin-section-heading{align-items:flex-end;margin:0 0 1px;padding:0 2px}
+.admin-workspace:has(.city-admin-stage) .city-admin-section-heading h2{margin:6px 0 5px;font-size:clamp(1.35rem,2vw,1.7rem);letter-spacing:-.045em}
+.admin-workspace:has(.city-admin-stage) .city-admin-section-heading p{max-width:680px;line-height:1.55;font-size:.83rem}
+.admin-workspace:has(.city-admin-stage) .city-admin-panel,.admin-workspace:has(.city-admin-stage) .city-admin-metric,.admin-workspace:has(.city-admin-stage) .city-admin-department-tile{border:1px solid var(--glass-border);background:rgba(248,250,255,.62);box-shadow:0 12px 34px rgba(28,42,68,.055),inset 0 1px rgba(255,255,255,.78);-webkit-backdrop-filter:blur(32px) saturate(185%);backdrop-filter:blur(32px) saturate(185%)}
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .city-admin-panel,[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .city-admin-metric,[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .city-admin-department-tile{background:rgba(25,32,48,.72);border-color:rgba(255,255,255,.12);box-shadow:0 12px 34px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.07)}
+.admin-workspace:has(.city-admin-stage) .city-admin-panel{border-radius:21px;padding:clamp(17px,2vw,23px)}
+.admin-workspace:has(.city-admin-stage) .city-admin-metric{border-radius:18px;transition:transform .42s cubic-bezier(.22,1,.36,1),box-shadow .42s cubic-bezier(.22,1,.36,1),border-color .25s ease}
+.admin-workspace:has(.city-admin-stage) .city-admin-metric:hover,.admin-workspace:has(.city-admin-stage) .city-admin-department-tile:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--color-primary) 34%,var(--glass-border));box-shadow:0 18px 42px rgba(28,42,68,.11),inset 0 1px rgba(255,255,255,.82)}
+.admin-workspace:has(.city-admin-stage) .city-admin-table-wrap{overflow-x:auto;border:1px solid var(--glass-border);border-radius:15px;background:rgba(255,255,255,.24)}
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .city-admin-table-wrap{background:rgba(10,15,26,.18)}
+.admin-workspace:has(.city-admin-stage) .city-admin-table th{padding-top:13px;padding-bottom:13px;background:rgba(130,145,170,.055)}
+.admin-workspace:has(.city-admin-stage) .city-admin-complaint-row{cursor:pointer;transition:background .22s ease}
+.admin-workspace:has(.city-admin-stage) .city-admin-complaint-row:hover{background:rgba(100,145,210,.075)}
+.admin-workspace:has(.city-admin-stage) .city-admin-filter-row .glass-input{min-height:44px;border-radius:13px}
+.admin-workspace:has(.city-admin-stage) .city-admin-message-tabs{position:static;width:max-content;max-width:100%;padding:5px;border-radius:14px;background:rgba(245,248,255,.58);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .city-admin-message-tabs{background:rgba(25,32,48,.62)}
+.admin-workspace:has(.city-admin-stage) .city-admin-message-tabs button{min-height:38px;padding:9px 15px;border-radius:10px}
+.admin-workspace:has(.city-admin-stage) .city-admin-message-tabs button.active{color:var(--text-main);box-shadow:0 2px 8px rgba(25,40,70,.08),inset 0 1px rgba(255,255,255,.55)}
+.admin-workspace:has(.city-admin-stage) .city-admin-department-tile{border-radius:21px;padding:21px;transition:transform .42s cubic-bezier(.22,1,.36,1),box-shadow .42s cubic-bezier(.22,1,.36,1),border-color .25s ease}
+.admin-workspace:has(.city-admin-stage) .city-admin-dept-symbol{border:1px solid rgba(100,145,210,.12);background:rgba(90,145,225,.12);color:var(--color-primary)}
+.admin-workspace:has(.city-admin-stage) .city-admin-skeleton-card,.admin-workspace:has(.city-admin-stage) .city-admin-skeleton-panel{background:var(--glass-bg);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
+@media(max-width:760px){
+ .admin-workspace:has(.city-admin-stage){padding-top:2px}
+ .admin-workspace:has(.city-admin-stage) .admin-workspace-head{min-height:0;align-items:flex-start;flex-direction:column;gap:13px;padding:19px;border-radius:20px}
+ .admin-workspace:has(.city-admin-stage) .admin-live-pill{font-size:.7rem}
+ .admin-workspace:has(.city-admin-stage) .admin-nav-shell{top:66px;margin-bottom:17px;border-radius:15px}
+ .admin-workspace:has(.city-admin-stage) .admin-nav-item{flex:0 0 auto;min-height:39px;padding:9px 13px;font-size:.77rem}
+ .admin-workspace:has(.city-admin-stage) .city-admin-stage{gap:13px}
+ .admin-workspace:has(.city-admin-stage) .city-admin-section-heading{align-items:stretch;flex-direction:column;gap:10px}
+ .admin-workspace:has(.city-admin-stage) .city-admin-section-heading>button{width:100%;min-height:43px}
+ .admin-workspace:has(.city-admin-stage) .city-admin-panel{padding:15px;border-radius:17px}
+ .admin-workspace:has(.city-admin-stage) .city-admin-message-tabs{width:100%}
+ .admin-workspace:has(.city-admin-stage) .city-admin-message-tabs button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.admin-workspace:has(.city-admin-stage) .city-admin-metric,.admin-workspace:has(.city-admin-stage) .city-admin-department-tile,.admin-workspace:has(.city-admin-stage) .admin-nav-item{transition:none}}
