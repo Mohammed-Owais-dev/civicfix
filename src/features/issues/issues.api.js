@@ -53,9 +53,8 @@ export async function createIssue({ title, description, category, latitude, long
   const beforePhotoUrl = uploadedPhotos[0];
   const additionalPhotoUrl = uploadedPhotos[1] || null;
 
-  const { data, error } = await supabase
-    .from("issues")
-    .insert({
+  const { data, error } = await supabase.functions.invoke("create-issue", {
+    body: {
       title: title.trim(),
       description: description.trim(),
       category,
@@ -63,14 +62,19 @@ export async function createIssue({ title, description, category, latitude, long
       longitude,
       before_photo_url: beforePhotoUrl,
       additional_photo_url: additionalPhotoUrl,
-      reporter_id: reporterId,
-      status: "open",
-    })
-    .select()
-    .single();
+    },
+  });
 
-  if (error) throw error;
-  return data;
+  if (error) {
+    let message = error.message || "Could not submit the complaint.";
+    try {
+      const payload = await error.context?.clone?.().json?.();
+      if (payload?.error) message = payload.error;
+    } catch {}
+    throw new Error(message);
+  }
+  if (!data?.issue) throw new Error(data?.error || "The complaint could not be routed to a city.");
+  return data.issue;
 }
 
 export async function toggleUpvote(issueId, userId) {
