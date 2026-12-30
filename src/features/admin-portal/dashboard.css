@@ -1850,3 +1850,58 @@
 @media (prefers-reduced-motion: reduce) {
   #admin-inbox-panel .admin-inbox-card { transition: none; }
 }
+
+
+/* City Admin inbox: replace loading-grid layout with a vertical message feed. */
+.city-admin-message-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.city-admin-message-list > .city-admin-message-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 17px 19px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur-lg, blur(20px) saturate(160%));
+  backdrop-filter: var(--glass-blur-lg, blur(20px) saturate(160%));
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.city-admin-message-list > .city-admin-message-card > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.city-admin-message-list .city-admin-message-card strong {
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.city-admin-message-list .city-admin-message-card p {
+  margin: 0;
+  color: var(--text-main);
+  font-size: .83rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.city-admin-message-list .city-admin-message-card time {
+  display: block;
+  width: fit-content;
+  padding-top: 9px;
+  border-top: 1px solid var(--glass-border);
+  color: var(--text-muted);
+  font-size: .7rem;
+}
+@media (max-width: 600px) {
+  .city-admin-message-list { gap: 10px; }
+  .city-admin-message-list > .city-admin-message-card { padding: 14px; }
+}
