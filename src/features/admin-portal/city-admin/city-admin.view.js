@@ -13,9 +13,10 @@ export async function renderCityAdminView(container) {
   const { user } = getState();
   const supabase = getSupabaseClient();
   const cityId = user?.city_id;
-  container.innerHTML = '<section class="city-admin-workspace animate-fade-up"><header class="city-admin-header"><div><span class="admin-eyebrow">CITY OPERATIONS</span><h1>City Administration</h1><p id="city-admin-subtitle">Loading your city workspace…</p></div><span class="city-admin-live"><i></i> City workspace</span></header><nav class="city-admin-nav" aria-label="City administration sections">' +
-    [["overview","Overview"],["complaints","Complaints"],["departments","Departments"],["team","People"],["residents","Residents"],["analytics","Analytics"],["messages","Messaging"],["settings","City settings"]].map(([id,label],i)=>'<button type="button" class="'+(i===0?"active":"")+'" data-city-tab="'+id+'">'+label+'</button>').join("") +
-    '</nav><div id="city-admin-content"><div class="admin-loading-surface">Loading city information…</div></div></section>';
+  const loadingMarkup = () => '<div class="city-admin-skeleton" role="status" aria-label="Loading city dashboard"><div class="city-admin-skeleton-heading"><i></i><b></b><span></span></div><div class="city-admin-skeleton-metrics">'+[1,2,3,4].map(()=>'<div class="city-admin-skeleton-card"><i></i><b></b><span></span></div>').join("")+'</div><div class="city-admin-skeleton-columns"><div class="city-admin-skeleton-panel"><b></b>'+[1,2,3,4].map(()=>'<span></span>').join("")+'</div><div class="city-admin-skeleton-panel"><b></b>'+[1,2,3,4].map(()=>'<span></span>').join("")+'</div></div></div>';
+  container.innerHTML = '<section class="city-admin-workspace animate-fade-up"><header class="city-admin-header"><div class="city-admin-header-copy"><span class="admin-eyebrow">CITY OPERATIONS</span><h1>City Administration</h1><p id="city-admin-subtitle">Preparing your city workspace…</p></div><span class="city-admin-live"><i></i> City workspace</span></header><nav class="city-admin-nav" aria-label="City administration sections">' +
+    [["overview","Overview"],["complaints","Complaints"],["departments","Departments"],["team","People"],["residents","Residents"],["analytics","Analytics"],["messages","Messaging"],["settings","City settings"]].map(([id,label],i)=>'<button type="button" aria-current="'+(i===0?"page":"false")+'" class="'+(i===0?"active":"")+'" data-city-tab="'+id+'">'+label+'</button>').join("") +
+    '</nav><div id="city-admin-content">'+loadingMarkup()+'</div></section>';
   const slot = container.querySelector("#city-admin-content");
   if (!cityId) {
     container.querySelector("#city-admin-subtitle").textContent = "City assignment required";
@@ -28,7 +29,7 @@ export async function renderCityAdminView(container) {
   let activeTab = "overview";
   let messageRows = [];
   const loadData = async () => {
-    slot.innerHTML = '<div class="admin-loading-surface"><span class="admin-loading-spinner"></span>Refreshing city information…</div>';
+    slot.innerHTML = loadingMarkup();
     const results = await Promise.all([
       supabase.from("cities").select("id,name,state,is_active").eq("id",cityId).maybeSingle(),
       supabase.from("departments").select("id,name,category_key,created_at").eq("city_id",cityId).order("name"),
@@ -152,7 +153,7 @@ export async function renderCityAdminView(container) {
     target.addEventListener("submit",async event=>{const form=event.target.closest("[data-city-edit-form]");if(!form)return;event.preventDefault();const button=form.querySelector("button[type=submit]");button.disabled=true;try{const {error}=await supabase.functions.invoke("admin-message",{body:{action:"edit",messageId:form.dataset.cityEditForm,title:form.elements.title.value.trim(),message:form.elements.message.value.trim()}});if(error){let msg=error.message;try{const payload=await error.context?.clone?.().json?.();if(payload?.error)msg=payload.error;}catch{}throw new Error(msg);}showToast("City message updated.","success");await loadSent();}catch(err){showToast(err.message||"Could not update message.","error");}finally{button.disabled=false;}});
   }
 
-  container.querySelectorAll("[data-city-tab]").forEach(button=>button.addEventListener("click",()=>{activeTab=button.dataset.cityTab;container.querySelectorAll("[data-city-tab]").forEach(x=>x.classList.toggle("active",x===button));renderers[activeTab]();}));
-  slot.addEventListener("click",event=>{const b=event.target.closest("[data-open-tab]");if(!b)return;activeTab=b.dataset.openTab;container.querySelectorAll("[data-city-tab]").forEach(x=>x.classList.toggle("active",x.dataset.cityTab===activeTab));renderers[activeTab]();});
+  container.querySelectorAll("[data-city-tab]").forEach(button=>button.addEventListener("click",()=>{activeTab=button.dataset.cityTab;container.querySelectorAll("[data-city-tab]").forEach(x=>{const selected=x===button;x.classList.toggle("active",selected);x.setAttribute("aria-current",selected?"page":"false");});renderers[activeTab]();}));
+  slot.addEventListener("click",event=>{const b=event.target.closest("[data-open-tab]");if(!b)return;activeTab=b.dataset.openTab;container.querySelectorAll("[data-city-tab]").forEach(x=>{const selected=x.dataset.cityTab===activeTab;x.classList.toggle("active",selected);x.setAttribute("aria-current",selected?"page":"false");});renderers[activeTab]();});
   try{await loadData();}catch(err){slot.innerHTML='<div class="city-admin-empty"><h2>City workspace could not be loaded</h2><p>'+safe(err.message)+'</p></div>';}
 }
