@@ -1427,3 +1427,47 @@
     background:rgba(24,34,52,.88);
   }
 }
+
+
+/* City Admin — match the actual CivicFix top navigation glass, not a colour wash. */
+.admin-workspace:has(.city-admin-stage)::before{display:none!important;content:none!important}
+.admin-workspace:has(.city-admin-stage) .admin-workspace-head,
+.admin-workspace:has(.city-admin-stage) .admin-nav-shell,
+.admin-workspace:has(.city-admin-stage) .city-admin-panel,
+.admin-workspace:has(.city-admin-stage) .city-admin-metric,
+.admin-workspace:has(.city-admin-stage) .city-admin-department-tile{
+  background:rgba(245,248,255,.68)!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  box-shadow:0 10px 30px rgba(30,45,75,.075),inset 0 1px rgba(255,255,255,.78)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;
+}
+.admin-workspace:has(.city-admin-stage) .admin-nav-shell{background:rgba(245,248,255,.72)!important}
+.admin-workspace:has(.city-admin-stage) .city-admin-table-wrap{
+  background:rgba(245,248,255,.42)!important;
+  border:1px solid rgba(255,255,255,.48)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(170%)!important;
+  backdrop-filter:blur(22px) saturate(170%)!important;
+}
+.admin-workspace:has(.city-admin-stage) .admin-nav-item.active{
+  background:rgba(255,255,255,.48)!important;
+  border-color:rgba(255,255,255,.58)!important;
+  box-shadow:0 2px 8px rgba(25,40,70,.06),inset 0 1px rgba(255,255,255,.7)!important;
+}
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .admin-workspace-head,
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .admin-nav-shell,
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .city-admin-panel,
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .city-admin-metric,
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .city-admin-department-tile{
+  background:rgba(15,23,39,.62)!important;
+  border-color:rgba(220,232,255,.14)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.07)!important;
+}
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .city-admin-table-wrap{
+  background:rgba(10,17,30,.38)!important;
+  border-color:rgba(220,232,255,.12)!important;
+}
+[data-theme="dark"] .admin-workspace:has(.city-admin-stage) .admin-nav-item.active{
+  background:rgba(120,145,190,.18)!important;
+  border-color:rgba(220,232,255,.16)!important;
+}
