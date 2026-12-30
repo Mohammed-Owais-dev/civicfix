@@ -234,14 +234,10 @@ async function bootstrap() {
   document.documentElement.setAttribute("data-theme", theme);
   await loadLocale(getState().lang);
 
+  // Home is the shared public feed for every role. Internal teams open
+  // their dedicated workspace explicitly through the Workspace navigation.
   registerRoute("/", () => {
     refreshChrome();
-    const { user } = getState();
-    // Internal CivicFix roles should land in their role-specific workspace.
-    if (user && [ROLES.STAFF, ROLES.DEPT_HEAD, ROLES.CITY_ADMIN, ROLES.ADMIN].includes(user.role)) {
-      navigate("/dashboard", false);
-      return;
-    }
     renderIssuesFeedView(mainEl());
   });
 
