@@ -3,6 +3,7 @@ import { getSupabaseClient } from "../../../services/supabase.client.js";
 import { showToast } from "../../../components/toast/toast.js";
 import { openModal, closeModal } from "../../../components/modal/modal.js";
 import { escapeHtml } from "../../../utils/validators.js";
+import { openIssueDetail } from "../../issues/issues.view.js";
 
 const safe = (value) => escapeHtml(value == null || value === "" ? "—" : String(value));
 const dateLabel = (value) => value ? new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—";
@@ -34,7 +35,7 @@ export async function renderCityAdminView(container) {
       supabase.from("cities").select("id,name,state,is_active").eq("id",cityId).maybeSingle(),
       supabase.from("departments").select("id,name,category_key,created_at").eq("city_id",cityId).order("name"),
       supabase.from("profiles").select("id,full_name,email,role,department_id,created_at").eq("city_id",cityId).order("full_name"),
-      supabase.from("issues").select("id,title,description,category,status,created_at,department_id,assigned_staff_id,reporter_id,latitude,longitude,resolution_note").eq("city_id",cityId).order("created_at",{ascending:false}).limit(500),
+      supabase.from("issues").select("id,title,description,category,status,created_at,department_id,assigned_staff_id,reporter_id,latitude,longitude,resolution_note,before_photo_url,additional_photo_url,after_photo_url,upvotes_count").eq("city_id",cityId).order("created_at",{ascending:false}).limit(500),
       supabase.from("departments").select("id",{count:"exact",head:true}).is("city_id",null),
       supabase.from("issues").select("id",{count:"exact",head:true}).is("city_id",null)
     ]);
@@ -80,11 +81,12 @@ export async function renderCityAdminView(container) {
       const draw=()=>{
         const q=slot.querySelector("#city-issue-search").value.trim().toLowerCase(),dep=slot.querySelector("#city-issue-dept").value;
         const rows=issues.filter(i=>(complaintTab==="new"?i.status==="open":i.status==="verified"||i.status==="rejected")&&(!q||(i.title+" "+i.description).toLowerCase().includes(q))&&(dep==="all"||i.department_id===dep));
-        body.innerHTML=rows.length?rows.map(i=>'<tr><td><strong>'+safe(i.title)+'</strong><small class="city-admin-cell-sub">'+safe(i.category)+'</small></td><td>'+safe(deptName(i.department_id))+'</td><td>'+safe(personName(i.assigned_staff_id))+'</td><td><span class="city-admin-status status-'+safe(i.status)+'">'+safe(statusLabel(i.status))+'</span></td><td>'+safe(dateLabel(i.created_at))+'</td><td><button class="city-admin-text-button" data-manage-issue="'+safe(i.id)+'">'+(complaintTab==="done"?"Edit status":"Review")+'</button></td></tr>').join(""):'<tr><td colspan="6">'+(complaintTab==="new"?"No new open complaints.":"No verified or rejected complaints yet.")+'</td></tr>';
+        body.innerHTML=rows.length?rows.map(i=>'<tr class="city-admin-complaint-row" data-open-complaint="'+safe(i.id)+'" tabindex="0" role="button" aria-label="Open complaint: '+safe(i.title)+'"><td><strong>'+safe(i.title)+'</strong><small class="city-admin-cell-sub">'+safe(i.category)+'</small></td><td>'+safe(deptName(i.department_id))+'</td><td>'+safe(personName(i.assigned_staff_id))+'</td><td><span class="city-admin-status status-'+safe(i.status)+'">'+safe(statusLabel(i.status))+'</span></td><td>'+safe(dateLabel(i.created_at))+'</td><td><button type="button" class="city-admin-text-button" data-manage-issue="'+safe(i.id)+'">'+(complaintTab==="done"?"Edit status":"Review")+'</button></td></tr>').join(""):'<tr><td colspan="6">'+(complaintTab==="new"?"No new open complaints.":"No verified or rejected complaints yet.")+'</td></tr>';
       };
       tabs.forEach(t=>t.addEventListener("click",()=>{complaintTab=t.dataset.complaintTab;tabs.forEach(x=>x.classList.toggle("active",x===t));draw();}));
       ["#city-issue-search","#city-issue-dept"].forEach(sel=>slot.querySelector(sel).addEventListener(sel==="#city-issue-search"?"input":"change",draw));
-      body.addEventListener("click",e=>{const b=e.target.closest("[data-manage-issue]");if(b)manageIssue(issues.find(i=>i.id===b.dataset.manageIssue));});
+      body.addEventListener("click",e=>{const manage=e.target.closest("[data-manage-issue]");if(manage){e.stopPropagation();manageIssue(issues.find(i=>i.id===manage.dataset.manageIssue));return;}const row=e.target.closest("[data-open-complaint]");if(row)openIssueDetail(issues.find(i=>i.id===row.dataset.openComplaint),loadData);});
+      body.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const row=e.target.closest("[data-open-complaint]");if(row){e.preventDefault();openIssueDetail(issues.find(i=>i.id===row.dataset.openComplaint),loadData);}});
       draw();
     },
     departments() {
