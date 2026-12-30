@@ -149,6 +149,7 @@ export async function renderCityAdminView(container) {
     await loadSent();
     const inbox=await supabase.from("notifications").select("id,title,message,created_at,read_at").order("created_at",{ascending:false}).limit(50);
     const inboxSlot=slot.querySelector("#city-msg-inbox-list");
+    inboxSlot.className="city-admin-message-list";
     inboxSlot.innerHTML=inbox.error?'<p>Inbox could not be loaded.</p>':(inbox.data||[]).length?(inbox.data||[]).map(n=>'<article class="city-admin-message-card"><div><strong>'+safe(n.title)+'</strong><span class="city-admin-status">'+(n.read_at?"Read":"Unread")+'</span></div><p>'+safe(n.message)+'</p><time>'+safe(dateLabel(n.created_at))+'</time></article>').join(""):'<p class="city-admin-empty-note">Your city admin inbox is clear.</p>';
   }
   async function loadSent() {
