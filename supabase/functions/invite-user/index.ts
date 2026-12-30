@@ -27,7 +27,7 @@ serve(async (req) => {
     const callerToken = authHeader.replace(/^Bearer\s+/i, "");
     if (!callerToken) return jsonResponse({ error: "Unauthorized" }, 401);
 
-    const { email, fullName, role, departmentId, cityName, cityState } = await req.json();
+    const { action, email, fullName, role, departmentId, cityName, cityState } = await req.json();
 
     const adminClient = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -44,6 +44,32 @@ serve(async (req) => {
     }
 
     const actorRole = callerProfile.role;
+
+    if (action === "assign_citizen") {
+      if (actorRole !== "city_admin" || !callerProfile.city_id) {
+        return jsonResponse({ error: "Only an assigned City Admin can assign residents to a city." }, 403);
+      }
+      const residentEmail = String(email || "").trim().toLowerCase();
+      if (!residentEmail) return jsonResponse({ error: "Enter the resident's account email." }, 400);
+      const { data: resident, error: residentLookupError } = await adminClient
+        .from("profiles")
+        .select("id,role,city_id")
+        .ilike("email", residentEmail)
+        .maybeSingle();
+      if (residentLookupError) throw residentLookupError;
+      if (!resident) return jsonResponse({ error: "No CivicFix account was found for this email." }, 404);
+      if (resident.role !== "citizen") return jsonResponse({ error: "This account is not a citizen account." }, 400);
+      if (resident.city_id && resident.city_id !== callerProfile.city_id) {
+        return jsonResponse({ error: "This resident is already assigned to another city." }, 403);
+      }
+      const { error: residentUpdateError } = await adminClient
+        .from("profiles")
+        .update({ city_id: callerProfile.city_id })
+        .eq("id", resident.id);
+      if (residentUpdateError) throw residentUpdateError;
+      return jsonResponse({ ok: true, residentAssigned: true, userId: resident.id, cityId: callerProfile.city_id });
+    }
+
     const allowed = actorRole === "admin"
       ? ["city_admin", "department_head", "staff"].includes(role)
       : actorRole === "city_admin"
