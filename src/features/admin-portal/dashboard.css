@@ -1074,3 +1074,98 @@
 @media(max-width:600px){.city-admin-filter-row{display:grid;grid-template-columns:1fr}.city-admin-message-tabs{width:100%}.city-admin-message-tabs button{flex:1}.city-admin-settings-form{padding:15px}}
 
 .city-admin-setup-notice{padding:14px 16px;margin:0 0 15px;border:1px solid rgba(210,151,45,.35);border-radius:14px;background:rgba(210,151,45,.08)}.city-admin-setup-notice strong{color:var(--text-main);font-size:.8rem}.city-admin-setup-notice p{margin:5px 0 0;color:var(--text-muted);font-size:.74rem;line-height:1.55}
+
+
+/* City Admin workspace refinement: clearer hierarchy, skeletons and mobile-first controls. */
+.city-admin-workspace{width:100%;max-width:1480px;margin:0 auto;gap:18px;padding-bottom:28px}
+.city-admin-header{position:relative;overflow:hidden;align-items:center;min-height:132px;padding:clamp(18px,2.5vw,30px);background:linear-gradient(125deg,var(--glass-bg),var(--glass-bg-elevated));}
+.city-admin-header:after{content:"";position:absolute;right:-54px;top:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.12),transparent 68%);pointer-events:none}
+.city-admin-header-copy{position:relative;z-index:1;min-width:0}
+.city-admin-header h1{font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.12}
+.city-admin-header p{font-size:.88rem;line-height:1.5}
+.city-admin-live{position:relative;z-index:1}
+.city-admin-nav{position:sticky;top:10px;z-index:30;width:100%;max-width:100%;box-sizing:border-box;gap:4px;padding:6px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.city-admin-nav button{min-height:38px;padding:9px 13px;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.city-admin-nav button:focus-visible,.city-admin-text-button:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.city-admin-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:5px 0 18px}
+.city-admin-section-heading>div{min-width:0}
+.city-admin-section-heading h2{font-size:clamp(1.2rem,2vw,1.5rem)}
+.city-admin-metrics{gap:14px}
+.city-admin-metric{min-height:104px;padding:18px;transition:transform .18s ease,border-color .18s ease}
+.city-admin-metric:hover,.city-admin-department-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--color-primary) 30%,var(--glass-border))}
+.city-admin-panel{padding:clamp(16px,2vw,22px);border-radius:18px}
+.city-admin-overview-grid,.city-admin-analytics-grid{align-items:start;gap:16px}
+.city-admin-panel-head{align-items:center}
+.city-admin-table-wrap{max-width:100%;border:1px solid var(--glass-border);border-radius:13px}
+.city-admin-table{min-width:680px}
+.city-admin-table th:first-child,.city-admin-table td:first-child{padding-left:15px}
+.city-admin-table th:last-child,.city-admin-table td:last-child{padding-right:15px}
+.city-admin-filter-row{align-items:center}
+.city-admin-filter-row .glass-input{min-height:42px}
+.city-admin-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:16px}
+.city-admin-department-card{gap:2px;transition:transform .18s ease,border-color .18s ease}
+.city-admin-message-tabs{position:sticky;top:62px;z-index:20;width:100%;box-sizing:border-box;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.city-admin-message-tabs button{min-height:38px}
+.city-admin-message-card{padding:16px 0}
+.city-admin-settings-form{gap:16px}
+.city-admin-settings-form .glass-input,.city-admin-modal-form .glass-input{min-height:42px}
+.city-admin-modal-form textarea{min-height:110px}
+.city-admin-skeleton{display:grid;gap:16px;padding:2px 0 18px}
+.city-admin-skeleton-heading{display:grid;gap:10px;max-width:440px}
+.city-admin-skeleton-heading i,.city-admin-skeleton-heading b,.city-admin-skeleton-heading span,.city-admin-skeleton-card i,.city-admin-skeleton-card b,.city-admin-skeleton-card span,.city-admin-skeleton-panel b,.city-admin-skeleton-panel span{display:block;border-radius:9px;background:linear-gradient(100deg,var(--glass-bg-elevated) 25%,rgba(148,163,184,.20) 45%,var(--glass-bg-elevated) 65%);background-size:220% 100%;animation:city-admin-shimmer 1.35s ease-in-out infinite}
+.city-admin-skeleton-heading i{width:110px;height:10px}
+.city-admin-skeleton-heading b{width:min(290px,75vw);height:25px}
+.city-admin-skeleton-heading span{width:min(380px,85vw);height:12px}
+.city-admin-skeleton-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.city-admin-skeleton-card{display:grid;gap:12px;min-height:98px;padding:16px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass-bg)}
+.city-admin-skeleton-card i{width:38px;height:38px;border-radius:12px}
+.city-admin-skeleton-card b{width:52px;height:20px}
+.city-admin-skeleton-card span{width:85px;max-width:90%;height:10px}
+.city-admin-skeleton-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.city-admin-skeleton-panel{display:grid;gap:16px;min-height:230px;padding:19px;border:1px solid var(--glass-border);border-radius:18px;background:var(--glass-bg)}
+.city-admin-skeleton-panel b{width:48%;height:17px;margin-bottom:4px}
+.city-admin-skeleton-panel span{width:100%;height:34px}
+@keyframes city-admin-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(max-width:900px){.city-admin-skeleton-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.city-admin-skeleton-columns{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .city-admin-workspace{gap:12px;padding-bottom:18px}
+ .city-admin-header{min-height:0;gap:12px;padding:17px;border-radius:16px}
+ .city-admin-header h1{font-size:1.45rem}
+ .city-admin-header p{font-size:.78rem}
+ .city-admin-live{font-size:.66rem;padding:7px 9px}
+ .city-admin-nav{top:6px;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:5px}
+ .city-admin-nav button{scroll-snap-align:start;min-height:36px;padding:8px 11px;font-size:.7rem}
+ .city-admin-section-heading{align-items:stretch;flex-direction:column;gap:12px;margin-bottom:14px}
+ .city-admin-section-heading>.btn,.city-admin-section-heading>button{width:100%;justify-content:center;min-height:42px}
+ .city-admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .city-admin-metric{min-height:88px;gap:8px;padding:11px;border-radius:14px}
+ .city-admin-metric-icon{flex-basis:30px;width:30px;height:30px;border-radius:10px;font-size:.95rem}
+ .city-admin-metric strong{font-size:1.15rem}
+ .city-admin-panel{padding:14px;border-radius:15px}
+ .city-admin-panel-head{align-items:flex-start}
+ .city-admin-dept-row,.city-admin-issue-row{gap:8px;padding:11px 0}
+ .city-admin-dept-copy strong,.city-admin-issue-copy strong{font-size:.74rem}
+ .city-admin-dept-copy small,.city-admin-issue-copy small{line-height:1.4}
+ .city-admin-dept-total{font-size:.62rem;padding:4px 6px}
+ .city-admin-people-strip{gap:12px}
+ .city-admin-team-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .city-admin-team-counts span{min-width:0;padding:9px 7px;text-align:center;font-size:.62rem}
+ .city-admin-team-counts strong{display:block;margin:0 0 2px;font-size:1rem}
+ .city-admin-filter-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .city-admin-filter-row>*{width:100%;min-height:42px}
+ .city-admin-table-wrap{margin:0 -2px;border-radius:11px}
+ .city-admin-table{min-width:650px}
+ .city-admin-card-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+ .city-admin-department-card{min-height:0;padding:16px}
+ .city-admin-message-tabs{top:54px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px}
+ .city-admin-message-tabs button{min-width:0;padding:8px 4px;font-size:.68rem}
+ .city-admin-message-card>div:first-child{align-items:flex-start;flex-direction:column}
+ .city-admin-settings-form{max-width:none}
+ .city-admin-settings-form .btn{width:100%;min-height:43px}
+ .city-admin-skeleton-metrics{gap:8px}
+ .city-admin-skeleton-card{min-height:84px;padding:11px}
+ .city-admin-skeleton-columns{gap:10px}
+ .city-admin-skeleton-panel{min-height:190px;padding:14px}
+}
+@media(max-width:360px){.city-admin-metric{padding:9px}.city-admin-metric-icon{display:none}.city-admin-team-counts{grid-template-columns:1fr}.city-admin-team-counts span{display:flex;align-items:center;justify-content:center;gap:5px}.city-admin-team-counts strong{display:inline;margin:0}}
+@media(prefers-reduced-motion:reduce){.city-admin-skeleton-heading i,.city-admin-skeleton-heading b,.city-admin-skeleton-heading span,.city-admin-skeleton-card i,.city-admin-skeleton-card b,.city-admin-skeleton-card span,.city-admin-skeleton-panel b,.city-admin-skeleton-panel span{animation:none}.city-admin-metric,.city-admin-department-card{transition:none}}
